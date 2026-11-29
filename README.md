@@ -125,7 +125,7 @@ using Pkg
 Pkg.develop(path="path/to/ArkModelZoo.jl")
 
 # Or install directly from GitHub
-Pkg.add(url="https://github.com/sdwfrost/ArkModelZoo.jl")
+Pkg.add(url="https://github.com/ecorecipes/ArkModelZoo.jl")
 ```
 
 Requires `Ark.jl` v0.4+.

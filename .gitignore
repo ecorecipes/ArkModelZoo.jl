@@ -3,3 +3,4 @@ docs/build/
 docs/Manifest.toml
 docs/src/index.md
 docs/src/tutorials/
+.DS_Store
