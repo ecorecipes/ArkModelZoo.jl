@@ -18,7 +18,7 @@ ResilienceCore = {url = "https://github.com/ecorecipes/ResilienceCore.jl"}
 
 [compat]
 Ark = "0.4"
-DynamicalResilience = "0.3"
+DynamicalResilience = "0.3, 0.4"
 ResilienceCore = "0.1"
 SciMLBase = "3.58"
 Shapefile = "0.13.3"
