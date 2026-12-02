@@ -6,7 +6,7 @@ mutable struct VOTGrid
 end
 
 function VOTGrid(w::Int, h::Int)
-    VOTGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
+    return VOTGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
 end
 
 mutable struct VOTStats

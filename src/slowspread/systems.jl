@@ -5,20 +5,20 @@ struct InitSSpreadSystem <: System end
 function _sspread_build_ba!(net::SSpreadNetwork, rng, start_id::Int, n::Int, m::Int, color::Int)
     ids = Int[]
     # Create m+1 initial fully connected nodes
-    for _ in 1:(m+1)
+    for _ in 1:(m + 1)
         id = _sspread_add_agent!(net, color)
         push!(ids, id)
     end
-    for i in 1:length(ids), j in (i+1):length(ids)
+    for i in 1:length(ids), j in (i + 1):length(ids)
         _sspread_add_edge!(net, ids[i], ids[j])
     end
     # Preferential attachment for remaining
-    for _ in (m+2):n
+    for _ in (m + 2):n
         new_id = _sspread_add_agent!(net, color)
         push!(ids, new_id)
         # Degree sum among existing nodes in this sub-network
         total_deg = 0
-        for id in ids[1:end-1]
+        for id in ids[1:(end - 1)]
             total_deg += net.degree[id]
         end
         targets = Set{Int}()
@@ -27,11 +27,11 @@ function _sspread_build_ba!(net::SSpreadNetwork, rng, start_id::Int, n::Int, m::
             attempts += 1
             if total_deg == 0
                 # Uniform random
-                push!(targets, ids[rand(rng, 1:length(ids)-1)])
+                push!(targets, ids[rand(rng, 1:(length(ids) - 1))])
             else
                 r = rand(rng) * total_deg
                 cumulative = 0.0
-                for id in ids[1:end-1]
+                for id in ids[1:(end - 1)]
                     cumulative += net.degree[id]
                     if cumulative >= r
                         push!(targets, id)
@@ -48,7 +48,7 @@ function _sspread_build_ba!(net::SSpreadNetwork, rng, start_id::Int, n::Int, m::
 end
 
 # Louvain community detection (matches NetLogo nw:louvain-communities)
-function _sspread_louvain!(net::SSpreadNetwork, rng; max_passes::Int=100)
+function _sspread_louvain!(net::SSpreadNetwork, rng; max_passes::Int = 100)
     n = net.n_agents
     n <= 1 && return
 
@@ -71,14 +71,14 @@ function _sspread_louvain!(net::SSpreadNetwork, rng; max_passes::Int=100)
             isempty(net.adj[i]) && continue
 
             # Edges from i to each neighboring community
-            ki_to = Dict{Int,Int}()
+            ki_to = Dict{Int, Int}()
             for j in net.adj[i]
                 cj = comm[j]
                 ki_to[cj] = get(ki_to, cj, 0) + 1
             end
 
             # Total degree of each relevant community
-            sigma_tot = Dict{Int,Int}()
+            sigma_tot = Dict{Int, Int}()
             for j in 1:n
                 cj = comm[j]
                 if cj == ci || haskey(ki_to, cj)
@@ -95,7 +95,7 @@ function _sspread_louvain!(net::SSpreadNetwork, rng; max_passes::Int=100)
                 c == ci && continue
                 sigma_c = get(sigma_tot, c, 0)
                 dq = (ki_in_c - ki_in_ci) / mf +
-                     ki * ((sigma_ci - ki) - sigma_c) / (2.0 * mf * mf)
+                    ki * ((sigma_ci - ki) - sigma_c) / (2.0 * mf * mf)
                 if dq > best_dq
                     best_dq = dq
                     best_c = c
@@ -113,20 +113,21 @@ function _sspread_louvain!(net::SSpreadNetwork, rng; max_passes::Int=100)
     for i in 1:n
         net.community[i] = comm[i]
     end
+    return
 end
 
 function initialize!(::InitSSpreadSystem, world::World)
     params = get_resource(world, SSpreadParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SSpreadNetwork)
-    stats  = get_resource(world, SSpreadStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SSpreadNetwork)
+    stats = get_resource(world, SSpreadStats)
 
     # NetLogo passes k-degree directly as min-degree to nw:generate-preferential-attachment
     # (each new node creates k_degree links), NOT k_degree÷2.
     m = params.k_degree
 
     # Build two separate BA networks
-    grey_ids  = _sspread_build_ba!(net, rng, 1, params.n_greys, m, 0)
+    grey_ids = _sspread_build_ba!(net, rng, 1, params.n_greys, m, 0)
     green_ids = _sspread_build_ba!(net, rng, params.n_greys + 1, params.n_greens, min(m, params.n_greens - 1), 1)
 
     # Inter-group links: NetLogo uses create-links-with <agentset>, meaning each agent
@@ -192,7 +193,7 @@ function _sspread_update_stats!(net::SSpreadNetwork, stats::SSpreadStats)
     n = net.n_agents
     n_green = count(==(1), net.color)
     stats.pct_green = n > 0 ? n_green / n * 100.0 : 0.0
-    stats.pct_grey  = n > 0 ? (n - n_green) / n * 100.0 : 0.0
+    return stats.pct_grey = n > 0 ? (n - n_green) / n * 100.0 : 0.0
 end
 
 # --- Go system ---
@@ -200,16 +201,16 @@ struct SSpreadGoSystem <: System end
 
 function update!(::SSpreadGoSystem, world::World)
     params = get_resource(world, SSpreadParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SSpreadNetwork)
-    stats  = get_resource(world, SSpreadStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SSpreadNetwork)
+    stats = get_resource(world, SSpreadStats)
 
     n = net.n_agents
 
     # Moving: NetLogo picks one random link and one random turtle, each with 1% chance
     if params.moving && n > 1
         # ask one-of links [ if random-float 100 < 1 [ die ] ]
-        edges = Tuple{Int,Int}[]
+        edges = Tuple{Int, Int}[]
         for i in 1:n, j in net.adj[i]
             i < j && push!(edges, (i, j))
         end
@@ -289,11 +290,11 @@ struct SSpreadTerminationSystem <: System end
 
 function update!(::SSpreadTerminationSystem, world::World)
     params = get_resource(world, SSpreadParams)
-    tick   = get_resource(world, Tick)
-    net    = get_resource(world, SSpreadNetwork)
+    tick = get_resource(world, Tick)
+    net = get_resource(world, SSpreadNetwork)
 
     all_green = all(==(1), net.color)
-    all_grey  = all(==(0), net.color)
+    all_grey = all(==(0), net.color)
     if all_green || all_grey || tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

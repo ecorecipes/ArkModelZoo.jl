@@ -7,7 +7,7 @@ mutable struct DisBitNetwork
 end
 
 function DisBitNetwork()
-    DisBitNetwork(0, Set{Int}[], Int[], BitVector[], zeros(Int, 0, 0))
+    return DisBitNetwork(0, Set{Int}[], Int[], BitVector[], zeros(Int, 0, 0))
 end
 
 function _disbit_add_agent!(net::DisBitNetwork, max_rumors::Int)
@@ -19,7 +19,7 @@ function _disbit_add_agent!(net::DisBitNetwork, max_rumors::Int)
 end
 
 function _disbit_add_edge!(net::DisBitNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
     end

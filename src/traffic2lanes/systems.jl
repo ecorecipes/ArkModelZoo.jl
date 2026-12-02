@@ -26,7 +26,7 @@ function initialize!(::InitT2LSystem, world::World)
         placed = false
         # Try random-xcor then fd 1 loop (wrapping)
         start_x = rand(rng, 1:len)
-        for offset in 0:(len-1)
+        for offset in 0:(len - 1)
             x = mod1(start_x + offset, len)
             if is_zero(road.occ[x, row])
                 car.x = x
@@ -44,7 +44,7 @@ function initialize!(::InitT2LSystem, world::World)
             car.lane = other_lane
             car.pycor = other_pycor
             car.target_lane = other_lane
-            for offset in 0:(len-1)
+            for offset in 0:(len - 1)
                 x = mod1(start_x + offset, len)
                 if is_zero(road.occ[x, other_row])
                     car.x = x
@@ -127,8 +127,12 @@ function update!(::T2LGoSystem, world::World)
                 car.speed += accel
             end
         end
-        if car.speed < 0.01; car.speed = 0.01; end
-        if car.speed > car.speed_limit; car.speed = car.speed_limit; end
+        if car.speed < 0.01
+            car.speed = 0.01
+        end
+        if car.speed > car.speed_limit
+            car.speed = car.speed_limit
+        end
 
         # ── Signal / Change lanes ──
         if !car.change

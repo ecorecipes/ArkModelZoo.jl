@@ -48,10 +48,10 @@ end
 
 struct MousetrapSystem <: System
     order::Vector{Int}
-    to_spawn::Vector{Tuple{Float64,Float64}}
+    to_spawn::Vector{Tuple{Float64, Float64}}
     to_kill::Vector{Entity}
 end
-MousetrapSystem() = MousetrapSystem(Int[], Tuple{Float64,Float64}[], Entity[])
+MousetrapSystem() = MousetrapSystem(Int[], Tuple{Float64, Float64}[], Entity[])
 
 function update!(system::MousetrapSystem, world::World)
     params = get_resource(world, MousetrapParams)

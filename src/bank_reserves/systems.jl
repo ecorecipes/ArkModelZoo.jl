@@ -9,10 +9,12 @@ function initialize!(::InitBRESSystem, world::World)
         x = rand(rng, 1:params.grid_width)
         y = rand(rng, 1:params.grid_height)
         wallet = Float64(rand(rng, 1:params.rich_threshold))
-        new_entity!(world, (
-            BRESPosition(x, y),
-            BRESAccount(0.0, 0.0, wallet, 0.0),
-        ))
+        new_entity!(
+            world, (
+                BRESPosition(x, y),
+                BRESAccount(0.0, 0.0, wallet, 0.0),
+            )
+        )
     end
 
     _bres_bank_balance_sheet!(world)
@@ -78,6 +80,7 @@ function _bres_do_business!(world, rng, agent_eids, bank)
             end
         end
     end
+    return
 end
 
 function _bres_find_customer(world, self_eid, x, y, rng)
@@ -138,6 +141,7 @@ function _bres_balance_books!(world, agent_eids, bank)
         # Update wealth (get-shape)
         acc.wealth = acc.savings + acc.wallet
     end
+    return
 end
 
 # --- Phase 2: bank-balance-sheet ---
@@ -158,7 +162,7 @@ function _bres_bank_balance_sheet!(world)
     bank.bank_deposits = total_savings
     bank.bank_loans = total_loans
     bank.bank_reserves = (params.reserves / 100.0) * total_savings
-    bank.bank_to_loan = total_savings - (bank.bank_reserves + total_loans)
+    return bank.bank_to_loan = total_savings - (bank.bank_reserves + total_loans)
 end
 
 # --- Stats ---
@@ -190,7 +194,7 @@ function _bres_update_stats!(world)
     stats.savings_total = total_savings
     stats.loans_total = total_loans
     stats.wallets_total = total_wallets
-    stats.money_total = total_wallets + total_savings
+    return stats.money_total = total_wallets + total_savings
 end
 
 # --- Termination ---

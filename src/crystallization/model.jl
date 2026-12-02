@@ -1,5 +1,5 @@
 function crystallization_world(; initial_capacity::Int = 128)
-    return World(CrystDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(CrystDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function crystallization_systems()

@@ -7,7 +7,7 @@ mutable struct MDRGrid
     p_infected::Matrix{Bool}    # environmental contamination
 end
 function MDRGrid(w::Int, h::Int)
-    MDRGrid(w, h, zeros(w, h), fill(false, w, h))
+    return MDRGrid(w, h, zeros(w, h), fill(false, w, h))
 end
 
 mutable struct MDRStats

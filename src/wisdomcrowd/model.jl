@@ -1,5 +1,5 @@
 function wisdomcrowd_world(; initial_capacity::Int = 1024)
-    return World(WCDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(WCDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function wisdomcrowd_systems()

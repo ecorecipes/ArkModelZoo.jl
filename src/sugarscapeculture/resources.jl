@@ -73,7 +73,7 @@ mutable struct SCWorld
 end
 
 function SCWorld(w::Int, h::Int)
-    SCWorld(w, h, zeros(Int, w, h), zeros(Int, w, h), SCAgent[], zeros(Int, w, h))
+    return SCWorld(w, h, zeros(Int, w, h), zeros(Int, w, h), SCAgent[], zeros(Int, w, h))
 end
 
 mutable struct SCStats

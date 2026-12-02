@@ -78,7 +78,7 @@ mutable struct SSWorld
 end
 
 function SSWorld(w::Int, h::Int)
-    SSWorld(w, h, zeros(Int, w, h), zeros(Int, w, h), SSAgent[], zeros(Int, w, h))
+    return SSWorld(w, h, zeros(Int, w, h), zeros(Int, w, h), SSAgent[], zeros(Int, w, h))
 end
 
 mutable struct SSStats

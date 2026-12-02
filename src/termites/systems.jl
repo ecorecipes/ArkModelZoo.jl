@@ -47,11 +47,13 @@ function initialize!(::InitTMSystem, world::World)
         x = rand(rng) * Float64(params.grid_width) + 0.5
         y = rand(rng) * Float64(params.grid_height) + 0.5
         heading = Float64(rand(rng, 0:359))
-        new_entity!(world, (
-            TMPosition(x, y),
-            TMHeading(heading),
-            TMCarrying(false),
-        ))
+        new_entity!(
+            world, (
+                TMPosition(x, y),
+                TMHeading(heading),
+                TMCarrying(false),
+            )
+        )
     end
 
     # Compute initial stats
@@ -127,8 +129,10 @@ function update!(system::TMGoSystem, world::World)
 end
 
 # search-for-chip: wiggle until on a chip patch, pick it up, fd 20
-function _tm_search_for_chip!(pos::TMPosition, head::TMHeading, carry::TMCarrying,
-                              grid::TMGrid, rng, w::Int, h::Int, max_steps::Int)
+function _tm_search_for_chip!(
+        pos::TMPosition, head::TMHeading, carry::TMCarrying,
+        grid::TMGrid, rng, w::Int, h::Int, max_steps::Int
+    )
     for _ in 1:max_steps
         gx, gy = _tm_to_grid(pos.x, pos.y, w, h)
         if tm_has_chip(grid, gx, gy)
@@ -145,8 +149,10 @@ function _tm_search_for_chip!(pos::TMPosition, head::TMHeading, carry::TMCarryin
 end
 
 # find-new-pile: wiggle until on a chip patch (don't pick it up)
-function _tm_find_new_pile!(pos::TMPosition, head::TMHeading, carry::TMCarrying,
-                            grid::TMGrid, rng, w::Int, h::Int, max_steps::Int)
+function _tm_find_new_pile!(
+        pos::TMPosition, head::TMHeading, carry::TMCarrying,
+        grid::TMGrid, rng, w::Int, h::Int, max_steps::Int
+    )
     for _ in 1:max_steps
         gx, gy = _tm_to_grid(pos.x, pos.y, w, h)
         if tm_has_chip(grid, gx, gy)
@@ -158,8 +164,10 @@ function _tm_find_new_pile!(pos::TMPosition, head::TMHeading, carry::TMCarrying,
 end
 
 # put-down-chip: find an empty adjacent spot, drop chip, get-away
-function _tm_put_down_chip!(pos::TMPosition, head::TMHeading, carry::TMCarrying,
-                            grid::TMGrid, rng, w::Int, h::Int, max_steps::Int)
+function _tm_put_down_chip!(
+        pos::TMPosition, head::TMHeading, carry::TMCarrying,
+        grid::TMGrid, rng, w::Int, h::Int, max_steps::Int
+    )
     for _ in 1:max_steps
         gx, gy = _tm_to_grid(pos.x, pos.y, w, h)
         if !tm_has_chip(grid, gx, gy)
@@ -178,8 +186,10 @@ function _tm_put_down_chip!(pos::TMPosition, head::TMHeading, carry::TMCarrying,
 end
 
 # get-away: rt random 360, fd 20, repeat until on empty (no chip) patch
-function _tm_get_away!(pos::TMPosition, head::TMHeading,
-                       grid::TMGrid, rng, w::Int, h::Int, max_steps::Int)
+function _tm_get_away!(
+        pos::TMPosition, head::TMHeading,
+        grid::TMGrid, rng, w::Int, h::Int, max_steps::Int
+    )
     for _ in 1:max_steps
         head.angle = mod(Float64(rand(rng, 0:359)), 360.0)
         _tm_fd!(pos, head.angle, 20.0, w, h)

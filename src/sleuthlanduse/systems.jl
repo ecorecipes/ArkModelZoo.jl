@@ -181,7 +181,7 @@ function update!(::SleuthGrowthSystem, world::World)
     end
 
     # Edge growth: available patches with >= 3 urban neighbors urbanize
-    to_urbanize = Tuple{Int,Int}[]
+    to_urbanize = Tuple{Int, Int}[]
     for x in 1:w, y in 1:h
         if !grid.available[x, y]
             continue

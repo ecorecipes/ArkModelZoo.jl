@@ -8,11 +8,13 @@ function initialize!(::InitModsocSystem, world::World)
     for x in 1:grid.width, y in 1:grid.height
         if rand(rng) < params.density
             is_yellow = rand(rng, Bool)
-            eid = new_entity!(world, (
-                ModsocPosition(x, y),
-                ModsocColor(is_yellow),
-                ModsocHappiness(),
-            ))
+            eid = new_entity!(
+                world, (
+                    ModsocPosition(x, y),
+                    ModsocColor(is_yellow),
+                    ModsocHappiness(),
+                )
+            )
             grid.cells[x, y] = eid
         end
     end
@@ -48,6 +50,7 @@ function _modsoc_update_happiness!(world::World)
             happinesses[i].happy = prop >= params.similarity_threshold
         end
     end
+    return
 end
 
 function _modsoc_update_globals!(world::World)
@@ -65,7 +68,7 @@ function _modsoc_update_globals!(world::World)
         end
     end
     stats.average_similarity = n_agents > 0 ? total_prop / n_agents : 0.0
-    stats.unhappiness = n_agents > 0 ? n_unhappy / n_agents : 0.0
+    return stats.unhappiness = n_agents > 0 ? n_unhappy / n_agents : 0.0
 end
 
 struct ModsocMoveSystem <: System end
@@ -86,7 +89,7 @@ function update!(::ModsocMoveSystem, world::World)
     Random.shuffle!(rng, unhappy)
 
     # Collect empty cells
-    empty_cells = Tuple{Int,Int}[]
+    empty_cells = Tuple{Int, Int}[]
     for x in 1:grid.width, y in 1:grid.height
         if is_zero(grid.cells[x, y])
             push!(empty_cells, (x, y))

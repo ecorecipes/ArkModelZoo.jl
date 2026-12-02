@@ -1,5 +1,5 @@
 function soliddiffusion_world(; initial_capacity::Int = 128)
-    return World(SDDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(SDDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function soliddiffusion_systems()

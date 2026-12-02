@@ -32,7 +32,7 @@ function initialize!(::InitGRANSystem, world::World)
 
     # Build network
     if params.network == "fully connected"
-        for i in 1:n, j in i+1:n
+        for i in 1:n, j in (i + 1):n
             _gran_add_edge!(network, i, j)
         end
     elseif params.network == "small-world"
@@ -86,7 +86,7 @@ function _gran_add_edge!(nw::GRANNetwork, i::Int, j::Int)
     if !(j in nw.neighbors[i])
         push!(nw.neighbors[i], j)
     end
-    if !(i in nw.neighbors[j])
+    return if !(i in nw.neighbors[j])
         push!(nw.neighbors[j], i)
     end
 end
@@ -136,7 +136,7 @@ function _gran_update_stats!(world::World)
         end
     end
     stats.num_rioting = rioting
-    stats.percent_rioting = total > 0 ? 100.0 * rioting / total : 0.0
+    return stats.percent_rioting = total > 0 ? 100.0 * rioting / total : 0.0
 end
 
 # --- Termination ---

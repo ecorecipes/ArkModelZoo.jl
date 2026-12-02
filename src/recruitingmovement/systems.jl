@@ -29,7 +29,7 @@ function _recmov_build_network!(rng, state::RecMovState, avg_degree::Int)
         end
     end
     # Ensure single connected component
-    _recmov_bridge_components!(rng, state)
+    return _recmov_bridge_components!(rng, state)
 end
 
 function _recmov_find_components(state::RecMovState)
@@ -66,6 +66,7 @@ function _recmov_bridge_components!(rng, state::RecMovState)
         push!(state.adj[a], b)
         push!(state.adj[b], a)
     end
+    return
 end
 
 function _recmov_tally!(state::RecMovState, stats::RecMovStats)
@@ -73,9 +74,9 @@ function _recmov_tally!(state::RecMovState, stats::RecMovStats)
     ng = count(c -> c == :green, state.color)
     nr = count(c -> c == :red, state.color)
     nb = count(c -> c == :blue, state.color)
-    stats.recruitpct = round(100.0 * ng / n, digits=1)
-    stats.resistpct  = round(100.0 * nr / n, digits=1)
-    stats.neutralpct = round(100.0 * nb / n, digits=1)
+    stats.recruitpct = round(100.0 * ng / n, digits = 1)
+    stats.resistpct = round(100.0 * nr / n, digits = 1)
+    return stats.neutralpct = round(100.0 * nb / n, digits = 1)
 end
 
 # --- Systems ---
@@ -91,8 +92,8 @@ function initialize!(::InitRecMovSystem, world::World)
     # Create agents at random positions (scaled by 0.90 as in NetLogo)
     # World is -30..30 non-wrapping
     for _ in 1:params.n_of_people
-        x = (rand(rng) * 2.0 - 1.0) * 0.90 * 30.0
-        y = (rand(rng) * 2.0 - 1.0) * 0.90 * 30.0
+        x = (rand(rng) * 2.0 - 1.0) * 0.9 * 30.0
+        y = (rand(rng) * 2.0 - 1.0) * 0.9 * 30.0
         _recmov_add_agent!(state, x, y)
     end
 

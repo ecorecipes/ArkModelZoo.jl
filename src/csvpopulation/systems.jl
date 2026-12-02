@@ -4,8 +4,12 @@ struct InitCsvPopSystem <: System end
 
 function _csvpop_wrap(v::Float64, lo::Float64, hi::Float64)
     span = hi - lo
-    while v < lo; v += span; end
-    while v > hi; v -= span; end
+    while v < lo
+        v += span
+    end
+    while v > hi
+        v -= span
+    end
     return v
 end
 
@@ -17,10 +21,10 @@ end
 
 function initialize!(::InitCsvPopSystem, world::World)
     params = get_resource(world, CsvPopParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, CsvPopGrid)
-    state  = get_resource(world, CsvPopState)
-    stats  = get_resource(world, CsvPopStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, CsvPopGrid)
+    state = get_resource(world, CsvPopState)
+    stats = get_resource(world, CsvPopStats)
     w, h = grid.width, grid.height
 
     # Initialize patch food: 2 + random(3) → 2..4
@@ -46,7 +50,7 @@ end
 function _csvpop_update_stats!(state::CsvPopState, stats::CsvPopStats)
     alive = filter(a -> a.alive, state.agents)
     stats.pop_count = length(alive)
-    if stats.pop_count > 0
+    return if stats.pop_count > 0
         stats.total_energy = sum(a.energy for a in alive)
         stats.avg_age = sum(a.age for a in alive) / stats.pop_count
     else
@@ -59,10 +63,10 @@ struct CsvPopGoSystem <: System end
 
 function update!(::CsvPopGoSystem, world::World)
     params = get_resource(world, CsvPopParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, CsvPopGrid)
-    state  = get_resource(world, CsvPopState)
-    stats  = get_resource(world, CsvPopStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, CsvPopGrid)
+    state = get_resource(world, CsvPopState)
+    stats = get_resource(world, CsvPopStats)
     w, h = grid.width, grid.height
     xmin = Float64(params.grid_xmin)
     xmax = Float64(params.grid_xmax)
@@ -126,7 +130,7 @@ struct CsvPopTerminationSystem <: System end
 
 function update!(::CsvPopTerminationSystem, world::World)
     params = get_resource(world, CsvPopParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

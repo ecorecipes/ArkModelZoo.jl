@@ -2,15 +2,15 @@ mutable struct REBGrid
     width::Int
     height::Int
     cells::Matrix{Entity}              # agent or cop entity (zero_entity if empty)
-    neighborhoods::Array{Vector{Tuple{Int,Int}}, 2}  # cached
+    neighborhoods::Array{Vector{Tuple{Int, Int}}, 2}  # cached
 end
 
 function REBGrid(w::Int, h::Int, vision::Float64)
     cells = fill(zero_entity, w, h)
-    neighborhoods = Array{Vector{Tuple{Int,Int}}}(undef, w, h)
+    neighborhoods = Array{Vector{Tuple{Int, Int}}}(undef, w, h)
     v = floor(Int, vision)
     for x in 1:w, y in 1:h
-        nb = Tuple{Int,Int}[]
+        nb = Tuple{Int, Int}[]
         for dx in -v:v, dy in -v:v
             (dx == 0 && dy == 0) && continue
             if sqrt(dx^2 + dy^2) <= vision
@@ -21,7 +21,7 @@ function REBGrid(w::Int, h::Int, vision::Float64)
         end
         neighborhoods[x, y] = nb
     end
-    REBGrid(w, h, cells, neighborhoods)
+    return REBGrid(w, h, cells, neighborhoods)
 end
 
 mutable struct REBStats

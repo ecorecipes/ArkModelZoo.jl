@@ -31,7 +31,6 @@ mutable struct AEconState
 end
 
 
-
 mutable struct AEconStats
     n_farmers::Int
     n_professionals::Int

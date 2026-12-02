@@ -35,8 +35,10 @@ end
 
 function segregation_values(::SegregationObserver, world::World)
     stats = get_resource(world, SegregationStats)
-    return Float64[stats.percent_similar, stats.percent_unhappy,
-                    stats.num_unhappy, stats.num_happy]
+    return Float64[
+        stats.percent_similar, stats.percent_unhappy,
+        stats.num_unhappy, stats.num_happy,
+    ]
 end
 
 function run_segregation(; params::SegregationParams = SegregationParams(), observe::Bool = true)

@@ -26,7 +26,7 @@ function initialize!(::InitTGSystem, world::World)
     gxi, gyi = road.grid_x_inc, road.grid_y_inc
 
     # Setup roads and intersections
-    road_patches = Tuple{Int,Int}[]
+    road_patches = Tuple{Int, Int}[]
     for x in 1:w, y in 1:h
         is_xr = _tg_is_x_road(x, w, gxi)
         is_yr = _tg_is_y_road(y, h, gyi)
@@ -79,19 +79,32 @@ function _tg_set_signal_colors!(road::TGRoad, params::TGParams)
             if params.power
                 if road.green_light_up[x, y]
                     # patch-at -1 0 = red (east-west gets red)
-                    if x - 1 >= 1; road.patch_color[x - 1, y] = 1; end  # red
+                    if x - 1 >= 1
+                        road.patch_color[x - 1, y] = 1
+                    end  # red
                     # patch-at 0 1 = green (north-south gets green)
-                    if y + 1 <= h; road.patch_color[x, y + 1] = 2; end  # green
+                    if y + 1 <= h
+                        road.patch_color[x, y + 1] = 2
+                    end  # green
                 else
-                    if x - 1 >= 1; road.patch_color[x - 1, y] = 2; end  # green
-                    if y + 1 <= h; road.patch_color[x, y + 1] = 1; end  # red
+                    if x - 1 >= 1
+                        road.patch_color[x - 1, y] = 2
+                    end  # green
+                    if y + 1 <= h
+                        road.patch_color[x, y + 1] = 1
+                    end  # red
                 end
             else
-                if x - 1 >= 1; road.patch_color[x - 1, y] = 3; end
-                if y + 1 <= h; road.patch_color[x, y + 1] = 3; end
+                if x - 1 >= 1
+                    road.patch_color[x - 1, y] = 3
+                end
+                if y + 1 <= h
+                    road.patch_color[x, y + 1] = 3
+                end
             end
         end
     end
+    return
 end
 
 # --- Go ---
@@ -135,7 +148,7 @@ function update!(::TGGoSystem, world::World)
     Random.shuffle!(rng, cars)
 
     # Build spatial index: patch → list of (entity, up_car?) for turtles-at checks
-    car_at = Dict{Tuple{Int,Int}, Vector{Tuple{Entity, Bool, Float64}}}()
+    car_at = Dict{Tuple{Int, Int}, Vector{Tuple{Entity, Bool, Float64}}}()
     for (eid, _) in cars
         car = get_components(world, eid, (TGCar,))[1]
         px = _tg_patch(car.x, w)

@@ -8,7 +8,7 @@ mutable struct TeamState
 end
 
 function TeamState()
-    TeamState(Bool[], Bool[], Int[], Bool[], Set{Int}[], 0)
+    return TeamState(Bool[], Bool[], Int[], Bool[], Set{Int}[], 0)
 end
 
 function _team_add_agent!(state::TeamState)

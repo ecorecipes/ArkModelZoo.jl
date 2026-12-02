@@ -17,8 +17,12 @@ function initialize!(::InitMimicrySystem, world::World)
         x = rand(rng) * wf
         y = rand(rng) * hf
         heading = Float64(rand(rng, 0:359))
-        new_entity!(world, (MimicryPosition(x, y), MimicryHeading(heading),
-                            MimicryColor(15.0), MonarchTag()))
+        new_entity!(
+            world, (
+                MimicryPosition(x, y), MimicryHeading(heading),
+                MimicryColor(15.0), MonarchTag(),
+            )
+        )
     end
 
     # Viceroys (blue = 105.0 in NetLogo)
@@ -26,8 +30,12 @@ function initialize!(::InitMimicrySystem, world::World)
         x = rand(rng) * wf
         y = rand(rng) * hf
         heading = Float64(rand(rng, 0:359))
-        new_entity!(world, (MimicryPosition(x, y), MimicryHeading(heading),
-                            MimicryColor(105.0), ViceroyTag()))
+        new_entity!(
+            world, (
+                MimicryPosition(x, y), MimicryHeading(heading),
+                MimicryColor(105.0), ViceroyTag(),
+            )
+        )
     end
 
     # Birds (black = 0.0)
@@ -35,8 +43,12 @@ function initialize!(::InitMimicrySystem, world::World)
         x = rand(rng) * wf
         y = rand(rng) * hf
         heading = Float64(rand(rng, 0:359))
-        new_entity!(world, (MimicryPosition(x, y), MimicryHeading(heading),
-                            MimicryColor(0.0), BirdTag(), BirdMemory()))
+        new_entity!(
+            world, (
+                MimicryPosition(x, y), MimicryHeading(heading),
+                MimicryColor(0.0), BirdTag(), BirdMemory(),
+            )
+        )
     end
 
     # NetLogo doesn't set n-monarchs/n-viceroys/n-birds in setup;
@@ -58,7 +70,7 @@ function update!(::MimicryBirdMoveSystem, world::World)
     wf = Float64(params.grid_width)
     hf = Float64(params.grid_height)
 
-    for (_, positions, headings) in Query(world, (MimicryPosition, MimicryHeading); with=(BirdTag,))
+    for (_, positions, headings) in Query(world, (MimicryPosition, MimicryHeading); with = (BirdTag,))
         @inbounds for i in eachindex(positions)
             headings[i].angle = Float64(180 + rand(rng, 0:179))
             θ = deg2rad(headings[i].angle)
@@ -80,7 +92,7 @@ function update!(::MimicryButterflyMoveSystem, world::World)
     wf = Float64(params.grid_width)
     hf = Float64(params.grid_height)
 
-    for (_, positions, headings) in Query(world, (MimicryPosition, MimicryHeading); without=(BirdTag,))
+    for (_, positions, headings) in Query(world, (MimicryPosition, MimicryHeading); without = (BirdTag,))
         @inbounds for i in eachindex(positions)
             headings[i].angle += Float64(rand(rng, 0:99) - rand(rng, 0:99))
             θ = deg2rad(headings[i].angle)
@@ -116,8 +128,8 @@ function update!(system::MimicryEatingSystem, world::World)
     empty!(system.to_remove)
 
     # Build spatial index: patch → list of (bird_eid)
-    bird_cells = Dict{Tuple{Int,Int}, Vector{Entity}}()
-    for (eids, positions) in Query(world, (MimicryPosition,); with=(BirdTag,))
+    bird_cells = Dict{Tuple{Int, Int}, Vector{Entity}}()
+    for (eids, positions) in Query(world, (MimicryPosition,); with = (BirdTag,))
         @inbounds for i in eachindex(positions)
             px = mod(floor(Int, positions[i].x), params.grid_width) + 1
             py = mod(floor(Int, positions[i].y), params.grid_height) + 1
@@ -131,12 +143,12 @@ function update!(system::MimicryEatingSystem, world::World)
 
     # Collect all butterflies and shuffle (ask turtles with [breed != birds])
     butterflies = Tuple{Entity, Bool}[]  # (eid, is_monarch)
-    for (eids, _) in Query(world, (MimicryPosition,); with=(MonarchTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (MonarchTag,))
         @inbounds for i in eachindex(eids)
             push!(butterflies, (eids[i], true))
         end
     end
-    for (eids, _) in Query(world, (MimicryPosition,); with=(ViceroyTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (ViceroyTag,))
         @inbounds for i in eachindex(eids)
             push!(butterflies, (eids[i], false))
         end
@@ -223,22 +235,22 @@ function update!(system::MimicryReproductionSystem, world::World)
 
     # Count current populations
     n_monarchs = 0
-    for (eids, _) in Query(world, (MimicryPosition,); with=(MonarchTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (MonarchTag,))
         n_monarchs += length(eids)
     end
     n_viceroys = 0
-    for (eids, _) in Query(world, (MimicryPosition,); with=(ViceroyTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (ViceroyTag,))
         n_viceroys += length(eids)
     end
 
     # Collect butterflies and shuffle
     butterflies = Tuple{Entity, Bool}[]
-    for (eids, _) in Query(world, (MimicryPosition,); with=(MonarchTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (MonarchTag,))
         @inbounds for i in eachindex(eids)
             push!(butterflies, (eids[i], true))
         end
     end
-    for (eids, _) in Query(world, (MimicryPosition,); with=(ViceroyTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (ViceroyTag,))
         @inbounds for i in eachindex(eids)
             push!(butterflies, (eids[i], false))
         end
@@ -260,7 +272,7 @@ function update!(system::MimicryReproductionSystem, world::World)
         count_breed <= 0 && continue
         deficit = cap - count_breed
         deficit <= 0 && continue
-        rand(rng, 0:count_breed-1) < deficit || continue
+        rand(rng, 0:(count_breed - 1)) < deficit || continue
 
         # Reproduction chance (4%)
         rand(rng) * 100.0 >= params.reproduction_chance && continue
@@ -292,11 +304,19 @@ function update!(system::MimicryReproductionSystem, world::World)
 
     for (x, y, heading, color, is_monarch) in system.to_spawn
         if is_monarch
-            new_entity!(world, (MimicryPosition(x, y), MimicryHeading(heading),
-                                MimicryColor(color), MonarchTag()))
+            new_entity!(
+                world, (
+                    MimicryPosition(x, y), MimicryHeading(heading),
+                    MimicryColor(color), MonarchTag(),
+                )
+            )
         else
-            new_entity!(world, (MimicryPosition(x, y), MimicryHeading(heading),
-                                MimicryColor(color), ViceroyTag()))
+            new_entity!(
+                world, (
+                    MimicryPosition(x, y), MimicryHeading(heading),
+                    MimicryColor(color), ViceroyTag(),
+                )
+            )
         end
     end
     return nothing
@@ -309,15 +329,15 @@ struct MimicryStatsSystem <: System end
 function update!(::MimicryStatsSystem, world::World)
     stats = get_resource(world, MimicryStats)
     nm = 0
-    for (eids, _) in Query(world, (MimicryPosition,); with=(MonarchTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (MonarchTag,))
         nm += length(eids)
     end
     nv = 0
-    for (eids, _) in Query(world, (MimicryPosition,); with=(ViceroyTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (ViceroyTag,))
         nv += length(eids)
     end
     nb = 0
-    for (eids, _) in Query(world, (MimicryPosition,); with=(BirdTag,))
+    for (eids, _) in Query(world, (MimicryPosition,); with = (BirdTag,))
         nb += length(eids)
     end
     stats.n_monarchs = nm

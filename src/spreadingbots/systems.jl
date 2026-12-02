@@ -13,13 +13,14 @@ function _sbot_find_partner(net::SBotNetwork, rng, node::Int, gamma::Float64)
             return partner
         end
     end
+    return
 end
 
 function initialize!(::InitSBotSystem, world::World)
     params = get_resource(world, SBotParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SBotNetwork)
-    stats  = get_resource(world, SBotStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SBotNetwork)
+    stats = get_resource(world, SBotStats)
 
     # Create initial ring of 5 nodes
     for _ in 1:5
@@ -82,7 +83,7 @@ function _sbot_reinfect!(net::SBotNetwork, rng, params::SBotParams, stats::SBotS
 
     n_to_infect = min(params.num_infected_init, net.n_agents)
 
-    if params.reinfect_type == "random"
+    return if params.reinfect_type == "random"
         chosen = shuffle!(rng, collect(1:net.n_agents))[1:n_to_infect]
         for i in chosen
             net.infected[i] = true
@@ -97,7 +98,7 @@ function _sbot_reinfect!(net::SBotNetwork, rng, params::SBotParams, stats::SBotS
         end
     elseif params.reinfect_type == "eigenval-centrality"
         ec = nw_eigenvector_centrality(NwGraph(net.n_agents, net.adj))
-        sorted = sortperm(ec; rev=true)
+        sorted = sortperm(ec; rev = true)
         for k in 1:n_to_infect
             i = sorted[k]
             net.infected[i] = true
@@ -105,7 +106,7 @@ function _sbot_reinfect!(net::SBotNetwork, rng, params::SBotParams, stats::SBotS
         end
     elseif params.reinfect_type == "PageRank-Centrality"
         pr = nw_page_rank(NwGraph(net.n_agents, net.adj))
-        sorted = sortperm(pr; rev=true)
+        sorted = sortperm(pr; rev = true)
         for k in 1:n_to_infect
             i = sorted[k]
             net.infected[i] = true
@@ -118,9 +119,9 @@ struct SBotGoSystem <: System end
 
 function update!(::SBotGoSystem, world::World)
     params = get_resource(world, SBotParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SBotNetwork)
-    stats  = get_resource(world, SBotStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SBotNetwork)
+    stats = get_resource(world, SBotStats)
 
     # Check if all infected
     if all(net.infected)
@@ -170,7 +171,7 @@ struct SBotTerminationSystem <: System end
 
 function update!(::SBotTerminationSystem, world::World)
     params = get_resource(world, SBotParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

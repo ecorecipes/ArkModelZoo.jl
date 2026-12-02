@@ -94,9 +94,9 @@ end
 
 function _sga_crossover(rng, bits1::Vector{Int}, bits2::Vector{Int})
     len = length(bits1)
-    split = 1 + rand(rng, 0:len-2)
-    c1 = vcat(bits1[1:split], bits2[split+1:end])
-    c2 = vcat(bits2[1:split], bits1[split+1:end])
+    split = 1 + rand(rng, 0:(len - 2))
+    c1 = vcat(bits1[1:split], bits2[(split + 1):end])
+    c2 = vcat(bits2[1:split], bits1[(split + 1):end])
     return c1, c2
 end
 
@@ -106,6 +106,7 @@ function _sga_mutate!(rng, bits::Vector{Int}, rate::Float64)
             bits[i] = 1 - bits[i]
         end
     end
+    return
 end
 
 function _sga_update_stats!(world::World)
@@ -122,7 +123,7 @@ function _sga_update_stats!(world::World)
         stats.worst_fitness = Float64(minimum(fitnesses))
     end
     # Diversity: mean pairwise Hamming distance (sample if large)
-    stats.diversity = _sga_diversity(world)
+    return stats.diversity = _sga_diversity(world)
 end
 
 function _sga_diversity(world::World)
@@ -137,7 +138,7 @@ function _sga_diversity(world::World)
     len = length(all_bits[1])
     total_dist = 0.0
     npairs = 0
-    for i in 1:n, j in i+1:n
+    for i in 1:n, j in (i + 1):n
         d = 0
         for k in 1:len
             if all_bits[i][k] != all_bits[j][k]

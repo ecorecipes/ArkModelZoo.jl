@@ -27,7 +27,7 @@ function _recsup_build_network!(rng, state::RecSupState, avg_degree::Int)
             push!(state.adj[best], src)
         end
     end
-    _recsup_bridge_components!(rng, state)
+    return _recsup_bridge_components!(rng, state)
 end
 
 function _recsup_find_components(state::RecSupState)
@@ -63,6 +63,7 @@ function _recsup_bridge_components!(rng, state::RecSupState)
         push!(state.adj[a], b)
         push!(state.adj[b], a)
     end
+    return
 end
 
 function _recsup_tally!(state::RecSupState, stats::RecSupStats)
@@ -70,9 +71,9 @@ function _recsup_tally!(state::RecSupState, stats::RecSupStats)
     ng = count(c -> c == :green, state.color)
     nr = count(c -> c == :red, state.color)
     nb = count(c -> c == :blue, state.color)
-    stats.recruitpct = round(100.0 * ng / n, digits=1)
-    stats.resistpct  = round(100.0 * nr / n, digits=1)
-    stats.neutralpct = round(100.0 * nb / n, digits=1)
+    stats.recruitpct = round(100.0 * ng / n, digits = 1)
+    stats.resistpct = round(100.0 * nr / n, digits = 1)
+    return stats.neutralpct = round(100.0 * nb / n, digits = 1)
 end
 
 # --- Systems ---
@@ -86,8 +87,8 @@ function initialize!(::InitRecSupSystem, world::World)
     stats = get_resource(world, RecSupStats)
 
     for _ in 1:params.n_of_people
-        x = (rand(rng) * 2.0 - 1.0) * 0.90 * 16.0
-        y = (rand(rng) * 2.0 - 1.0) * 0.90 * 16.0
+        x = (rand(rng) * 2.0 - 1.0) * 0.9 * 16.0
+        y = (rand(rng) * 2.0 - 1.0) * 0.9 * 16.0
         _recsup_add_agent!(state, x, y)
     end
 

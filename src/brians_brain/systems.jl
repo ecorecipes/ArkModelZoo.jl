@@ -70,7 +70,7 @@ function _bb_update_stats!(world::World)
     end
     stats.firing_count = firing
     stats.refractory_count = refractory
-    stats.dead_count = dead
+    return stats.dead_count = dead
 end
 
 # --- Termination ---

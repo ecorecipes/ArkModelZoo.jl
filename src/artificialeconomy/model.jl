@@ -76,8 +76,10 @@ end
 
 function aecon_values(::AEconObserver, world::World)
     stats = get_resource(world, AEconStats)
-    return Float64[stats.n_farmers, stats.n_professionals, stats.mean_money,
-                   stats.produce_price, stats.widget_price]
+    return Float64[
+        stats.n_farmers, stats.n_professionals, stats.mean_money,
+        stats.produce_price, stats.widget_price,
+    ]
 end
 
 function run_artificialeconomy(; params::AEconParams = AEconParams(), observe::Bool = true)

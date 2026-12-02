@@ -7,7 +7,7 @@ mutable struct FNewsNetwork
 end
 
 function FNewsNetwork()
-    FNewsNetwork(0, Bool[], Bool[], Int[], Set{Int}[])
+    return FNewsNetwork(0, Bool[], Bool[], Int[], Set{Int}[])
 end
 
 function _fnews_add_agent!(net::FNewsNetwork)
@@ -20,7 +20,7 @@ function _fnews_add_agent!(net::FNewsNetwork)
 end
 
 function _fnews_add_edge!(net::FNewsNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
     end

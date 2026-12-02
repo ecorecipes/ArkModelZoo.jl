@@ -1,5 +1,5 @@
 function teamassembly_world(; initial_capacity::Int = 128)
-    return World(TeamDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(TeamDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function teamassembly_systems()

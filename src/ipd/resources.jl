@@ -7,7 +7,7 @@ mutable struct IPDGrid
 end
 
 function IPDGrid(w::Int, h::Int)
-    IPDGrid(w, h, zeros(Int, w, h), zeros(Int, w, h), zeros(Int, w, h))
+    return IPDGrid(w, h, zeros(Int, w, h), zeros(Int, w, h), zeros(Int, w, h))
 end
 
 mutable struct IPDStats

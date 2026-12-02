@@ -1,6 +1,6 @@
 const INFLIFE_NEIGHBOR_OFFSETS = (
     (-1, 1), (0, 1), (1, 1),
-    (-1, 0),         (1, 0),
+    (-1, 0), (1, 0),
     (-1, -1), (0, -1), (1, -1),
 )
 
@@ -36,7 +36,7 @@ function update!(::InfLifeStepSystem, world::World)
     cells = grid.cells
 
     # Count neighbors for all candidate cells
-    neighbor_counts = Dict{Tuple{Int,Int}, Int}()
+    neighbor_counts = Dict{Tuple{Int, Int}, Int}()
     for (cx, cy) in cells
         for (dx, dy) in INFLIFE_NEIGHBOR_OFFSETS
             pos = (cx + dx, cy + dy)
@@ -45,7 +45,7 @@ function update!(::InfLifeStepSystem, world::World)
     end
 
     # Apply GoL rules
-    next_cells = Set{Tuple{Int,Int}}()
+    next_cells = Set{Tuple{Int, Int}}()
     for (pos, count) in neighbor_counts
         alive = pos in cells
         if alive

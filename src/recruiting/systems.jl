@@ -29,7 +29,7 @@ function _rec_build_network!(rng, state::RecState, avg_degree::Int)
         end
     end
     # Ensure single connected component via BFS
-    _rec_bridge_components!(rng, state)
+    return _rec_bridge_components!(rng, state)
 end
 
 function _rec_find_components(state::RecState)
@@ -66,6 +66,7 @@ function _rec_bridge_components!(rng, state::RecState)
         push!(state.adj[a], b)
         push!(state.adj[b], a)
     end
+    return
 end
 
 function _rec_tally!(state::RecState, stats::RecStats)
@@ -73,9 +74,9 @@ function _rec_tally!(state::RecState, stats::RecStats)
     ng = count(c -> c == :green, state.color)
     nr = count(c -> c == :red, state.color)
     nb = count(c -> c == :blue, state.color)
-    stats.recruitpct = round(100.0 * ng / n, digits=1)
-    stats.resistpct  = round(100.0 * nr / n, digits=1)
-    stats.neutralpct = round(100.0 * nb / n, digits=1)
+    stats.recruitpct = round(100.0 * ng / n, digits = 1)
+    stats.resistpct = round(100.0 * nr / n, digits = 1)
+    return stats.neutralpct = round(100.0 * nb / n, digits = 1)
 end
 
 # --- Systems ---
@@ -90,8 +91,8 @@ function initialize!(::InitRecSystem, world::World)
 
     # Create agents at random positions (scaled by 0.90 as in NetLogo)
     for _ in 1:params.n_of_people
-        x = (rand(rng) * 2.0 - 1.0) * 0.90 * 16.0
-        y = (rand(rng) * 2.0 - 1.0) * 0.90 * 16.0
+        x = (rand(rng) * 2.0 - 1.0) * 0.9 * 16.0
+        y = (rand(rng) * 2.0 - 1.0) * 0.9 * 16.0
         _rec_add_agent!(state, x, y)
     end
 

@@ -26,11 +26,13 @@ function initialize!(::InitLassaSystem, world::World)
         # random-xcor gives float in [-16.5, 16.5) → offset to [0, 33)
         x = rand(rng) * w
         y = rand(rng) * w
-        e = new_entity!(world, (
-            LassaPosition(x, y),
-            LassaHeading(Float64(rand(rng, 0:359))),
-            RatTag(true),
-        ))
+        e = new_entity!(
+            world, (
+                LassaPosition(x, y),
+                LassaHeading(Float64(rand(rng, 0:359))),
+                RatTag(true),
+            )
+        )
         push!(registry.rat_entities, e)
     end
 
@@ -39,11 +41,13 @@ function initialize!(::InitLassaSystem, world::World)
     for _ in 1:params.Human_Population
         x = rand(rng) * w
         y = rand(rng) * w
-        e = new_entity!(world, (
-            LassaPosition(x, y),
-            LassaHeading(Float64(rand(rng, 0:359))),
-            HumanState(LassaSusceptible, 0, Float64(1)),  # control_speed = 1
-        ))
+        e = new_entity!(
+            world, (
+                LassaPosition(x, y),
+                LassaHeading(Float64(rand(rng, 0:359))),
+                HumanState(LassaSusceptible, 0, Float64(1)),  # control_speed = 1
+            )
+        )
         push!(registry.human_entities, e)
     end
 
@@ -56,7 +60,7 @@ function initialize!(::InitLassaSystem, world::World)
         hs = get_components(world, shuffled[i], (HumanState,))[1]
         hs.status = LassaMild
     end
-    for i in (mild_count+1):(mild_count+severe_count)
+    for i in (mild_count + 1):(mild_count + severe_count)
         hs = get_components(world, shuffled[i], (HumanState,))[1]
         hs.status = LassaSevere
     end
@@ -147,7 +151,7 @@ struct LassaInfectionSystem <: System end
 # Check if two positions are on the same patch (same rounded coords)
 function _lassa_same_patch(p1::LassaPosition, p2::LassaPosition, min_coord::Int)
     return round(Int, p1.x + min_coord) == round(Int, p2.x + min_coord) &&
-           round(Int, p1.y + min_coord) == round(Int, p2.y + min_coord)
+        round(Int, p1.y + min_coord) == round(Int, p2.y + min_coord)
 end
 
 function update!(::LassaInfectionSystem, world::World)
@@ -362,7 +366,7 @@ function update!(::LassaTerminationSystem, world::World)
     end
 
     if (stats.infected_not_infectious + stats.current_cases + n_susceptible == 0) ||
-       tick.tick + 1 >= params.max_ticks
+            tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end
     return nothing

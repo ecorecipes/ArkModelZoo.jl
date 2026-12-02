@@ -9,15 +9,15 @@
 #   vignettes/{model}/plot_sensitivity.png (if applicable)
 
 import Pkg
-Pkg.activate(@__DIR__; io=devnull)
+Pkg.activate(@__DIR__; io = devnull)
 
 using ArkModelZoo, Plots, Statistics
 println("Packages loaded. Starting pre-render...")
 
 # Discover all models by scanning src/
-srcdir  = joinpath(@__DIR__, "..", "src")
-vigdir  = joinpath(@__DIR__)
-models  = String[]
+srcdir = joinpath(@__DIR__, "..", "src")
+vigdir = joinpath(@__DIR__)
+models = String[]
 for d in readdir(srcdir)
     dp = joinpath(srcdir, d)
     isdir(dp) || continue
@@ -59,8 +59,12 @@ function parse_model_meta(name)
             # Find first interesting numeric param for sensitivity
             block = match(Regex("struct\\s+" * struct_name * "(.+?)end", "s"), pc)
             if block !== nothing
-                skip = Set(["seed", "max_ticks", "grid_width", "grid_height",
-                            "grid_size", "world_width", "world_height", "num_ticks"])
+                skip = Set(
+                    [
+                        "seed", "max_ticks", "grid_width", "grid_height",
+                        "grid_size", "world_width", "world_height", "num_ticks",
+                    ]
+                )
                 for line in split(block.captures[1], "\n")
                     pm = match(r"^\s+(\w+)::(Int|Float64)\s*=\s*(.+?)(?:\s*#.*)?$", line)
                     if pm !== nothing && !(pm.captures[1] in skip)
@@ -93,20 +97,22 @@ for (i, name) in enumerate(models)
         # ── Plot 1: Time series ──
         _, trajectory = run_fn()
         data = reduce(hcat, trajectory)'
-        ticks = 0:size(data, 1)-1
+        ticks = 0:(size(data, 1) - 1)
         n_cols = size(data, 2)
         hdrs = isempty(headers) ? ["var$i" for i in 1:n_cols] : headers
 
         if n_cols <= 4
-            p1 = plot(ticks, data,
-                label=permutedims(hdrs[1:min(n_cols, length(hdrs))]),
-                xlabel="Tick", ylabel="Value",
-                title=name, linewidth=1.5,
-                legend=:outertopright, size=(700, 400))
+            p1 = plot(
+                ticks, data,
+                label = permutedims(hdrs[1:min(n_cols, length(hdrs))]),
+                xlabel = "Tick", ylabel = "Value",
+                title = name, linewidth = 1.5,
+                legend = :outertopright, size = (700, 400)
+            )
         else
             nh = min(n_cols, length(hdrs))
-            plots_vec = [plot(ticks, data[:, j], label=hdrs[j], xlabel="Tick", linewidth=1.5) for j in 1:nh]
-            p1 = plot(plots_vec..., layout=(nh, 1), size=(700, 200*nh), legend=:topright)
+            plots_vec = [plot(ticks, data[:, j], label = hdrs[j], xlabel = "Tick", linewidth = 1.5) for j in 1:nh]
+            p1 = plot(plots_vec..., layout = (nh, 1), size = (700, 200 * nh), legend = :topright)
         end
         savefig(p1, joinpath(outdir, "plot_timeseries.png"))
 
@@ -115,22 +121,24 @@ for (i, name) in enumerate(models)
         if has_seed
             all_trajs = []
             for seed in 1:10
-                _, traj = run_fn(params=ParamsType(; seed=seed))
+                _, traj = run_fn(params = ParamsType(; seed = seed))
                 push!(all_trajs, reduce(hcat, traj)')
             end
             min_len = minimum(size(t, 1) for t in all_trajs)
-            ticks_ens = 0:min_len-1
+            ticks_ens = 0:(min_len - 1)
             var1 = hcat([t[1:min_len, 1] for t in all_trajs]...)
-            mean_v = vec(mean(var1, dims=2))
-            std_v  = vec(std(var1, dims=2))
+            mean_v = vec(mean(var1, dims = 2))
+            std_v = vec(std(var1, dims = 2))
 
             first_hdr = isempty(hdrs) ? "var1" : hdrs[1]
-            p2 = plot(ticks_ens, mean_v,
-                ribbon=std_v, fillalpha=0.3,
-                label="Mean ± SD",
-                xlabel="Tick", ylabel=first_hdr,
-                title="$name: Ensemble (n=10)",
-                linewidth=2, size=(700, 400))
+            p2 = plot(
+                ticks_ens, mean_v,
+                ribbon = std_v, fillalpha = 0.3,
+                label = "Mean ± SD",
+                xlabel = "Tick", ylabel = first_hdr,
+                title = "$name: Ensemble (n=10)",
+                linewidth = 2, size = (700, 400)
+            )
             savefig(p2, joinpath(outdir, "plot_ensemble.png"))
         end
 
@@ -138,24 +146,28 @@ for (i, name) in enumerate(models)
         if sens_param !== nothing && has_seed && !isempty(hdrs)
             dval = sens_type == "Int" ? parse(Int, sens_default) : parse(Float64, sens_default)
             if sens_type == "Int"
-                low  = max(1, dval ÷ 2)
+                low = max(1, dval ÷ 2)
                 high = dval * 2
                 vals = [low, dval, high]
             else
-                low  = round(dval * 0.5; digits=4)
-                high = round(dval < 50.0 ? min(dval * 2.0, 100.0) : dval * 1.5; digits=4)
+                low = round(dval * 0.5; digits = 4)
+                high = round(dval < 50.0 ? min(dval * 2.0, 100.0) : dval * 1.5; digits = 4)
                 vals = [low, dval, high]
             end
 
-            p3 = plot(title="$name: Effect of $sens_param",
-                xlabel="Tick", ylabel=hdrs[1],
-                legend=:outertopright, size=(700, 400))
+            p3 = plot(
+                title = "$name: Effect of $sens_param",
+                xlabel = "Tick", ylabel = hdrs[1],
+                legend = :outertopright, size = (700, 400)
+            )
             for val in vals
-                kwargs = Dict{Symbol,Any}(Symbol(sens_param) => val)
-                _, traj = run_fn(params=ParamsType(; kwargs...))
+                kwargs = Dict{Symbol, Any}(Symbol(sens_param) => val)
+                _, traj = run_fn(params = ParamsType(; kwargs...))
                 d = reduce(hcat, traj)'
-                plot!(p3, 0:size(d,1)-1, d[:, 1],
-                    label="$sens_param=$val", linewidth=1.5)
+                plot!(
+                    p3, 0:(size(d, 1) - 1), d[:, 1],
+                    label = "$sens_param=$val", linewidth = 1.5
+                )
             end
             savefig(p3, joinpath(outdir, "plot_sensitivity.png"))
         end

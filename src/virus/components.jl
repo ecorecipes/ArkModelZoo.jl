@@ -12,7 +12,7 @@ end
 VHeading() = VHeading(0.0)
 
 # Health state: susceptible, infected, or resistant
-@enum VHealthStatus VSusceptible=1 VInfected=2 VResistant=3
+@enum VHealthStatus VSusceptible = 1 VInfected = 2 VResistant = 3
 
 mutable struct VirusState
     status::VHealthStatus

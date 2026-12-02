@@ -53,9 +53,9 @@ end
 
 function initialize!(::InitSGroupSystem, world::World)
     params = get_resource(world, SGroupParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SGroupNetwork)
-    stats  = get_resource(world, SGroupStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SGroupNetwork)
+    stats = get_resource(world, SGroupStats)
 
     # Phase 1: Build initial ring of 5 nodes (NetLogo: chain + closing edge)
     for _ in 1:5
@@ -124,9 +124,9 @@ struct SGroupGoSystem <: System end
 
 function update!(::SGroupGoSystem, world::World)
     params = get_resource(world, SGroupParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SGroupNetwork)
-    stats  = get_resource(world, SGroupStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SGroupNetwork)
+    stats = get_resource(world, SGroupStats)
 
     # 1. If all infected → stop
     n_currently_infected = count(net.infected[1:net.n_agents])
@@ -177,7 +177,7 @@ struct SGroupTerminationSystem <: System end
 
 function update!(::SGroupTerminationSystem, world::World)
     params = get_resource(world, SGroupParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

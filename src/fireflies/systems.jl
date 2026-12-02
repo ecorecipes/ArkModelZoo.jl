@@ -7,7 +7,7 @@ function initialize!(::InitFFSystem, world::World)
     for _ in 1:params.number
         x = rand(rng) * params.grid_width
         y = rand(rng) * params.grid_height
-        clock = rand(rng, 0:params.cycle_length - 1)
+        clock = rand(rng, 0:(params.cycle_length - 1))
         threshold = params.flash_length
         if params.strategy == :delay
             reset_level = threshold
@@ -95,7 +95,7 @@ function _ff_update_stats!(world::World)
             end
         end
     end
-    stats.num_flashing = n
+    return stats.num_flashing = n
 end
 
 struct FFTerminationSystem <: System end

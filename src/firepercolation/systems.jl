@@ -38,7 +38,7 @@ function update!(::FirePercSpreadSystem, world::World)
 
     if tick.tick == 0
         # Ignite one random green patch
-        green_patches = Tuple{Int,Int}[]
+        green_patches = Tuple{Int, Int}[]
         for x in 1:w, y in 1:h
             if grid.state[x, y] == 1
                 push!(green_patches, (x, y))
@@ -53,12 +53,14 @@ function update!(::FirePercSpreadSystem, world::World)
     end
 
     # Spread fire from current front
-    new_front = Set{Tuple{Int,Int}}()
+    new_front = Set{Tuple{Int, Int}}()
     for (x, y) in grid.fire_front
-        for (nx, ny) in ((mod1(x - 1, w), y),
-                         (mod1(x + 1, w), y),
-                         (x, mod1(y - 1, h)),
-                         (x, mod1(y + 1, h)))
+        for (nx, ny) in (
+                (mod1(x - 1, w), y),
+                (mod1(x + 1, w), y),
+                (x, mod1(y - 1, h)),
+                (x, mod1(y + 1, h)),
+            )
             if grid.state[nx, ny] == 1
                 push!(new_front, (nx, ny))
             end

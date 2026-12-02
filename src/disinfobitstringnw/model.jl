@@ -24,8 +24,10 @@ end
 
 function disinfobitstringnw_values(::DisBitObserver, world::World)
     stats = get_resource(world, DisBitStats)
-    return Float64[stats.times_heard_from_elites, stats.times_heard_from_social,
-                    stats.times_traded_up, stats.times_created_rumor]
+    return Float64[
+        stats.times_heard_from_elites, stats.times_heard_from_social,
+        stats.times_traded_up, stats.times_created_rumor,
+    ]
 end
 
 function run_disinfobitstringnw(; params::DisBitParams = DisBitParams(), observe::Bool = true)

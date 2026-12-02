@@ -17,7 +17,7 @@ end
 function _pah_add_edge!(net::PAHNetwork, i::Int, j::Int)
     i == j && return
     push!(net.adj[i], j)
-    push!(net.adj[j], i)
+    return push!(net.adj[j], i)
 end
 
 function _pah_num_links(net::PAHNetwork)

@@ -12,21 +12,28 @@ SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [sources]
-Ark = {url = "https://github.com/ark-ecs/Ark.jl", rev = "v0.4.0"}
-DynamicalResilience = {url = "https://github.com/ecorecipes/DynamicalResilience.jl"}
-ResilienceCore = {url = "https://github.com/ecorecipes/ResilienceCore.jl"}
+Ark = {rev = "v0.4.0", url = "https://github.com/ark-ecs/Ark.jl"}
+DynamicalResilience = {rev = "main", url = "https://github.com/ecorecipes/DynamicalResilience.jl"}
+ResilienceCore = {rev = "main", url = "https://github.com/ecorecipes/ResilienceCore.jl"}
 
 [compat]
+Aqua = "0.8"
 Ark = "0.4"
 DynamicalResilience = "0.3, 0.4"
+JET = "0.11, 0.12, 0.13"
+Random = "1"
 ResilienceCore = "0.1"
 SciMLBase = "3.58"
 Shapefile = "0.13.3"
+Statistics = "1"
+Test = "1"
 julia = "1.13"
 
 [extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 Shapefile = "8e980c4a-a4fe-5da2-b3a7-4b4b0353a2f4"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test", "Shapefile"]
+test = ["Aqua", "JET", "Shapefile", "Test"]

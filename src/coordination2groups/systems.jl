@@ -13,11 +13,13 @@ function initialize!(::InitCoordination2GroupsSystem, world::World)
         group = x < params.border_x ? 0 : 1
         init_prob = group == 0 ? params.init_norm1_groupA : params.init_norm1_groupB
         has_norm = rand(rng) < init_prob
-        new_entity!(world, (
-            Coord2GroupID(group),
-            Coord2Norm1(has_norm),
-            Coord2Payoff(0.0),
-        ))
+        new_entity!(
+            world, (
+                Coord2GroupID(group),
+                Coord2Norm1(has_norm),
+                Coord2Payoff(0.0),
+            )
+        )
         if has_norm
             n_norm1 += 1
         end
@@ -40,10 +42,14 @@ function update!(::Coord2CalculatePayoffsSystem, world::World)
         @inbounds for i in eachindex(groups)
             if groups[i].id == 0
                 count_0 += 1
-                if norms[i].has_norm; norm1_0 += 1; end
+                if norms[i].has_norm
+                    norm1_0 += 1
+                end
             else
                 count_1 += 1
-                if norms[i].has_norm; norm1_1 += 1; end
+                if norms[i].has_norm
+                    norm1_1 += 1
+                end
             end
         end
     end
@@ -52,12 +58,12 @@ function update!(::Coord2CalculatePayoffsSystem, world::World)
 
     p1_0 = norm1_0 / num_agents
     norm1_payoff_0 = p1_0 * (1 + params.norm1_prosocial_benefit + params.norm1_coord_benefit) +
-                     (1 - p1_0) * (1 - params.norm1_rarity_cost)
+        (1 - p1_0) * (1 - params.norm1_rarity_cost)
     norm2_payoff_0 = p1_0 * (1 + params.norm1_prosocial_benefit) + (1 - p1_0) * 1.0
 
     p1_1 = norm1_1 / num_agents
     norm1_payoff_1 = p1_1 * (1 + params.norm1_prosocial_benefit + params.norm1_coord_benefit) +
-                     (1 - p1_1) * (1 - params.norm1_rarity_cost)
+        (1 - p1_1) * (1 - params.norm1_rarity_cost)
     norm2_payoff_1 = p1_1 * (1 + params.norm1_prosocial_benefit) + (1 - p1_1) * 1.0
 
     for (_, groups, norms, payoffs) in Query(world, (Coord2GroupID, Coord2Norm1, Coord2Payoff))

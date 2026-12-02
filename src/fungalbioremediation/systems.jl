@@ -7,12 +7,14 @@
 
 # Map continuous coordinate to 1-based grid index (world is -16..16, grid is 1..33)
 @inline function _fbr_to_patch(v::Float64, size::Int)
-    clamp(round(Int, v) + (size ÷ 2 + 1), 1, size)
+    return clamp(round(Int, v) + (size ÷ 2 + 1), 1, size)
 end
 
 # Boundary-reflecting heading-based movement (NetLogo style)
-function _fbr_move!(x::Ref{Float64}, y::Ref{Float64}, heading::Ref{Float64},
-                    rng, half::Float64)
+function _fbr_move!(
+        x::Ref{Float64}, y::Ref{Float64}, heading::Ref{Float64},
+        rng, half::Float64
+    )
     # random turn
     heading[] += rand(rng) * 90.0 - 45.0
     θ = deg2rad(heading[])
@@ -63,10 +65,10 @@ struct InitFBRSystem <: System end
 
 function initialize!(::InitFBRSystem, world::World)
     params = get_resource(world, FBRParams)
-    rng    = get_resource(world, RNGResource).rng
-    fbr    = get_resource(world, FBRWorld)
-    grid   = get_resource(world, FBRPatchGrid)
-    stats  = get_resource(world, FBRStats)
+    rng = get_resource(world, RNGResource).rng
+    fbr = get_resource(world, FBRWorld)
+    grid = get_resource(world, FBRPatchGrid)
+    stats = get_resource(world, FBRStats)
 
     sp = FBR_SPECIES[params.fungi_species]
     fbr.species_params = sp
@@ -103,9 +105,9 @@ function initialize!(::InitFBRSystem, world::World)
     fbr.adjuster_enzymes = 1; fbr.adjuster_fungi = 1
 
     # Stats
-    stats.num_fungi   = length(fbr.fungi)
+    stats.num_fungi = length(fbr.fungi)
     stats.num_enzymes = 0
-    stats.num_ecs     = length(fbr.ecs)
+    stats.num_ecs = length(fbr.ecs)
     return nothing
 end
 
@@ -117,18 +119,18 @@ struct FBRGoSystem <: System end
 
 function update!(::FBRGoSystem, world::World)
     params = get_resource(world, FBRParams)
-    rng    = get_resource(world, RNGResource).rng
-    fbr    = get_resource(world, FBRWorld)
-    grid   = get_resource(world, FBRPatchGrid)
-    stats  = get_resource(world, FBRStats)
-    tick   = get_resource(world, Tick).tick
-    sp     = fbr.species_params
-    half   = Float64(params.grid_width ÷ 2)   # 16.0
-    w, h   = grid.width, grid.height
+    rng = get_resource(world, RNGResource).rng
+    fbr = get_resource(world, FBRWorld)
+    grid = get_resource(world, FBRPatchGrid)
+    stats = get_resource(world, FBRStats)
+    tick = get_resource(world, Tick).tick
+    sp = fbr.species_params
+    half = Float64(params.grid_width ÷ 2)   # 16.0
+    w, h = grid.width, grid.height
 
-    n_fungi   = count(f -> f.alive, fbr.fungi)
+    n_fungi = count(f -> f.alive, fbr.fungi)
     n_enzymes = count(e -> e.alive, fbr.enzymes)
-    n_ecs     = count(e -> e.alive, fbr.ecs)
+    n_ecs = count(e -> e.alive, fbr.ecs)
 
     # --- stop conditions ---
     if tick > 400 && n_ecs == 0
@@ -145,8 +147,8 @@ function update!(::FBRGoSystem, world::World)
     diffuse_bounded!(grid.O2, 0.5, w, h)
 
     # --- update adjusters ---
-    fbr.adjuster_enzymes = max(round(Int, n_enzymes > 0 ? n_enzymes^(1/4) : 1.0), 1)
-    fbr.adjuster_fungi   = max(round(Int, n_enzymes > 0 ? n_enzymes^(1/5) : 1.0), 1)
+    fbr.adjuster_enzymes = max(round(Int, n_enzymes > 0 ? n_enzymes^(1 / 4) : 1.0), 1)
+    fbr.adjuster_fungi = max(round(Int, n_enzymes > 0 ? n_enzymes^(1 / 5) : 1.0), 1)
 
     # --- move agents ---
     _fbr_move_agents!(fbr, rng, half)
@@ -220,9 +222,9 @@ function update!(::FBRGoSystem, world::World)
     _fbr_clear_stale_partners!(fbr)
 
     # --- stats ---
-    stats.num_fungi   = length(fbr.fungi)
+    stats.num_fungi = length(fbr.fungi)
     stats.num_enzymes = length(fbr.enzymes)
-    stats.num_ecs     = length(fbr.ecs)
+    stats.num_ecs = length(fbr.ecs)
 
     return nothing
 end
@@ -245,10 +247,13 @@ function _fbr_move_agents!(fbr::FBRWorld, rng, half::Float64)
         _fbr_move!(xr, yr, hr, rng, half)
         ec.x = xr[]; ec.y = yr[]; ec.heading = hr[]
     end
+    return
 end
 
-function _fbr_break_down_lignin!(fbr::FBRWorld, grid::FBRPatchGrid,
-                                  rng, n_enzymes::Int, w::Int, h::Int)
+function _fbr_break_down_lignin!(
+        fbr::FBRWorld, grid::FBRPatchGrid,
+        rng, n_enzymes::Int, w::Int, h::Int
+    )
     # Unpartnered enzymes convert lignin → glucose
     for e in fbr.enzymes
         e.alive || continue
@@ -262,7 +267,7 @@ function _fbr_break_down_lignin!(fbr::FBRWorld, grid::FBRPatchGrid,
         end
     end
     # If few enzymes, fungi also break down lignin
-    if n_enzymes < 5
+    return if n_enzymes < 5
         for f in fbr.fungi
             f.alive || continue
             px = _fbr_to_patch(f.x, w)
@@ -276,8 +281,10 @@ function _fbr_break_down_lignin!(fbr::FBRWorld, grid::FBRPatchGrid,
     end
 end
 
-function _fbr_eat_glucose!(fbr::FBRWorld, grid::FBRPatchGrid,
-                            sp::FBRFungiSpecies, w::Int, h::Int)
+function _fbr_eat_glucose!(
+        fbr::FBRWorld, grid::FBRPatchGrid,
+        sp::FBRFungiSpecies, w::Int, h::Int
+    )
     for f in fbr.fungi
         f.alive || continue
         px = _fbr_to_patch(f.x, w)
@@ -292,18 +299,21 @@ function _fbr_eat_glucose!(fbr::FBRWorld, grid::FBRPatchGrid,
             f.energy += consume_g * 1.5
         end
     end
+    return
 end
 
-function _fbr_reproduce!(fbr::FBRWorld, grid::FBRPatchGrid, rng,
-                          params::FBRParams, sp::FBRFungiSpecies,
-                          tick::Int, w::Int, h::Int)
+function _fbr_reproduce!(
+        fbr::FBRWorld, grid::FBRPatchGrid, rng,
+        params::FBRParams, sp::FBRFungiSpecies,
+        tick::Int, w::Int, h::Int
+    )
     new_fungi = FBRFungus[]
     new_enzymes = FBREnzyme[]
     for f in fbr.fungi
         f.alive || continue
         # Reproduce conditions: age > 10, energy > 20, correct temp/pH ranges
         temp_ok = abs(params.temperature - sp.growth_temp) < 5.0
-        pH_ok   = abs(params.pH - sp.growth_pH) < 3.0
+        pH_ok = abs(params.pH - sp.growth_pH) < 3.0
         if f.age > 10.0 && f.energy > 20.0 && temp_ok && pH_ok
             # Produce offspring fungus
             f.energy /= 2.0
@@ -324,7 +334,7 @@ function _fbr_reproduce!(fbr::FBRWorld, grid::FBRPatchGrid, rng,
         end
     end
     append!(fbr.fungi, new_fungi)
-    append!(fbr.enzymes, new_enzymes)
+    return append!(fbr.enzymes, new_enzymes)
 end
 
 function _fbr_check_death!(fbr::FBRWorld, params::FBRParams)
@@ -351,6 +361,7 @@ function _fbr_check_death!(fbr::FBRWorld, params::FBRParams)
             e.partner = 0
         end
     end
+    return
 end
 
 function _fbr_intracellular_degrade!(fbr::FBRWorld, rng, half::Float64)
@@ -387,6 +398,7 @@ function _fbr_intracellular_degrade!(fbr::FBRWorld, rng, half::Float64)
             f.partner = 0
         end
     end
+    return
 end
 
 function _fbr_denature!(fbr::FBRWorld, params::FBRParams)
@@ -397,6 +409,7 @@ function _fbr_denature!(fbr::FBRWorld, params::FBRParams)
         e.alive || continue
         e.age += extra_age
     end
+    return
 end
 
 function _fbr_degrade_ecs!(fbr::FBRWorld, rng)
@@ -455,6 +468,7 @@ function _fbr_degrade_ecs!(fbr::FBRWorld, rng)
             fbr.Kd += 1
         end
     end
+    return
 end
 
 # After compaction, partner indices may be stale – clear them.
@@ -482,6 +496,7 @@ function _fbr_clear_stale_partners!(fbr::FBRWorld)
             end
         end
     end
+    return
 end
 
 # ============================================================
@@ -492,7 +507,7 @@ struct FBRTerminationSystem <: System end
 
 function update!(::FBRTerminationSystem, world::World)
     params = get_resource(world, FBRParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
 
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true

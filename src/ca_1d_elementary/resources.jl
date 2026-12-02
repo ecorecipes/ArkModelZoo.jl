@@ -5,7 +5,7 @@ mutable struct CA1DGrid
 end
 
 function CA1DGrid(w::Int, h::Int)
-    CA1DGrid(w, h, falses(w, h))
+    return CA1DGrid(w, h, falses(w, h))
 end
 
 mutable struct CA1DStats

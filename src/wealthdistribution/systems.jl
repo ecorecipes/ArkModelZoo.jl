@@ -44,16 +44,18 @@ function initialize!(::InitWDSystem, world::World)
         py = rand(rng, 1:h)
         heading = rand(rng, [0, 90, 180, 270])
         le = params.life_expectancy_min + rand(rng, 0:(params.life_expectancy_max - params.life_expectancy_min))
-        met = 1 + rand(rng, 0:params.metabolism_max - 1)
+        met = 1 + rand(rng, 0:(params.metabolism_max - 1))
         wealth = met + rand(rng, 0:49)
-        vis = 1 + rand(rng, 0:params.max_vision - 1)
-        age = rand(rng, 0:le - 1)
-        new_entity!(world, (
-            WDPosition(px, py),
-            WDHeading(heading),
-            WDTurtle(age, wealth, le, met, vis),
-            WDTag(),
-        ))
+        vis = 1 + rand(rng, 0:(params.max_vision - 1))
+        age = rand(rng, 0:(le - 1))
+        new_entity!(
+            world, (
+                WDPosition(px, py),
+                WDHeading(heading),
+                WDTurtle(age, wealth, le, met, vis),
+                WDTag(),
+            )
+        )
     end
 
     # Initial Gini
@@ -71,7 +73,7 @@ function update!(::WDTurnSystem, world::World)
     grid = get_resource(world, WDGrid)
     w, h = grid.width, grid.height
 
-    for (eids, positions, headings, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with=(WDTag,))
+    for (eids, positions, headings, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with = (WDTag,))
         indices = collect(eachindex(positions))
         Random.shuffle!(rng, indices)
         @inbounds for i in indices
@@ -128,14 +130,14 @@ function update!(::WDHarvestSystem, world::World)
     # Build count of turtles per cell
     w, h = grid.width, grid.height
     counts = zeros(Int, w, h)
-    for (_, positions) in Query(world, (WDPosition,); with=(WDTag,))
+    for (_, positions) in Query(world, (WDPosition,); with = (WDTag,))
         @inbounds for i in eachindex(positions)
             counts[positions[i].x, positions[i].y] += 1
         end
     end
 
     # First pass: distribute grain
-    for (_, positions, _, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with=(WDTag,))
+    for (_, positions, _, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with = (WDTag,))
         @inbounds for i in eachindex(positions)
             px, py = positions[i].x, positions[i].y
             c = counts[px, py]
@@ -146,7 +148,7 @@ function update!(::WDHarvestSystem, world::World)
     end
 
     # Second pass: zero grain
-    for (_, positions) in Query(world, (WDPosition,); with=(WDTag,))
+    for (_, positions) in Query(world, (WDPosition,); with = (WDTag,))
         @inbounds for i in eachindex(positions)
             grid.grain_here[positions[i].x, positions[i].y] = 0.0
         end
@@ -165,7 +167,7 @@ function update!(::WDMoveEatAgeDieSystem, world::World)
     grid = get_resource(world, WDGrid)
     w, h = grid.width, grid.height
 
-    for (eids, positions, headings, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with=(WDTag,))
+    for (eids, positions, headings, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with = (WDTag,))
         indices = collect(eachindex(positions))
         Random.shuffle!(rng, indices)
         @inbounds for i in indices
@@ -183,10 +185,10 @@ function update!(::WDMoveEatAgeDieSystem, world::World)
             if turtles[i].wealth < 0 || turtles[i].age >= turtles[i].life_expectancy
                 headings[i].heading = rand(rng, [0, 90, 180, 270])
                 turtles[i].life_expectancy = params.life_expectancy_min + rand(rng, 0:(params.life_expectancy_max - params.life_expectancy_min))
-                turtles[i].metabolism = 1 + rand(rng, 0:params.metabolism_max - 1)
+                turtles[i].metabolism = 1 + rand(rng, 0:(params.metabolism_max - 1))
                 turtles[i].wealth = turtles[i].metabolism + rand(rng, 0:49)
-                turtles[i].vision = 1 + rand(rng, 0:params.max_vision - 1)
-                turtles[i].age = rand(rng, 0:turtles[i].life_expectancy - 1)
+                turtles[i].vision = 1 + rand(rng, 0:(params.max_vision - 1))
+                turtles[i].age = rand(rng, 0:(turtles[i].life_expectancy - 1))
             end
         end
     end
@@ -226,7 +228,7 @@ function update!(::WDGiniSystem, world::World)
 
     # Collect all wealths
     wealths = Int[]
-    for (_, _, _, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with=(WDTag,))
+    for (_, _, _, turtles) in Query(world, (WDPosition, WDHeading, WDTurtle); with = (WDTag,))
         @inbounds for i in eachindex(turtles)
             push!(wealths, turtles[i].wealth)
         end

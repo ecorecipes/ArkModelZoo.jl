@@ -16,7 +16,7 @@ function _mbelief_build_ba_network!(rng, state::MBeliefState)
         cumsum = 0
         r = rand(rng) * total_degree
         target = 1
-        for j in 1:(i-1)
+        for j in 1:(i - 1)
             cumsum += degree[j]
             if cumsum >= r
                 target = j
@@ -29,6 +29,7 @@ function _mbelief_build_ba_network!(rng, state::MBeliefState)
         degree[target] += 1
         total_degree += 2
     end
+    return
 end
 
 function _mbelief_update_counts!(state::MBeliefState, stats::MBeliefStats)
@@ -46,17 +47,18 @@ function _mbelief_update_counts!(state::MBeliefState, stats::MBeliefStats)
         end
         # white (3) is not counted by any tracked global
     end
+    return
 end
 
 # Speak behavior for a single agent
 function _mbelief_speak!(rng, state::MBeliefState, i::Int)
-    if state.is_constant[i]
+    return if state.is_constant[i]
         # Constants: ask in-link-neighbors with [breed = opens]
         # NetLogo `and` is non-short-circuit, so random-float 1.0 is always consumed
         for nb in state.adj[i]
             if !state.is_constant[nb]
                 rval = rand(rng)
-                if state.belief[nb] != 2 && rval < 0.10
+                if state.belief[nb] != 2 && rval < 0.1
                     state.belief[nb] += 1
                     if state.belief[nb] == 2
                         state.color[nb] = 2  # magenta
@@ -120,6 +122,7 @@ function _mbelief_listen!(rng, state::MBeliefState, i::Int)
             end
         end
     end
+    return
 end
 
 # --- Systems ---

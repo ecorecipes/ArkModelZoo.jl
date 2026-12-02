@@ -6,7 +6,7 @@ mutable struct GHCGrid
     slope_y::Matrix{Float64}
 end
 function GHCGrid(w::Int, h::Int)
-    GHCGrid(w, h, zeros(w, h), zeros(w, h), zeros(w, h))
+    return GHCGrid(w, h, zeros(w, h), zeros(w, h), zeros(w, h))
 end
 
 mutable struct GHCStats

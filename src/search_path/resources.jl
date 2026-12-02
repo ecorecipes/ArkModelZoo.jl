@@ -1,35 +1,37 @@
 const SEARCH_PATH_GRID_LENGTH = 10
 const SEARCH_PATH_GRID_SIZE = SEARCH_PATH_GRID_LENGTH^2
 
-const SEARCH_PATH_SEARCHER_BLOCKED_EDGES = Set([
-    (50, 60),
-    (51, 61),
-    (58, 68),
-    (61, 71),
-    (62, 72),
-    (63, 73),
-    (64, 74),
-    (65, 75),
-    (66, 76),
-    (71, 61),
-    (72, 62),
-    (73, 63),
-    (74, 64),
-    (75, 65),
-    (76, 66),
-    (82, 92),
-    (83, 93),
-    (84, 94),
-    (88, 89),
-    (89, 88),
-    (92, 82),
-    (93, 83),
-    (95, 85),
-    (96, 86),
-    (97, 87),
-    (98, 99),
-    (99, 98),
-])
+const SEARCH_PATH_SEARCHER_BLOCKED_EDGES = Set(
+    [
+        (50, 60),
+        (51, 61),
+        (58, 68),
+        (61, 71),
+        (62, 72),
+        (63, 73),
+        (64, 74),
+        (65, 75),
+        (66, 76),
+        (71, 61),
+        (72, 62),
+        (73, 63),
+        (74, 64),
+        (75, 65),
+        (76, 66),
+        (82, 92),
+        (83, 93),
+        (84, 94),
+        (88, 89),
+        (89, 88),
+        (92, 82),
+        (93, 83),
+        (95, 85),
+        (96, 86),
+        (97, 87),
+        (98, 99),
+        (99, 98),
+    ]
+)
 
 @inline function _search_path_cell(x::Int, y::Int)
     return (x - 1) * SEARCH_PATH_GRID_LENGTH + y
@@ -52,10 +54,12 @@ const SEARCH_PATH_TARGET_NEIGHBORS = let
 end
 
 const SEARCH_PATH_SEARCHER_NEIGHBORS = let
-    [Int[
-        dest for dest in SEARCH_PATH_TARGET_NEIGHBORS[cell]
-        if (cell, dest) ∉ SEARCH_PATH_SEARCHER_BLOCKED_EDGES
-    ] for cell in 1:SEARCH_PATH_GRID_SIZE]
+    [
+        Int[
+            dest for dest in SEARCH_PATH_TARGET_NEIGHBORS[cell]
+                if (cell, dest) ∉ SEARCH_PATH_SEARCHER_BLOCKED_EDGES
+        ] for cell in 1:SEARCH_PATH_GRID_SIZE
+    ]
 end
 
 mutable struct SearchPathStats

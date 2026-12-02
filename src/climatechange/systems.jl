@@ -12,7 +12,7 @@ end
 function _climate_forward!(p::ClimateParticle, dist::Float64)
     θ = deg2rad(p.heading)
     p.x += sin(θ) * dist
-    p.y += cos(θ) * dist
+    return p.y += cos(θ) * dist
 end
 
 function _climate_is_blue(y::Float64, earth_top_y::Int)

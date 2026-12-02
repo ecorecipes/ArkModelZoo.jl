@@ -9,7 +9,7 @@ mutable struct RGWPatchGrid
     patches::Matrix{Int8}
 end
 function RGWPatchGrid(w::Int, h::Int)
-    RGWPatchGrid(w, h, zeros(Int8, w, h))
+    return RGWPatchGrid(w, h, zeros(Int8, w, h))
 end
 
 mutable struct RGWStats

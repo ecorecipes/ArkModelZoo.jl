@@ -72,7 +72,7 @@ function _vot_update_stats!(world::World)
         end
     end
     stats.blue_count = blue
-    stats.green_count = green
+    return stats.green_count = green
 end
 
 # --- Termination ---

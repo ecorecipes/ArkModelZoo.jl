@@ -16,7 +16,7 @@ function PartyGroupSites(world_width::Int, num_groups::Int)
         col = nl_x + world_width    # 1-based column (world_width = 82, so x=0 → col=82)
         push!(sites, col)
     end
-    PartyGroupSites(sites, group_interval, world_width)
+    return PartyGroupSites(sites, group_interval, world_width)
 end
 
 mutable struct PartyStats

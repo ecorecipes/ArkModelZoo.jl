@@ -134,7 +134,7 @@ function _alt_lottery!(rng, grid::ALTGrid, params::ALTParams)
     end
 
     # Next generation: probabilistic selection per patch
-    @inbounds for x in 1:w, y in 1:h
+    return @inbounds for x in 1:w, y in 1:h
         breed_chance = rand(rng)
         if breed_chance < alt_w[x, y]
             grid.ptype[x, y] = ALT_ALTRUIST

@@ -10,11 +10,13 @@ function initialize!(::InitCoordSystem, world::World)
     # One turtle per patch
     for x in 1:params.grid_size, y in 1:params.grid_size
         is_norm1 = rand(rng) < params.init_norm1
-        new_entity!(world, (
-            CoordPosition(x, y),
-            CoordNorm(is_norm1),
-            CoordPayoff(0.0),
-        ))
+        new_entity!(
+            world, (
+                CoordPosition(x, y),
+                CoordNorm(is_norm1),
+                CoordPayoff(0.0),
+            )
+        )
     end
 
     # Initial count

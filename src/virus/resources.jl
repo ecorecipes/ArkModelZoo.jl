@@ -1,7 +1,7 @@
 Base.@kwdef mutable struct VirusParams
     number_people::Int = 150
     initial_infected::Int = 3
-    virus_spread_chance::Float64 = 0.10
+    virus_spread_chance::Float64 = 0.1
     virus_check_freq::Int = 10
     recovery_chance::Float64 = 0.25
     lose_immunity_chance::Float64 = 0.01

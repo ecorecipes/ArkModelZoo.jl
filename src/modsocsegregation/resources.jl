@@ -5,7 +5,7 @@ mutable struct ModsocGrid
 end
 
 function ModsocGrid(w::Int, h::Int)
-    ModsocGrid(w, h, fill(zero_entity, w, h))
+    return ModsocGrid(w, h, fill(zero_entity, w, h))
 end
 
 mutable struct ModsocStats

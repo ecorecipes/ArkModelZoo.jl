@@ -7,7 +7,7 @@ mutable struct BBGrid
 end
 
 function BBGrid(w::Int, h::Int)
-    BBGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
+    return BBGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
 end
 
 mutable struct BBStats

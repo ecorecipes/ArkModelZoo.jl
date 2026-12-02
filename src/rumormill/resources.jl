@@ -7,7 +7,7 @@ mutable struct RMGrid
 end
 
 function RMGrid(w::Int, h::Int)
-    RMGrid(w, h, zeros(Int, w, h), fill(-1, w, h), falses(w, h))
+    return RMGrid(w, h, zeros(Int, w, h), fill(-1, w, h), falses(w, h))
 end
 
 mutable struct RMStats

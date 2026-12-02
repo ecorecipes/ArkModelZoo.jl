@@ -30,7 +30,7 @@ function initialize!(::InitDUOSystem, world::World)
     n = params.population_size
     net.adj = [Set{Int}() for _ in 1:n]
     entities = Entity[]
-    positions_vec = Tuple{Float64,Float64}[]
+    positions_vec = Tuple{Float64, Float64}[]
 
     for slot in 1:n
         x = rand(rng) * wf
@@ -48,7 +48,7 @@ function initialize!(::InitDUOSystem, world::World)
     for i in 1:min(n_drug, n)
         slot = drug_indices[i]
         # Find entity with this slot and update
-        for (eids, agent_states) in Query(world, (DUOAgentState,); with=(DUOTag,))
+        for (eids, agent_states) in Query(world, (DUOAgentState,); with = (DUOTag,))
             @inbounds for j in eachindex(agent_states)
                 if agent_states[j].slot == slot
                     agent_states[j].drug_user = true
@@ -95,7 +95,7 @@ end
 function _duo_update_stats!(world::World, stats::DUOStats)
     n_users = 0
     n_alive = 0
-    for (_, agent_states) in Query(world, (DUOAgentState,); with=(DUOTag,))
+    for (_, agent_states) in Query(world, (DUOAgentState,); with = (DUOTag,))
         @inbounds for i in eachindex(agent_states)
             if agent_states[i].alive
                 n_alive += 1
@@ -106,7 +106,7 @@ function _duo_update_stats!(world::World, stats::DUOStats)
         end
     end
     stats.num_drug_users = n_users
-    stats.num_alive = n_alive
+    return stats.num_alive = n_alive
 end
 
 struct DUOGoSystem <: System
@@ -129,8 +129,8 @@ function update!(sys::DUOGoSystem, world::World)
 
     # Collect all alive entities and build slot maps
     all_entities = Entity[]
-    slot_to_eid = Dict{Int,Entity}()
-    for (eids, states) in Query(world, (DUOAgentState,); with=(DUOTag,))
+    slot_to_eid = Dict{Int, Entity}()
+    for (eids, states) in Query(world, (DUOAgentState,); with = (DUOTag,))
         @inbounds for i in eachindex(eids)
             if states[i].alive
                 push!(all_entities, eids[i])

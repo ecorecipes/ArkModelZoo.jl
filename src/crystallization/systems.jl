@@ -95,7 +95,7 @@ function update!(::CrystRotateSystem, world::World)
 
         # Find frozen neighbors (temp <= melting_temp)
         # NetLogo: neighboring-turtles includes self via [0,0] offset
-        frozen = Tuple{Int,Int}[]
+        frozen = Tuple{Int, Int}[]
         # Include self if frozen
         if temp[x, y] <= params.melting_temp
             push!(frozen, (x, y))

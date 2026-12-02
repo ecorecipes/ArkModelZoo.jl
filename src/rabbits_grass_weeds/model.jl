@@ -40,3 +40,5 @@ end
 function run_rgw(; params::RGWParams = RGWParams(), observe::Bool = true)
     return _run_model(rgw_model, RGWObserver(), rgw_values; params, observe)
 end
+
+const run_rabbits_grass_weeds = run_rgw

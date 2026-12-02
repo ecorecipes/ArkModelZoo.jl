@@ -12,13 +12,15 @@ mutable struct TGRoad
 end
 
 function TGRoad(w::Int, h::Int, gxi::Float64, gyi::Float64)
-    TGRoad(w, h,
-           fill(false, w, h),
-           fill(false, w, h),
-           fill(true, w, h),
-           fill(-1, w, h),
-           fill(0, w, h),
-           gxi, gyi)
+    return TGRoad(
+        w, h,
+        fill(false, w, h),
+        fill(false, w, h),
+        fill(true, w, h),
+        fill(-1, w, h),
+        fill(0, w, h),
+        gxi, gyi
+    )
 end
 
 mutable struct TGStats

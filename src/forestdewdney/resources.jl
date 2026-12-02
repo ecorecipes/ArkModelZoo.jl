@@ -13,7 +13,7 @@ mutable struct FDForest
 end
 
 function FDForest(w::Int, h::Int)
-    FDForest(w, h, FDTree[], 0, 0)
+    return FDForest(w, h, FDTree[], 0, 0)
 end
 
 mutable struct FDStats

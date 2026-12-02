@@ -4,23 +4,23 @@ struct InitSDiffSystem <: System end
 
 function _sdiff_build_ba!(net::SDiffNetwork, rng, n::Int, m::Int)
     # Start with m+1 fully connected nodes
-    for _ in 1:(m+1)
+    for _ in 1:(m + 1)
         _sdiff_add_agent!(net)
     end
-    for i in 1:(m+1), j in (i+1):(m+1)
+    for i in 1:(m + 1), j in (i + 1):(m + 1)
         _sdiff_add_edge!(net, i, j)
     end
     # Preferential attachment for remaining nodes
-    for _ in (m+2):n
+    for _ in (m + 2):n
         new_id = _sdiff_add_agent!(net)
-        total_degree = sum(net.degree[1:new_id-1])
+        total_degree = sum(net.degree[1:(new_id - 1)])
         targets = Set{Int}()
         attempts = 0
         while length(targets) < m && attempts < 10000
             attempts += 1
             r = rand(rng) * total_degree
             cumulative = 0.0
-            for j in 1:(new_id-1)
+            for j in 1:(new_id - 1)
                 cumulative += net.degree[j]
                 if cumulative >= r
                     push!(targets, j)
@@ -32,13 +32,14 @@ function _sdiff_build_ba!(net::SDiffNetwork, rng, n::Int, m::Int)
             _sdiff_add_edge!(net, new_id, t)
         end
     end
+    return
 end
 
 function initialize!(::InitSDiffSystem, world::World)
     params = get_resource(world, SDiffParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SDiffNetwork)
-    stats  = get_resource(world, SDiffStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SDiffNetwork)
+    stats = get_resource(world, SDiffStats)
 
     _sdiff_build_ba!(net, rng, params.num_agents, params.min_links)
 
@@ -70,9 +71,9 @@ struct SDiffGoSystem <: System end
 
 function update!(::SDiffGoSystem, world::World)
     params = get_resource(world, SDiffParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, SDiffNetwork)
-    stats  = get_resource(world, SDiffStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, SDiffNetwork)
+    stats = get_resource(world, SDiffStats)
 
     old_status_quo = stats.status_quo
     stats.status_quo = true
@@ -148,9 +149,9 @@ struct SDiffTerminationSystem <: System end
 
 function update!(::SDiffTerminationSystem, world::World)
     params = get_resource(world, SDiffParams)
-    tick   = get_resource(world, Tick)
-    net    = get_resource(world, SDiffNetwork)
-    stats  = get_resource(world, SDiffStats)
+    tick = get_resource(world, Tick)
+    net = get_resource(world, SDiffNetwork)
+    stats = get_resource(world, SDiffStats)
 
     all_adopted = all(net.adopted)
     if all_adopted || stats.status_quo_counter >= params.status_quo_limit || tick.tick + 1 >= params.max_ticks

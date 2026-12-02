@@ -47,10 +47,10 @@ end
 # NetLogo: ask fires [ ask neighbors4 with [pcolor = green] [ ignite ] ; set breed embers ]
 
 struct FireSpreadSystem <: System
-    to_ignite::Vector{Tuple{Int,Int}}
+    to_ignite::Vector{Tuple{Int, Int}}
     to_convert::Vector{Entity}
 end
-FireSpreadSystem() = FireSpreadSystem(Tuple{Int,Int}[], Entity[])
+FireSpreadSystem() = FireSpreadSystem(Tuple{Int, Int}[], Entity[])
 
 function update!(system::FireSpreadSystem, world::World)
     grid = get_resource(world, FireGrid)
@@ -61,7 +61,7 @@ function update!(system::FireSpreadSystem, world::World)
 
     # Collect all current fires — NetLogo shuffles with `ask fires`
     fire_list = Entity[]
-    fire_pos = Tuple{Int,Int}[]
+    fire_pos = Tuple{Int, Int}[]
     for (eids, positions, _) in Query(world, (FirePosition, FireTag))
         @inbounds for i in eachindex(positions)
             push!(fire_list, eids[i])
@@ -103,7 +103,8 @@ function update!(system::FireSpreadSystem, world::World)
     # Convert fires to embers: remove FireTag, add EmberTag + EmberColor
     for eid in system.to_convert
         is_alive(world, eid) || continue
-        exchange_components!(world, eid;
+        exchange_components!(
+            world, eid;
             add = (EmberTag(), EmberColor(15.0)),
             remove = (FireTag,),
         )

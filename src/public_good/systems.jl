@@ -96,7 +96,7 @@ function _pg_update_stats!(world::World)
             n += 1
         end
     end
-    if n > 0
+    return if n > 0
         stats.mean_money = money_total / n
         stats.mean_investment = invest_total / n
     end

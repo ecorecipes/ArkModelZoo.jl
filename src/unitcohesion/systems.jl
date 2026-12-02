@@ -26,9 +26,9 @@ end
 # --- Aging + Replacement ---
 
 struct UnitCohesionUpdateSystem <: System
-    occupied_buf::Vector{Tuple{Int,Int}}
+    occupied_buf::Vector{Tuple{Int, Int}}
 end
-UnitCohesionUpdateSystem() = UnitCohesionUpdateSystem(Tuple{Int,Int}[])
+UnitCohesionUpdateSystem() = UnitCohesionUpdateSystem(Tuple{Int, Int}[])
 
 function update!(system::UnitCohesionUpdateSystem, world::World)
     params = get_resource(world, UnitCohesionParams)

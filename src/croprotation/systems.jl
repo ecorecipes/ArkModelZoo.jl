@@ -73,7 +73,7 @@ function _cr_harvest!(state::CRState, params::CRParams, rng, idx::Int)
     end
 
     state.previous_crop[idx] = crop_id
-    push!(state.crop_history[idx], crop_id)
+    return push!(state.crop_history[idx], crop_id)
 end
 
 function _cr_plant!(state::CRState, params::CRParams, rng, idx::Int, tick::Int)
@@ -81,7 +81,7 @@ function _cr_plant!(state::CRState, params::CRParams, rng, idx::Int, tick::Int)
     state.current_crop[idx] = crop_id
 
     crop_info = state.crop_table[crop_id + 1]
-    state.harvest_week[idx] = tick + crop_info.harvest_weeks
+    return state.harvest_week[idx] = tick + crop_info.harvest_weeks
 end
 
 function _cr_select_crop(state::CRState, params::CRParams, rng, idx::Int)
@@ -135,7 +135,7 @@ function _cr_select_crop(state::CRState, params::CRParams, rng, idx::Int)
 
     # Rule 8: filter by oversaturation (same family planted recently)
     if length(state.crop_history[idx]) >= 3
-        recent = state.crop_history[idx][max(1, end-2):end]
+        recent = state.crop_history[idx][max(1, end - 2):end]
         oversaturated = Set{Int}()
         for c in feasible
             if count(==(c), recent) >= 2

@@ -18,7 +18,7 @@ function initialize!(::InitWolfSheepSystem, world::World)
     # Initialize grass: countdown = random 0..(regrowth_time-1)
     if params.grass_enabled
         for x in 1:w, y in 1:h
-            grass_grid.countdown[x, y] = rand(rng, 0:params.grass_regrowth_time-1)
+            grass_grid.countdown[x, y] = rand(rng, 0:(params.grass_regrowth_time - 1))
         end
     end
 
@@ -47,7 +47,7 @@ function _ws_move!(rng, pos::WSPosition, heading::WSHeading, w::Int, h::Int)
     heading.angle += Float64(rand(rng, 0:49) - 25)
     θ = deg2rad(heading.angle)
     pos.x = mod(pos.x + sin(θ), Float64(w))
-    pos.y = mod(pos.y + cos(θ), Float64(h))
+    return pos.y = mod(pos.y + cos(θ), Float64(h))
 end
 
 # --- Sheep Phase ---
@@ -56,7 +56,7 @@ end
 mutable struct SheepPhaseSystem <: System
     new_sheep::Vector{Tuple{Float64, Float64, Float64, Float64}}  # x, y, energy, heading
 end
-SheepPhaseSystem() = SheepPhaseSystem(Tuple{Float64,Float64,Float64,Float64}[])
+SheepPhaseSystem() = SheepPhaseSystem(Tuple{Float64, Float64, Float64, Float64}[])
 
 function update!(system::SheepPhaseSystem, world::World)
     params = get_resource(world, WolfSheepParams)
@@ -68,7 +68,7 @@ function update!(system::SheepPhaseSystem, world::World)
     to_remove = Entity[]
 
     # NetLogo `ask` shuffles agentset each tick — randomize processing order
-    for (eids, positions, energies, headings) in Query(world, (WSPosition, Energy, WSHeading); with=(Sheep,))
+    for (eids, positions, energies, headings) in Query(world, (WSPosition, Energy, WSHeading); with = (Sheep,))
         indices = collect(eachindex(positions))
         Random.shuffle!(rng, indices)
         @inbounds for i in indices
@@ -89,8 +89,12 @@ function update!(system::SheepPhaseSystem, world::World)
             # Maybe reproduce
             if rand(rng, 0:99) < round(Int, params.sheep_reproduce)
                 energies[i].energy /= 2.0
-                push!(system.new_sheep, (positions[i].x, positions[i].y,
-                      energies[i].energy, headings[i].angle))
+                push!(
+                    system.new_sheep, (
+                        positions[i].x, positions[i].y,
+                        energies[i].energy, headings[i].angle,
+                    )
+                )
             end
 
             # Die check
@@ -120,12 +124,12 @@ end
 # All wolves: move, energy-=1, eat-sheep, maybe-reproduce, die-check
 
 mutable struct WolfPhaseSystem <: System
-    sheep_by_cell::Dict{Tuple{Int,Int}, Vector{Entity}}
+    sheep_by_cell::Dict{Tuple{Int, Int}, Vector{Entity}}
     new_wolves::Vector{Tuple{Float64, Float64, Float64, Float64}}
 end
 WolfPhaseSystem() = WolfPhaseSystem(
-    Dict{Tuple{Int,Int}, Vector{Entity}}(),
-    Tuple{Float64,Float64,Float64,Float64}[]
+    Dict{Tuple{Int, Int}, Vector{Entity}}(),
+    Tuple{Float64, Float64, Float64, Float64}[]
 )
 
 function update!(system::WolfPhaseSystem, world::World)
@@ -138,7 +142,7 @@ function update!(system::WolfPhaseSystem, world::World)
 
     # Build sheep spatial index (after sheep phase, dead sheep already removed)
     empty!(system.sheep_by_cell)
-    for (eids, positions) in Query(world, (WSPosition,); with=(Sheep,))
+    for (eids, positions) in Query(world, (WSPosition,); with = (Sheep,))
         @inbounds for i in eachindex(positions)
             gx = clamp(floor(Int, positions[i].x) + 1, 1, w)
             gy = clamp(floor(Int, positions[i].y) + 1, 1, h)
@@ -153,7 +157,7 @@ function update!(system::WolfPhaseSystem, world::World)
     to_remove_wolves = Entity[]
     to_remove_sheep = Entity[]
 
-    for (eids, positions, energies, headings) in Query(world, (WSPosition, Energy, WSHeading); with=(Wolf,))
+    for (eids, positions, energies, headings) in Query(world, (WSPosition, Energy, WSHeading); with = (Wolf,))
         indices = collect(eachindex(positions))
         Random.shuffle!(rng, indices)
         @inbounds for i in indices
@@ -177,8 +181,12 @@ function update!(system::WolfPhaseSystem, world::World)
             # Maybe reproduce
             if rand(rng, 0:99) < round(Int, params.wolf_reproduce)
                 energies[i].energy /= 2.0
-                push!(system.new_wolves, (positions[i].x, positions[i].y,
-                      energies[i].energy, headings[i].angle))
+                push!(
+                    system.new_wolves, (
+                        positions[i].x, positions[i].y,
+                        energies[i].energy, headings[i].angle,
+                    )
+                )
             end
 
             # Die check
@@ -233,12 +241,12 @@ function update!(::CountWSPopulationSystem, world::World)
     stats = get_resource(world, WSPopulationStats)
 
     sheep_count = 0
-    for (eids, _) in Query(world, (WSPosition,); with=(Sheep,))
+    for (eids, _) in Query(world, (WSPosition,); with = (Sheep,))
         sheep_count += length(eids)
     end
 
     wolf_count = 0
-    for (eids, _) in Query(world, (WSPosition,); with=(Wolf,))
+    for (eids, _) in Query(world, (WSPosition,); with = (Wolf,))
         wolf_count += length(eids)
     end
 

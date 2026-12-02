@@ -8,7 +8,7 @@ mutable struct SGroupNetwork
 end
 
 function SGroupNetwork()
-    SGroupNetwork(0, Set{Int}[], Int[], Bool[], Float64[], Bool[])
+    return SGroupNetwork(0, Set{Int}[], Int[], Bool[], Float64[], Bool[])
 end
 
 function _sgroup_add_agent!(net::SGroupNetwork)
@@ -22,7 +22,7 @@ function _sgroup_add_agent!(net::SGroupNetwork)
 end
 
 function _sgroup_add_edge!(net::SGroupNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1

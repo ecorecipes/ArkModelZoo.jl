@@ -75,6 +75,7 @@ function _bsit_random_poisson(rng, lambda::Int)
             return k - 1
         end
     end
+    return
 end
 
 # NetLogo: repeat-to [xs n] — double list until >= n, then take n random elements
@@ -94,14 +95,14 @@ function _bsit_pay_sitter!(state::BSitState, sittee::Int, sitter::Int)
     state.going_out[sittee] = true
     state.scrip[sitter] += payment
     state.sitting[sitter] = true
-    state.total_hours_out += payment
+    return state.total_hours_out += payment
 end
 
 # --- plan-evening (shuffled order, per NetLogo ask turtles) ---
 function _bsit_plan_evening!(rng, state::BSitState, params, cycle_pos::Float64)
     order = collect(1:state.n_agents)
     shuffle!(rng, order)
-    @inbounds for i in order
+    return @inbounds for i in order
         hours = _bsit_get_event_length(rng, state.scrip[i], params, cycle_pos)
         state.scrip_needed[i] = Float64(hours)
         if hours > 0
@@ -162,7 +163,7 @@ function _bsit_match!(rng, state::BSitState, params)
     shuffle!(rng, want_sitters)
     shuffle!(rng, available_sitters)
 
-    @inbounds for i in 1:length(want_sitters)
+    return @inbounds for i in 1:length(want_sitters)
         _bsit_pay_sitter!(state, want_sitters[i], available_sitters[i])
     end
 end
@@ -223,6 +224,7 @@ function _bsit_clear_sitter_market!(rng, state::BSitState, params)
     for i in 1:length(sitters2)
         _bsit_pay_sitter!(state, sittees2[i], sitters2[i])
     end
+    return
 end
 
 # --- check-consistency ---
@@ -316,7 +318,7 @@ function _bsit_check_consistency!(state::BSitState, stats::BSitStats, params)
     if sitting_as_1st_choice_count + no_sitting_jobs_count != want_to_sit_count
         state.stop_run = true
     end
-    if !params.multiple_sitees && going_out_count != sitting_count
+    return if !params.multiple_sitees && going_out_count != sitting_count
         state.stop_run = true
     end
 end

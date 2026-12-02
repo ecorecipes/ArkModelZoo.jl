@@ -8,7 +8,7 @@ mutable struct FBGrid
 end
 
 function FBGrid(w::Int, h::Int)
-    FBGrid(w, h, falses(w, h), zeros(Int, w, h), falses(w, h), falses(w, h))
+    return FBGrid(w, h, falses(w, h), zeros(Int, w, h), falses(w, h), falses(w, h))
 end
 
 mutable struct FBStats

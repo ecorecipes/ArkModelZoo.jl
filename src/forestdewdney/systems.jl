@@ -11,7 +11,7 @@ function initialize!(::InitFDSystem, world::World)
 
     empty!(forest.trees)
     for y in 1:params.grid_height, x in 1:params.grid_width
-        push!(forest.trees, FDTree(x, y, rand(rng, 0:params.num_species - 1)))
+        push!(forest.trees, FDTree(x, y, rand(rng, 0:(params.num_species - 1))))
     end
 
     # update-richness: count unique species

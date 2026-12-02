@@ -5,7 +5,7 @@ mutable struct MisSBFCNetwork
 end
 
 function MisSBFCNetwork()
-    MisSBFCNetwork(0, Set{Int}[], Char[])
+    return MisSBFCNetwork(0, Set{Int}[], Char[])
 end
 
 function _msb_add_agent!(net::MisSBFCNetwork, state::Char = 'S')
@@ -16,7 +16,7 @@ function _msb_add_agent!(net::MisSBFCNetwork, state::Char = 'S')
 end
 
 function _msb_add_edge!(net::MisSBFCNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
     end

@@ -6,7 +6,7 @@ mutable struct CDState
 end
 
 function CDState()
-    CDState(0, 0, Vector{Int}[], Int[])
+    return CDState(0, 0, Vector{Int}[], Int[])
 end
 
 mutable struct CDStats

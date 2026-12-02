@@ -10,20 +10,22 @@ mutable struct SleuthGrid
     road::Matrix{Float64}
     available::Matrix{Bool}
     capdist::Matrix{Float64}
-    county_urban::Dict{Int,Int}     # county_id => urban count
-    county_total::Dict{Int,Int}     # county_id => total patch count
+    county_urban::Dict{Int, Int}     # county_id => urban count
+    county_total::Dict{Int, Int}     # county_id => total patch count
 end
 
 function SleuthGrid(w::Int, h::Int)
-    SleuthGrid(w, h,
+    return SleuthGrid(
+        w, h,
         zeros(Float64, w, h),
         zeros(Float64, w, h),
         zeros(Float64, w, h),
         zeros(Float64, w, h),
         falses(w, h),
         zeros(Float64, w, h),
-        Dict{Int,Int}(),
-        Dict{Int,Int}())
+        Dict{Int, Int}(),
+        Dict{Int, Int}()
+    )
 end
 
 mutable struct SleuthStats

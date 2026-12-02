@@ -1,6 +1,6 @@
 const THERMO_INTERIOR = Int8(0)
-const THERMO_WALL     = Int8(1)
-const THERMO_GREEN    = Int8(2)
+const THERMO_WALL = Int8(1)
+const THERMO_GREEN = Int8(2)
 
 # --- Grid helpers ---
 
@@ -131,7 +131,7 @@ function update!(system::ThermoCirculateSystem, world::World)
             check_x = nx + sin(θ)
             check_y = ny + cos(θ)
             if check_x < -half_world || check_x > half_world ||
-               check_y < -half_world || check_y > half_world
+                    check_y < -half_world || check_y > half_world
                 push!(system.to_remove, eids[i])
             end
         end

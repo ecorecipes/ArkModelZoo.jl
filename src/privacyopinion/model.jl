@@ -1,5 +1,5 @@
 function privacyopinion_world(; initial_capacity::Int = 128)
-    return World(PrvDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(PrvDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function privacyopinion_systems()

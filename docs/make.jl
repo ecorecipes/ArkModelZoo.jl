@@ -18,9 +18,13 @@ const OUT = joinpath(DOCS, "src", "tutorials")
 function documenter_markdown(text::AbstractString)
     text = replace(text, r"\A(# [^\n]*\n)(?:[^\n#-][^\n]*\n)?\s*(?:[ \t]*- \[[^\n]*\n(?:[ \t]+[^\n]*\n)*)+"s => s"\1\n")
     text = replace(text, r"<!--.*?-->"s => "")
-    text = replace(text, r"<img\s+src=\"([^\"]+)\"[^>]*?(?:alt=\"([^\"]*)\")?[^>]*/>"s =>
-                             s -> (m = match(r"src=\"([^\"]+)\"", s); a = match(r"alt=\"([^\"]*)\"", s);
-                                   "![" * (a === nothing ? "" : a.captures[1]) * "](" * m.captures[1] * ")"))
+    text = replace(
+        text, r"<img\s+src=\"([^\"]+)\"[^>]*?(?:alt=\"([^\"]*)\")?[^>]*/>"s =>
+            s -> (
+            m = match(r"src=\"([^\"]+)\"", s); a = match(r"alt=\"([^\"]*)\"", s);
+            "![" * (a === nothing ? "" : a.captures[1]) * "](" * m.captures[1] * ")"
+        )
+    )
     out = IOBuffer()
     fence = ""
     html = String[]
@@ -51,7 +55,7 @@ end
 # Each vignette keeps its own folder, because every model names its figures plot_*.png.
 function sync_tutorials()
     rm(OUT; recursive = true, force = true)
-    pages = Pair{String,String}[]
+    pages = Pair{String, String}[]
     for d in sort(readdir(VIG))
         src = joinpath(VIG, d, d * ".md")
         isfile(src) || continue

@@ -6,7 +6,7 @@ mutable struct TemperatureGrid
 end
 
 function TemperatureGrid(width::Int, height::Int)
-    TemperatureGrid(width, height, zeros(Float64, width, height), fill(zero_entity, width, height))
+    return TemperatureGrid(width, height, zeros(Float64, width, height), fill(zero_entity, width, height))
 end
 
 mutable struct DaisyStats

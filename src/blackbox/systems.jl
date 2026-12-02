@@ -13,9 +13,9 @@ end
 
 function initialize!(::InitBBoxSystem, world::World)
     params = get_resource(world, BBoxParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, BBoxGrid)
-    stats  = get_resource(world, BBoxStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, BBoxGrid)
+    stats = get_resource(world, BBoxStats)
     w, h = grid.width, grid.height
 
     # Random initial colors (NetLogo: 0-indexed x,y mapped to 1-indexed)
@@ -49,8 +49,10 @@ function _bbox_weighted_select(rng, row_probs::AbstractVector{Float64}, color_li
     return color_list[idx]
 end
 
-function _bbox_update_matrix!(matrix::Matrix{Float64}, color_list::Vector{Float64},
-                               pcolor::Matrix{Float64}, x_range, y_range)
+function _bbox_update_matrix!(
+        matrix::Matrix{Float64}, color_list::Vector{Float64},
+        pcolor::Matrix{Float64}, x_range, y_range
+    )
     nc = length(color_list)
     for cidx in 1:nc
         c = color_list[cidx]
@@ -75,6 +77,7 @@ function _bbox_update_matrix!(matrix::Matrix{Float64}, color_list::Vector{Float6
             end
         end
     end
+    return
 end
 
 # Quad1: self + neighbor weighted max selection (non-wrapping, top-left quadrant)
@@ -122,7 +125,7 @@ function _bbox_quad2(grid::BBoxGrid, rng, x::Int, y::Int)
         grid.pcolor[x, y] == 0.0 && return 0.0
         # Check if left two neighbors are 139.9
         if x - 1 >= 1 && x - 2 >= 1
-            if grid.pcolor[x-1, y] == 139.9 && grid.pcolor[x-2, y] == 139.9
+            if grid.pcolor[x - 1, y] == 139.9 && grid.pcolor[x - 2, y] == 139.9
                 rev_idx = 11 - cidx
                 rev_idx < 1 && (rev_idx = 1)
                 rev_idx > 10 && (rev_idx = 10)
@@ -149,7 +152,7 @@ function _bbox_quad2(grid::BBoxGrid, rng, x::Int, y::Int)
     # NetLogo: pxcor=19 → 1-indexed x=20
     if x == 20
         if x - 1 >= 1 && x - 2 >= 1
-            if grid.pcolor[x-1, y] == 139.9 && grid.pcolor[x-2, y] == 139.9
+            if grid.pcolor[x - 1, y] == 139.9 && grid.pcolor[x - 2, y] == 139.9
                 row_probs = grid.nquad2_matrix[cidx, :]
                 return _bbox_weighted_select(rng, row_probs, grid.color_list)
             else
@@ -171,10 +174,10 @@ struct BBoxGoSystem <: System end
 
 function update!(::BBoxGoSystem, world::World)
     params = get_resource(world, BBoxParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, BBoxGrid)
-    stats  = get_resource(world, BBoxStats)
-    tick   = get_resource(world, Tick)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, BBoxGrid)
+    stats = get_resource(world, BBoxStats)
+    tick = get_resource(world, Tick)
     w, h = grid.width, grid.height
 
     # Q4: bottom-right (x>10, y<=10 in 1-indexed → x=11..20, y=1..10)
@@ -236,7 +239,7 @@ struct BBoxTerminationSystem <: System end
 
 function update!(::BBoxTerminationSystem, world::World)
     params = get_resource(world, BBoxParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

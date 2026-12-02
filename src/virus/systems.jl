@@ -22,17 +22,19 @@ function initialize!(::InitVirusSystem, world::World)
 
     # Create turtles with random positions and headings
     entities = Entity[]
-    positions = Tuple{Float64,Float64}[]
+    positions = Tuple{Float64, Float64}[]
     for _ in 1:params.number_people
         x = rand(rng) * wf
         y = rand(rng) * hf
         heading = Float64(rand(rng, 0:359))
-        e = new_entity!(world, (
-            VPosition(x, y),
-            VHeading(heading),
-            VirusState(VSusceptible),
-            VirusTimer(0),
-        ))
+        e = new_entity!(
+            world, (
+                VPosition(x, y),
+                VHeading(heading),
+                VirusState(VSusceptible),
+                VirusTimer(0),
+            )
+        )
         push!(entities, e)
         push!(positions, (x, y))
     end

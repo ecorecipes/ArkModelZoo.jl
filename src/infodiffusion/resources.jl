@@ -6,7 +6,7 @@ mutable struct InfoDiffNetwork
 end
 
 function InfoDiffNetwork()
-    InfoDiffNetwork(0, Int[], Set{Int}[], Int[])
+    return InfoDiffNetwork(0, Int[], Set{Int}[], Int[])
 end
 
 function _infodiff_add_agent!(net::InfoDiffNetwork, state::Int)
@@ -18,7 +18,7 @@ function _infodiff_add_agent!(net::InfoDiffNetwork, state::Int)
 end
 
 function _infodiff_add_edge!(net::InfoDiffNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1

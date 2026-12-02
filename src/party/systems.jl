@@ -12,11 +12,13 @@ function initialize!(::InitPartySystem, world::World)
     for _ in 1:params.number
         sex = rand(rng, 0:1)  # 0=pink(female), 1=blue(male)
         site_idx = rand(rng, 1:length(gs.sites))
-        new_entity!(world, (
-            PartySex(sex),
-            PartyState(true, site_idx),
-            PartyTag(),
-        ))
+        new_entity!(
+            world, (
+                PartySex(sex),
+                PartyState(true, site_idx),
+                PartyTag(),
+            )
+        )
     end
 
     # Initial happiness
@@ -38,7 +40,7 @@ function _party_update_happiness!(world::World)
     pink_count = zeros(Int, n_sites)
     blue_count = zeros(Int, n_sites)
 
-    for (_, sexes, states) in Query(world, (PartySex, PartyState); with=(PartyTag,))
+    for (_, sexes, states) in Query(world, (PartySex, PartyState); with = (PartyTag,))
         @inbounds for i in eachindex(sexes)
             si = states[i].my_group_site
             if sexes[i].sex == 0
@@ -50,7 +52,7 @@ function _party_update_happiness!(world::World)
     end
 
     # Update happiness
-    for (_, sexes, states) in Query(world, (PartySex, PartyState); with=(PartyTag,))
+    for (_, sexes, states) in Query(world, (PartySex, PartyState); with = (PartyTag,))
         @inbounds for i in eachindex(sexes)
             si = states[i].my_group_site
             total = pink_count[si] + blue_count[si]
@@ -67,6 +69,7 @@ function _party_update_happiness!(world::World)
             end
         end
     end
+    return
 end
 
 # --- Count Boring Groups ---
@@ -81,7 +84,7 @@ function _party_count_boring!(world::World)
     has_pink = falses(n_sites)
     has_blue = falses(n_sites)
 
-    for (_, sexes, states) in Query(world, (PartySex, PartyState); with=(PartyTag,))
+    for (_, sexes, states) in Query(world, (PartySex, PartyState); with = (PartyTag,))
         @inbounds for i in eachindex(sexes)
             si = states[i].my_group_site
             if sexes[i].sex == 0
@@ -100,7 +103,7 @@ function _party_count_boring!(world::World)
             boring += 1
         end
     end
-    stats.boring_groups = boring
+    return stats.boring_groups = boring
 end
 
 # --- Party Update System ---
@@ -128,7 +131,7 @@ function update!(::PartyUpdateSystem, world::World)
     # heading 270 (west) → next site to west → higher index
     # heading 90 (east) → next site to east → lower index (wrapping)
 
-    for (eids, sexes, states) in Query(world, (PartySex, PartyState); with=(PartyTag,))
+    for (eids, sexes, states) in Query(world, (PartySex, PartyState); with = (PartyTag,))
         indices = collect(eachindex(states))
         Random.shuffle!(rng, indices)
         @inbounds for i in indices
@@ -170,7 +173,7 @@ function update!(::PartyTerminationSystem, world::World)
 
     # Check if all turtles are happy
     all_happy = true
-    for (_, _, states) in Query(world, (PartySex, PartyState); with=(PartyTag,))
+    for (_, _, states) in Query(world, (PartySex, PartyState); with = (PartyTag,))
         @inbounds for i in eachindex(states)
             if !states[i].happy
                 all_happy = false

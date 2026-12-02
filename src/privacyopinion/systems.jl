@@ -31,6 +31,7 @@ function _prv_build_small_world!(net::PrvNetwork, rng, k::Int, p::Float64)
             end
         end
     end
+    return
 end
 
 # --- Initialization ---

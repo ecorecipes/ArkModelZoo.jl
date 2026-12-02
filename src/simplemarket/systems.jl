@@ -6,27 +6,29 @@ function _smkt_distance(x1, y1, x2, y2)
     return sqrt(dx * dx + dy * dy)
 end
 
-function _smkt_set_stock!(rng, stock::Dict{Int,Int}, n_items::Int)
+function _smkt_set_stock!(rng, stock::Dict{Int, Int}, n_items::Int)
     x = rand(rng, 0:19)
     for _ in 0:x
         y = rand(rng, 0:(n_items - 1))
         z = rand(rng, 1:20)
         stock[y] = z
     end
+    return
 end
 
-function _smkt_set_list!(rng, list::Dict{Int,Int}, n_items::Int)
+function _smkt_set_list!(rng, list::Dict{Int, Int}, n_items::Int)
     x = rand(rng, 0:9)
     for _ in 0:x
         y = rand(rng, 0:(n_items - 1))
         z = rand(rng, 1:5)
         list[y] = z
     end
+    return
 end
 
 function _smkt_tally!(state::SMktState, stats::SMktStats)
     stats.active_shoppers = count(state.shopper_alive)
-    stats.empty_traders = count(state.trader_empty)
+    return stats.empty_traders = count(state.trader_empty)
 end
 
 # --- Systems ---
@@ -46,7 +48,7 @@ function initialize!(::InitSMktSystem, world::World)
     state.n_traders = n_t
     state.trader_x = zeros(n_t)
     state.trader_y = zeros(n_t)
-    state.trader_stock = [Dict{Int,Int}() for _ in 1:n_t]
+    state.trader_stock = [Dict{Int, Int}() for _ in 1:n_t]
     state.trader_empty = fill(false, n_t)
 
     for i in 1:n_t
@@ -64,7 +66,7 @@ function initialize!(::InitSMktSystem, world::World)
     state.n_shoppers = n_s
     state.shopper_x = zeros(n_s)
     state.shopper_y = zeros(n_s)
-    state.shopper_list = [Dict{Int,Int}() for _ in 1:n_s]
+    state.shopper_list = [Dict{Int, Int}() for _ in 1:n_s]
     state.shopper_speed = zeros(n_s)
     state.shopper_paces = zeros(n_s)
     state.shopper_currstall = zeros(Int, n_s)
@@ -102,8 +104,10 @@ function update!(::SMktGoSystem, world::World)
 
     # NetLogo: ask shoppers with [table:length mylist > 0]
     # Filter first, then shuffle for random execution order
-    active = [i for i in 1:state.n_shoppers
-              if state.shopper_alive[i] && !isempty(state.shopper_list[i])]
+    active = [
+        i for i in 1:state.n_shoppers
+            if state.shopper_alive[i] && !isempty(state.shopper_list[i])
+    ]
     shuffle!(rng, active)
 
     for s in active

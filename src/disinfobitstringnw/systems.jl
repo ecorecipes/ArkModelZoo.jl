@@ -43,26 +43,33 @@ function _disbit_setup_irregular!(patch_vote::Matrix{Int}, rng, initial_green_pc
         end
         !any_changed && break
     end
+    return
 end
 
 function initialize!(::InitDisBitSystem, world::World)
     params = get_resource(world, DisBitParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, DisBitNetwork)
-    stats  = get_resource(world, DisBitStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, DisBitNetwork)
+    stats = get_resource(world, DisBitStats)
 
     # Build network
     if params.network_type == "preferential"
         g = nw_generate_preferential_attachment(rng, params.num_people, params.min_size)
-        for i in 1:g.n; _disbit_add_agent!(net, params.max_rumors); end
+        for i in 1:g.n
+            _disbit_add_agent!(net, params.max_rumors)
+        end
         net.adj[1:g.n] = g.adj
     elseif params.network_type == "random"
         g = nw_generate_random(rng, params.num_people, params.network_density)
-        for i in 1:g.n; _disbit_add_agent!(net, params.max_rumors); end
+        for i in 1:g.n
+            _disbit_add_agent!(net, params.max_rumors)
+        end
         net.adj[1:g.n] = g.adj
     elseif params.network_type == "small-world"
         g = nw_generate_watts_strogatz(rng, params.num_people, params.neighborhood_size, 0.1)
-        for i in 1:g.n; _disbit_add_agent!(net, params.max_rumors); end
+        for i in 1:g.n
+            _disbit_add_agent!(net, params.max_rumors)
+        end
         net.adj[1:g.n] = g.adj
     end
 
@@ -117,11 +124,11 @@ end
 struct DisBitGoSystem <: System end
 
 function update!(::DisBitGoSystem, world::World)
-    params   = get_resource(world, DisBitParams)
-    rng      = get_resource(world, RNGResource).rng
-    net      = get_resource(world, DisBitNetwork)
-    stats    = get_resource(world, DisBitStats)
-    tick     = get_resource(world, Tick)
+    params = get_resource(world, DisBitParams)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, DisBitNetwork)
+    stats = get_resource(world, DisBitStats)
+    tick = get_resource(world, Tick)
     elite_id = net.n_total  # last agent is elite
 
     # Check early termination: all heard all rumors
@@ -196,7 +203,7 @@ function update!(::DisBitGoSystem, world::World)
         end
 
         # 3. Generate rumor
-        if !params.only_one_generates || rand(rng, 0:(params.num_people-1)) == i - 1
+        if !params.only_one_generates || rand(rng, 0:(params.num_people - 1)) == i - 1
             if net.agent_type[i] != 1 || params.influencers_generate_rumors
                 if !params.heard_rumors_to_generate || any(net.rumors[i])
                     if rand(rng) < params.rumor_generation
@@ -211,7 +218,7 @@ function update!(::DisBitGoSystem, world::World)
         end
 
         # 4. Forget rumor
-        if !params.only_one_forgets || rand(rng, 0:(params.num_people-1)) == i - 1
+        if !params.only_one_forgets || rand(rng, 0:(params.num_people - 1)) == i - 1
             if rand(rng) < params.dissipation_rate
                 pos = rand(rng, 1:params.max_rumors)
                 net.rumors[i][pos] = false
@@ -237,7 +244,7 @@ struct DisBitTerminationSystem <: System end
 
 function update!(::DisBitTerminationSystem, world::World)
     params = get_resource(world, DisBitParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

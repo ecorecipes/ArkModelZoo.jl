@@ -6,7 +6,7 @@ mutable struct BombGrid
     patch_type::Matrix{Float64}   # walkable > 0, walls = 0
 end
 function BombGrid(w::Int, h::Int)
-    BombGrid(w, h, zeros(w, h))
+    return BombGrid(w, h, zeros(w, h))
 end
 
 mutable struct BombStats

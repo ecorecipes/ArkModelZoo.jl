@@ -23,14 +23,15 @@ function initialize!(::InitSIRSystem, world::World)
 
     # Select initial infected: n-of initial_infected turtles
     all_entities = Entity[]
-    for (eids, _) in Query(world, (SIRPosition,); with=(SIRSusceptible,))
+    for (eids, _) in Query(world, (SIRPosition,); with = (SIRSusceptible,))
         @inbounds for i in eachindex(eids)
             push!(all_entities, eids[i])
         end
     end
     Random.shuffle!(rng, all_entities)
     for i in 1:params.initial_infected
-        exchange_components!(world, all_entities[i];
+        exchange_components!(
+            world, all_entities[i];
             add = (SIRInfected(), DaysInfected(1)),
             remove = (SIRSusceptible,),
         )
@@ -78,12 +79,12 @@ end
 # turtles from earlier in this tick are no longer susceptible targets.
 
 struct SIRInfectionSystem <: System
-    susceptible_cells::Dict{Tuple{Int,Int}, Vector{Tuple{Entity, Float64, Float64}}}
+    susceptible_cells::Dict{Tuple{Int, Int}, Vector{Tuple{Entity, Float64, Float64}}}
     to_infect::Vector{Entity}
     to_recover::Vector{Entity}
 end
 SIRInfectionSystem() = SIRInfectionSystem(
-    Dict{Tuple{Int,Int}, Vector{Tuple{Entity, Float64, Float64}}}(),
+    Dict{Tuple{Int, Int}, Vector{Tuple{Entity, Float64, Float64}}}(),
     Entity[], Entity[],
 )
 
@@ -101,7 +102,7 @@ function update!(system::SIRInfectionSystem, world::World)
     empty!(system.to_recover)
 
     # Build susceptible spatial index
-    for (eids, positions) in Query(world, (SIRPosition,); with=(SIRSusceptible,))
+    for (eids, positions) in Query(world, (SIRPosition,); with = (SIRSusceptible,))
         @inbounds for i in eachindex(positions)
             cx = mod(floor(Int, positions[i].x), w) + 1
             cy = mod(floor(Int, positions[i].y), h) + 1
@@ -115,7 +116,7 @@ function update!(system::SIRInfectionSystem, world::World)
 
     # Collect infected entities (fixed agentset for this tick)
     infected_entities = Tuple{Entity, Float64, Float64}[]
-    for (eids, positions, _) in Query(world, (SIRPosition, DaysInfected); with=(SIRInfected,))
+    for (eids, positions, _) in Query(world, (SIRPosition, DaysInfected); with = (SIRInfected,))
         @inbounds for i in eachindex(positions)
             push!(infected_entities, (eids[i], positions[i].x, positions[i].y))
         end
@@ -172,7 +173,8 @@ function update!(system::SIRInfectionSystem, world::World)
     # Apply infection transitions (Susceptible → Infected)
     for eid in system.to_infect
         is_alive(world, eid) || continue
-        exchange_components!(world, eid;
+        exchange_components!(
+            world, eid;
             add = (SIRInfected(), DaysInfected(1)),
             remove = (SIRSusceptible,),
         )
@@ -181,7 +183,8 @@ function update!(system::SIRInfectionSystem, world::World)
     # Apply recovery transitions (Infected → Recovered)
     for eid in system.to_recover
         is_alive(world, eid) || continue
-        exchange_components!(world, eid;
+        exchange_components!(
+            world, eid;
             add = (SIRRecovered(),),
             remove = (SIRInfected, DaysInfected),
         )
@@ -198,17 +201,17 @@ function update!(::SIRStatsSystem, world::World)
     stats = get_resource(world, SIRStats)
 
     s_count = 0
-    for (eids, _) in Query(world, (SIRPosition,); with=(SIRSusceptible,))
+    for (eids, _) in Query(world, (SIRPosition,); with = (SIRSusceptible,))
         s_count += length(eids)
     end
 
     i_count = 0
-    for (eids, _) in Query(world, (SIRPosition,); with=(SIRInfected,))
+    for (eids, _) in Query(world, (SIRPosition,); with = (SIRInfected,))
         i_count += length(eids)
     end
 
     r_count = 0
-    for (eids, _) in Query(world, (SIRPosition,); with=(SIRRecovered,))
+    for (eids, _) in Query(world, (SIRPosition,); with = (SIRRecovered,))
         r_count += length(eids)
     end
 

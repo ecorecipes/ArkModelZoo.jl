@@ -2,13 +2,13 @@
 
 # Disease states matching NetLogo color-based states
 @enum LassaHealthStatus begin
-    LassaSusceptible      = 1   # white
-    LassaIncubating       = 2   # yellow
-    LassaMild             = 3   # orange+2
-    LassaSevere           = 4   # red
+    LassaSusceptible = 1   # white
+    LassaIncubating = 2   # yellow
+    LassaMild = 3   # orange+2
+    LassaSevere = 4   # red
     LassaImmuneInfectious = 5   # cyan
-    LassaImmune           = 6   # lime+1
-    LassaDead             = 7   # gray
+    LassaImmune = 6   # lime+1
+    LassaDead = 7   # gray
 end
 
 # Shared position component for both breeds

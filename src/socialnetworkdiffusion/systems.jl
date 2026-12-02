@@ -27,16 +27,16 @@ function _snd_build_directed_ba!(net::SNDNetwork, rng, n::Int, m::Int)
     for j in 1:init
         degree[j] = length(net.in_links[j])
     end
-    for i in (init+1):n
-        total_degree = sum(degree[1:i-1])
+    for i in (init + 1):n
+        total_degree = sum(degree[1:(i - 1)])
         total_degree == 0 && continue
         targets = Set{Int}()
         attempts = 0
-        while length(targets) < min(m, i-1) && attempts < 10000
+        while length(targets) < min(m, i - 1) && attempts < 10000
             attempts += 1
             r = rand(rng) * total_degree
             cumulative = 0.0
-            for j in 1:(i-1)
+            for j in 1:(i - 1)
                 cumulative += degree[j]
                 if cumulative >= r
                     push!(targets, j)
@@ -51,12 +51,13 @@ function _snd_build_directed_ba!(net::SNDNetwork, rng, n::Int, m::Int)
             degree[i] += 1
         end
     end
+    return
 end
 
 function _snd_update_stats!(net::SNDNetwork, stats::SNDStats)
     stats.num_red = count(==(1), net.p)
     stats.num_grey = count(==(-1), net.p)
-    if net.n > 0
+    return if net.n > 0
         stats.avg_utility = sum(net.utility) / net.n
     else
         stats.avg_utility = 0.0
@@ -114,8 +115,8 @@ function update!(sys::SNDGoSystem, world::World)
             w = get(net.weights, (j, i), 0.0)
             summer += w * net.p[j]
         end
-        old = round(net.oldsum[i]; digits=3)
-        summer = round(summer; digits=3)
+        old = round(net.oldsum[i]; digits = 3)
+        summer = round(summer; digits = 3)
         if old != summer
             sys.changing[] = true
         end

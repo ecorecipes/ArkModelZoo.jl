@@ -10,7 +10,7 @@ mutable struct SDiffNetwork
 end
 
 function SDiffNetwork()
-    SDiffNetwork(0, Bool[], Float64[], Float64[], Float64[], Float64[], Set{Int}[], Int[])
+    return SDiffNetwork(0, Bool[], Float64[], Float64[], Float64[], Float64[], Set{Int}[], Int[])
 end
 
 function _sdiff_add_agent!(net::SDiffNetwork)
@@ -26,7 +26,7 @@ function _sdiff_add_agent!(net::SDiffNetwork)
 end
 
 function _sdiff_add_edge!(net::SDiffNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1

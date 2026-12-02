@@ -28,8 +28,10 @@ end
 
 function pde_values(::PDEObserver, world::World)
     stats = get_resource(world, PDEStats)
-    return Float64[stats.num_cooperators, stats.num_defectors,
-                    stats.num_cc, stats.num_dd]
+    return Float64[
+        stats.num_cooperators, stats.num_defectors,
+        stats.num_cc, stats.num_dd,
+    ]
 end
 
 function run_pd_basic_evolutionary(; params::PDEParams = PDEParams(), observe::Bool = true)

@@ -7,8 +7,10 @@ mutable struct TSPGraph
 end
 
 function TSPGraph(n::Int)
-    TSPGraph(n, zeros(Float64, n), zeros(Float64, n),
-             zeros(Int, n, n), zeros(Float64, n, n))
+    return TSPGraph(
+        n, zeros(Float64, n), zeros(Float64, n),
+        zeros(Int, n, n), zeros(Float64, n, n)
+    )
 end
 
 mutable struct TSPState

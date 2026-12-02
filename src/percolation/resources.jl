@@ -3,7 +3,7 @@
 const PERC_HARD = 0
 const PERC_PERM = 1
 const PERC_EDGE = 2
-const PERC_SAT  = 3
+const PERC_SAT = 3
 
 mutable struct PERCGrid
     width::Int
@@ -19,7 +19,7 @@ function PERCGrid(w::Int, h::Int)
     for x in 1:w, y in 1:h
         cells[x, y] = (x + y) % 2 == 0 ? PERC_HARD : PERC_PERM
     end
-    PERCGrid(w, h, cells, 1, 0)
+    return PERCGrid(w, h, cells, 1, 0)
 end
 
 mutable struct PERCStats

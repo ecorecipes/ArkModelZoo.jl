@@ -1,5 +1,5 @@
 function bullwhip_world(; initial_capacity::Int = 128)
-    return World(BullwhipDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(BullwhipDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function bullwhip_systems()

@@ -1,5 +1,5 @@
 function pdsimple_world(; initial_capacity::Int = 128)
-    return World(PDSDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(PDSDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function pdsimple_systems()

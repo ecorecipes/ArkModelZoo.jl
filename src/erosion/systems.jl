@@ -50,7 +50,7 @@ function initialize!(::InitErosionSystem, world::World)
         is_edge = (x == 1 || x == w || y == 1 || y == h)
         if is_edge
             g.drain[x, y] = true
-            g.elevation[x, y] = -1e7
+            g.elevation[x, y] = -1.0e7
         end
     end
 
@@ -119,7 +119,7 @@ function update!(::ErosionGoSystem, world::World)
     for x in 1:w, y in 1:h
         if g.drain[x, y]
             g.water[x, y] = 0.0
-            g.elevation[x, y] = -1e7
+            g.elevation[x, y] = -1.0e7
         end
     end
 
@@ -139,7 +139,7 @@ function _er_update_stats!(world::World)
         n_land += 1
     end
     stats.mean_elevation = n_land > 0 ? sum_elev / n_land : 0.0
-    stats.total_water = sum_water
+    return stats.total_water = sum_water
 end
 
 struct ErosionTerminationSystem <: System end

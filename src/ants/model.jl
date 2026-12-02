@@ -38,8 +38,10 @@ end
 
 function ants_values(::AntsObserver, world::World)
     stats = get_resource(world, AntsStats)
-    return Float64[stats.total_food_collected, stats.total_food_remaining,
-                    stats.food_source1, stats.food_source2, stats.food_source3]
+    return Float64[
+        stats.total_food_collected, stats.total_food_remaining,
+        stats.food_source1, stats.food_source2, stats.food_source3,
+    ]
 end
 
 function run_ants(; params::AntsParams = AntsParams(), observe::Bool = true)

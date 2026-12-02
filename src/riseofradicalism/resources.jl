@@ -27,7 +27,8 @@ mutable struct RadGrid
 end
 
 function RadGrid(w::Int, h::Int)
-    RadGrid(w, h,
+    return RadGrid(
+        w, h,
         zeros(Float64, w, h),
         zeros(Float64, w, h),
         zeros(Float64, w, h),
@@ -37,7 +38,8 @@ function RadGrid(w::Int, h::Int)
         fill(100.0, w, h),
         ones(Float64, w, h),
         zeros(Float64, w, h),
-        falses(w, h))
+        falses(w, h)
+    )
 end
 
 mutable struct RadState

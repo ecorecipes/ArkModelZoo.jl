@@ -16,8 +16,10 @@ end
 
 function fungalbioremediation_model(params::FBRParams = FBRParams())
     world = fungalbioremediation_world()
-    sp = get(FBR_SPECIES, params.fungi_species,
-             FBRFungiSpecies(33.5, 4.0, 2.5, 5.0))
+    sp = get(
+        FBR_SPECIES, params.fungi_species,
+        FBRFungiSpecies(33.5, 4.0, 2.5, 5.0)
+    )
     _add_standard_resources!(world, params)
     add_resource!(world, FBRPatchGrid(params.grid_width, params.grid_height))
     add_resource!(world, FBRWorld(sp))

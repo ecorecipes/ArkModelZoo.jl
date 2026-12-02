@@ -64,14 +64,14 @@ end
 #   ]
 
 struct CSIRInfectionRecoverySystem <: System
-    red_cells::Dict{Tuple{Int,Int}, Vector{Tuple{Float64, Float64}}}
+    red_cells::Dict{Tuple{Int, Int}, Vector{Tuple{Float64, Float64}}}
     red_entities::Vector{Entity}
     to_infect::Vector{Entity}
     to_recover::Vector{Entity}
 end
 
 CSIRInfectionRecoverySystem() = CSIRInfectionRecoverySystem(
-    Dict{Tuple{Int,Int}, Vector{Tuple{Float64, Float64}}}(),
+    Dict{Tuple{Int, Int}, Vector{Tuple{Float64, Float64}}}(),
     Entity[], Entity[], Entity[],
 )
 
@@ -134,7 +134,7 @@ function update!(system::CSIRInfectionRecoverySystem, world::World)
             end
         end
 
-        p_infect = 1.0 - ((1.0 - params.transmissibility) ^ n_red * (1.0 - params.spontaneous_infect))
+        p_infect = 1.0 - ((1.0 - params.transmissibility)^n_red * (1.0 - params.spontaneous_infect))
         if rand(rng) < p_infect
             push!(system.to_infect, eid)
         end
@@ -185,7 +185,7 @@ function update!(::CSIRMoveSystem, world::World)
     for (_, positions, headings) in Query(world, (CSIRPosition, CSIRHeading))
         @inbounds for i in eachindex(positions)
             if ta > 0
-                headings[i].angle += Float64(rand(rng, 0:ta-1)) - Float64(rand(rng, 0:ta-1))
+                headings[i].angle += Float64(rand(rng, 0:(ta - 1))) - Float64(rand(rng, 0:(ta - 1)))
             end
             θ = deg2rad(headings[i].angle)
             positions[i].x = mod(positions[i].x + sin(θ) * params.speed, wf)

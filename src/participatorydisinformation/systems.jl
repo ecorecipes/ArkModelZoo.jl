@@ -28,12 +28,13 @@ function _pdisinfo_build_ba!(net::PDisinfoNetwork, rng, n::Int, max_rumors::Int)
         end
         _pdisinfo_add_edge!(net, new_id, target)
     end
+    return
 end
 
 function initialize!(::InitPDisinfoSystem, world::World)
     params = get_resource(world, PDisinfoParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, PDisinfoNetwork)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, PDisinfoNetwork)
 
     n_total = params.num_people + 1   # last agent is the elite
     _pdisinfo_build_ba!(net, rng, n_total, params.max_rumors)
@@ -59,10 +60,10 @@ end
 struct PDisinfoGoSystem <: System end
 
 function update!(::PDisinfoGoSystem, world::World)
-    params   = get_resource(world, PDisinfoParams)
-    rng      = get_resource(world, RNGResource).rng
-    net      = get_resource(world, PDisinfoNetwork)
-    stats    = get_resource(world, PDisinfoStats)
+    params = get_resource(world, PDisinfoParams)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, PDisinfoNetwork)
+    stats = get_resource(world, PDisinfoStats)
     elite_id = params.num_people + 1
 
     # Process each non-elite agent in random order
@@ -144,8 +145,8 @@ struct PDisinfoTerminationSystem <: System end
 
 function update!(::PDisinfoTerminationSystem, world::World)
     params = get_resource(world, PDisinfoParams)
-    tick   = get_resource(world, Tick)
-    net    = get_resource(world, PDisinfoNetwork)
+    tick = get_resource(world, Tick)
+    net = get_resource(world, PDisinfoNetwork)
 
     # All non-elite agents heard all rumors?
     all_heard = true

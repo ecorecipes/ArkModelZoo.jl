@@ -6,7 +6,7 @@ mutable struct SAttGrid
 end
 
 function SAttGrid(w::Int, h::Int)
-    SAttGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
+    return SAttGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
 end
 
 mutable struct SAttStats

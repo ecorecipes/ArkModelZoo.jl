@@ -57,7 +57,7 @@ function _mg_update_system!(world::World)
 
     stats.avg_score = state.avg_score
     stats.stdev_score = state.stdev_score
-    stats.num_picking_zero = num_zero
+    return stats.num_picking_zero = num_zero
 end
 
 # --- Go ---

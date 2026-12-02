@@ -1,5 +1,5 @@
 function cyber_world(; initial_capacity::Int = 128)
-    return World(CyberDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(CyberDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function cyber_systems()

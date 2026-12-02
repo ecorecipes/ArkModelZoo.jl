@@ -1,5 +1,5 @@
 function minoritybelief_world(; initial_capacity::Int = 128)
-    return World(MBeliefDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(MBeliefDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function minoritybelief_systems()

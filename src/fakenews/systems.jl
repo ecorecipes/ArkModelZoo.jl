@@ -6,18 +6,19 @@ function _fnews_build_er!(net::FNewsNetwork, rng, n::Int, p::Float64)
     for _ in 1:n
         _fnews_add_agent!(net)
     end
-    for i in 1:n, j in (i+1):n
+    for i in 1:n, j in (i + 1):n
         if rand(rng) < p
             _fnews_add_edge!(net, i, j)
         end
     end
+    return
 end
 
 function initialize!(::InitFNewsSystem, world::World)
     params = get_resource(world, FNewsParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, FNewsNetwork)
-    stats  = get_resource(world, FNewsStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, FNewsNetwork)
+    stats = get_resource(world, FNewsStats)
 
     # Erdős-Rényi graph
     edge_prob = (2.0 * params.mean_degree) / (params.num_agents - 1)
@@ -39,8 +40,8 @@ end
 function _fnews_update_stats!(net::FNewsNetwork, stats::FNewsStats)
     n_aware = count(net.aware)
     n = net.n_agents
-    stats.pct_aware   = n > 0 ? n_aware / n * 100.0 : 0.0
-    stats.pct_unaware = n > 0 ? (n - n_aware) / n * 100.0 : 0.0
+    stats.pct_aware = n > 0 ? n_aware / n * 100.0 : 0.0
+    return stats.pct_unaware = n > 0 ? (n - n_aware) / n * 100.0 : 0.0
 end
 
 # --- Cascade spread + broadcast ---
@@ -48,10 +49,10 @@ struct FNewsGoSystem <: System end
 
 function update!(::FNewsGoSystem, world::World)
     params = get_resource(world, FNewsParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, FNewsNetwork)
-    stats  = get_resource(world, FNewsStats)
-    tick   = get_resource(world, Tick)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, FNewsNetwork)
+    stats = get_resource(world, FNewsStats)
+    tick = get_resource(world, Tick)
 
     # Cascade: ask turtles with [tick-become-aware = (ticks - 1)] [pass-adopt]
     # NetLogo: build filtered agentset FIRST, then shuffle ONLY matching agents
@@ -91,8 +92,8 @@ struct FNewsTerminationSystem <: System end
 
 function update!(::FNewsTerminationSystem, world::World)
     params = get_resource(world, FNewsParams)
-    tick   = get_resource(world, Tick)
-    net    = get_resource(world, FNewsNetwork)
+    tick = get_resource(world, Tick)
+    net = get_resource(world, FNewsNetwork)
 
     all_aware = all(net.aware)
     if all_aware || tick.tick + 1 >= params.max_ticks

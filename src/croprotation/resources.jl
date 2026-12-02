@@ -18,19 +18,19 @@ end
 function _cr_build_crop_table()
     # Properties: name, nitrogen_req, weed_suscept, disease_suscept, harvest_weeks, nitrogen_fix
     crops = CRCropInfo[
-        CRCropInfo("fallow",     0.0, 0.0, 0.0, 8,  1.0),  # 0: fallow restores some nitrogen
-        CRCropInfo("beet",       3.0, 0.6, 0.4, 16, 0.0),  # 1
-        CRCropInfo("buckwheat",  2.0, 0.3, 0.2, 10, 0.0),  # 2
-        CRCropInfo("carrot",     3.0, 0.5, 0.5, 14, 0.0),  # 3
-        CRCropInfo("cucurbit",   4.0, 0.4, 0.6, 18, 0.0),  # 4
-        CRCropInfo("grass",      1.0, 0.2, 0.1,  6, 0.5),  # 5
-        CRCropInfo("legume",     1.0, 0.3, 0.3, 12, 3.0),  # 6: fixes nitrogen
-        CRCropInfo("lettuce",    2.0, 0.7, 0.3, 8,  0.0),  # 7
-        CRCropInfo("lily",       3.0, 0.4, 0.5, 14, 0.0),  # 8
-        CRCropInfo("mustard",    2.0, 0.3, 0.4, 10, 1.0),  # 9: cover-like
+        CRCropInfo("fallow", 0.0, 0.0, 0.0, 8, 1.0),  # 0: fallow restores some nitrogen
+        CRCropInfo("beet", 3.0, 0.6, 0.4, 16, 0.0),  # 1
+        CRCropInfo("buckwheat", 2.0, 0.3, 0.2, 10, 0.0),  # 2
+        CRCropInfo("carrot", 3.0, 0.5, 0.5, 14, 0.0),  # 3
+        CRCropInfo("cucurbit", 4.0, 0.4, 0.6, 18, 0.0),  # 4
+        CRCropInfo("grass", 1.0, 0.2, 0.1, 6, 0.5),  # 5
+        CRCropInfo("legume", 1.0, 0.3, 0.3, 12, 3.0),  # 6: fixes nitrogen
+        CRCropInfo("lettuce", 2.0, 0.7, 0.3, 8, 0.0),  # 7
+        CRCropInfo("lily", 3.0, 0.4, 0.5, 14, 0.0),  # 8
+        CRCropInfo("mustard", 2.0, 0.3, 0.4, 10, 1.0),  # 9: cover-like
         CRCropInfo("nightshade", 4.0, 0.5, 0.7, 16, 0.0),  # 10
-        CRCropInfo("rose",       3.0, 0.4, 0.4, 14, 0.0),  # 11
-        CRCropInfo("cover_crop", 0.5, 0.1, 0.1, 8,  2.0),  # 12: cover crop
+        CRCropInfo("rose", 3.0, 0.4, 0.4, 14, 0.0),  # 11
+        CRCropInfo("cover_crop", 0.5, 0.1, 0.1, 8, 2.0),  # 12: cover crop
     ]
     return crops
 end
@@ -52,7 +52,7 @@ end
 function CRState(w::Int, h::Int)
     n = w * h
     crop_table = _cr_build_crop_table()
-    CRState(
+    return CRState(
         w, h, n,
         crop_table,
         zeros(Float64, n),

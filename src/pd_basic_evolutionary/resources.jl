@@ -7,7 +7,7 @@ mutable struct PDEGrid
 end
 
 function PDEGrid(w::Int, h::Int)
-    PDEGrid(w, h, falses(w, h), falses(w, h), zeros(w, h))
+    return PDEGrid(w, h, falses(w, h), falses(w, h), zeros(w, h))
 end
 
 mutable struct PDEStats

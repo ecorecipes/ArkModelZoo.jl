@@ -16,21 +16,25 @@ function initialize!(::InitTumorSystem, world::World)
     # Mapped to [0,103): x = -25.5 + 51.5 = 26.0, y = 0 + 51.5 = 51.5
     stem0_x = 26.0
     stem0_y = 51.5
-    new_entity!(world, (
-        TumorPosition(stem0_x, stem0_y),
-        TumorHeading(0.0),
-        TumorAge(0),
-        StemCell(),
-    ))
+    new_entity!(
+        world, (
+            TumorPosition(stem0_x, stem0_y),
+            TumorHeading(0.0),
+            TumorAge(0),
+            StemCell(),
+        )
+    )
 
     # Metastatic stem (turtle 1): same position, heading 90
-    new_entity!(world, (
-        TumorPosition(stem0_x, stem0_y),
-        TumorHeading(90.0),
-        TumorAge(0),
-        StemCell(),
-        MetastaticTag(),
-    ))
+    new_entity!(
+        world, (
+            TumorPosition(stem0_x, stem0_y),
+            TumorHeading(90.0),
+            TumorAge(0),
+            StemCell(),
+            MetastaticTag(),
+        )
+    )
 
     stats.cell_count = 2
     return nothing
@@ -70,22 +74,22 @@ function update!(system::TumorUpdateSystem, world::World)
     empty!(system.to_remove)
 
     # Collect current entities by archetype (snapshot — newly spawned excluded)
-    for (eids, _) in Query(world, (TumorPosition,); with=(StemCell, MetastaticTag))
+    for (eids, _) in Query(world, (TumorPosition,); with = (StemCell, MetastaticTag))
         @inbounds for i in eachindex(eids)
             push!(system.current_entities, (eids[i], true, true))
         end
     end
-    for (eids, _) in Query(world, (TumorPosition,); with=(StemCell,), without=(MetastaticTag,))
+    for (eids, _) in Query(world, (TumorPosition,); with = (StemCell,), without = (MetastaticTag,))
         @inbounds for i in eachindex(eids)
             push!(system.current_entities, (eids[i], true, false))
         end
     end
-    for (eids, _) in Query(world, (TumorPosition,); with=(MetastaticTag,), without=(StemCell,))
+    for (eids, _) in Query(world, (TumorPosition,); with = (MetastaticTag,), without = (StemCell,))
         @inbounds for i in eachindex(eids)
             push!(system.current_entities, (eids[i], false, true))
         end
     end
-    for (eids, _) in Query(world, (TumorPosition,); without=(StemCell, MetastaticTag))
+    for (eids, _) in Query(world, (TumorPosition,); without = (StemCell, MetastaticTag))
         @inbounds for i in eachindex(eids)
             push!(system.current_entities, (eids[i], false, false))
         end
@@ -150,18 +154,22 @@ function update!(system::TumorUpdateSystem, world::World)
     # Spawn new cells
     for (x, y, heading, age, meta) in system.to_spawn
         if meta
-            new_entity!(world, (
-                TumorPosition(x, y),
-                TumorHeading(heading),
-                TumorAge(age),
-                MetastaticTag(),
-            ))
+            new_entity!(
+                world, (
+                    TumorPosition(x, y),
+                    TumorHeading(heading),
+                    TumorAge(age),
+                    MetastaticTag(),
+                )
+            )
         else
-            new_entity!(world, (
-                TumorPosition(x, y),
-                TumorHeading(heading),
-                TumorAge(age),
-            ))
+            new_entity!(
+                world, (
+                    TumorPosition(x, y),
+                    TumorHeading(heading),
+                    TumorAge(age),
+                )
+            )
         end
     end
 

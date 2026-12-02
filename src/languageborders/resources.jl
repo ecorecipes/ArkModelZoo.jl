@@ -6,7 +6,7 @@ mutable struct LanguageBordersGrid
 end
 
 function LanguageBordersGrid(w::Int, h::Int)
-    LanguageBordersGrid(w, h, zeros(Float64, w, h), zeros(Int, w, h))
+    return LanguageBordersGrid(w, h, zeros(Float64, w, h), zeros(Int, w, h))
 end
 
 mutable struct LanguageBordersStats

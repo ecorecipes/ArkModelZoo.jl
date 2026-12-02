@@ -71,15 +71,17 @@ mutable struct HIVState
     agents::Vector{HIVAgent}
     alive::Vector{Bool}
     # State patch lists for fast random placement
-    state_patches::Vector{Vector{Tuple{Int,Int}}}
+    state_patches::Vector{Vector{Tuple{Int, Int}}}
 end
 
 function HIVState(w::Int, h::Int)
-    HIVState(w, h,
+    return HIVState(
+        w, h,
         zeros(Int, w, h),
         HIVAgent[],
         Bool[],
-        [Tuple{Int,Int}[] for _ in 1:49])
+        [Tuple{Int, Int}[] for _ in 1:49]
+    )
 end
 
 mutable struct HIVStats

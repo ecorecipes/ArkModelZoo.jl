@@ -121,7 +121,7 @@ function _von_update_stats!(world::World)
     end
     stats.num_susceptible = ns
     stats.num_infected = ni
-    stats.num_resistant = nr
+    return stats.num_resistant = nr
 end
 
 struct VONTerminationSystem <: System end

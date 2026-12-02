@@ -5,8 +5,8 @@ struct InitSchSystem <: System end
 
 function initialize!(::InitSchSystem, world::World)
     params = get_resource(world, SchParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, SchGrid)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, SchGrid)
 
     for x in 1:grid.width, y in 1:grid.height
         if rand(rng, 0:99) < round(Int, params.density)
@@ -26,22 +26,22 @@ struct SchUpdateHappinessSystem <: System end
 
 function update!(::SchUpdateHappinessSystem, world::World)
     params = get_resource(world, SchParams)
-    grid   = get_resource(world, SchGrid)
-    stats  = get_resource(world, SchStats)
+    grid = get_resource(world, SchGrid)
+    stats = get_resource(world, SchStats)
 
-    total_similar  = 0
+    total_similar = 0
     total_neighbors = 0
-    num_unhappy    = 0
-    num_agents     = 0
+    num_unhappy = 0
+    num_agents = 0
 
     for (_, positions, colors, happinesses) in Query(world, (SchPosition, SchColor, SchHappiness))
         @inbounds for i in eachindex(positions)
-            pos   = positions[i]
+            pos = positions[i]
             color = colors[i]
-            h     = happinesses[i]
+            h = happinesses[i]
 
             similar = 0
-            other   = 0
+            other = 0
             for dx in -1:1, dy in -1:1
                 (dx == 0 && dy == 0) && continue
                 nx = mod1(pos.x + dx, grid.width)
@@ -58,15 +58,15 @@ function update!(::SchUpdateHappinessSystem, world::World)
 
             total = similar + other
             h.similar_nearby = similar
-            h.other_nearby   = other
-            h.total_nearby   = total
+            h.other_nearby = other
+            h.total_nearby = total
             h.happy = total == 0 || (similar / total * 100.0 >= params.pct_similar_wanted)
 
             if !h.happy
                 num_unhappy += 1
             end
             num_agents += 1
-            total_similar  += similar
+            total_similar += similar
             total_neighbors += total
         end
     end
@@ -80,11 +80,11 @@ end
 struct SchMoveUnhappySystem <: System end
 
 function update!(::SchMoveUnhappySystem, world::World)
-    rng  = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     grid = get_resource(world, SchGrid)
 
     # Collect empty patches
-    empty_patches = Tuple{Int,Int}[]
+    empty_patches = Tuple{Int, Int}[]
     for x in 1:grid.width, y in 1:grid.height
         if _sch_is_empty(grid, x, y)
             push!(empty_patches, (x, y))
@@ -128,8 +128,8 @@ struct SchTerminationSystem <: System end
 
 function update!(::SchTerminationSystem, world::World)
     params = get_resource(world, SchParams)
-    tick   = get_resource(world, Tick)
-    stats  = get_resource(world, SchStats)
+    tick = get_resource(world, Tick)
+    stats = get_resource(world, SchStats)
     if stats.percent_unhappy == 0.0 || tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

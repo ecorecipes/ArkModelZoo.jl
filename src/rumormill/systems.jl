@@ -3,8 +3,8 @@
 const RM_NEIGHBORS4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
 const RM_NEIGHBORS8 = (
     (-1, -1), (-1, 0), (-1, 1),
-    (0, -1),           (0, 1),
-    (1, -1),  (1, 0),  (1, 1),
+    (0, -1), (0, 1),
+    (1, -1), (1, 0), (1, 1),
 )
 
 # --- hear-rumor patch procedure ---
@@ -96,7 +96,7 @@ function update!(::RMGoSystem, world::World)
     end
 
     # Collect patches with times_heard > 0 and shuffle (NetLogo ask patches)
-    heard_patches = Tuple{Int,Int}[]
+    heard_patches = Tuple{Int, Int}[]
     for x in 1:w, y in 1:h
         if grid.times_heard[x, y] > 0
             push!(heard_patches, (x, y))

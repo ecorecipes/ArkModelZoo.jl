@@ -7,7 +7,7 @@ mutable struct CivGrid
 end
 
 function CivGrid(w::Int, h::Int)
-    CivGrid(
+    return CivGrid(
         zeros(Float64, w, h),
         fill(zero_entity, w, h),
         zeros(Int, w, h),

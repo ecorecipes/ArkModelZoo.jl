@@ -13,8 +13,8 @@ function initialize!(::InitHBSystem, world::World)
     n = min(params.bug_count, length(all_patches))
     for i in 1:n
         x, y = all_patches[i]
-        ideal = params.min_ideal_temp + Float64(rand(rng, 0:Int(params.max_ideal_temp - params.min_ideal_temp) - 1))
-        output = params.min_output_heat + Float64(rand(rng, 0:Int(params.max_output_heat - params.min_output_heat) - 1))
+        ideal = params.min_ideal_temp + Float64(rand(rng, 0:(Int(params.max_ideal_temp - params.min_ideal_temp) - 1)))
+        output = params.min_output_heat + Float64(rand(rng, 0:(Int(params.max_output_heat - params.min_output_heat) - 1)))
         unhappy = abs(ideal - grid.temp[x, y])
         eid = new_entity!(world, (HBPos(x, y), HBBug(ideal, output, unhappy)))
         grid.cells[x, y] = eid
@@ -98,7 +98,7 @@ function update!(::HBGoSystem, world::World)
 end
 
 function _hb_random_neighbor(rng, x::Int, y::Int, w::Int, h::Int)
-    offsets = ((-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1))
+    offsets = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
     dx, dy = offsets[rand(rng, 1:8)]
     return (mod1(x + dx, w), mod1(y + dy, h))
 end
@@ -137,7 +137,7 @@ function _hb_best_patch(bug::HBBug, grid::HBGrid, x::Int, y::Int, w::Int, h::Int
     end
 end
 
-function _hb_bug_move!(grid::HBGrid, world::World, eid::Entity, pos::HBPos, target::Tuple{Int,Int}, rng)
+function _hb_bug_move!(grid::HBGrid, world::World, eid::Entity, pos::HBPos, target::Tuple{Int, Int}, rng)
     tx, ty = target
     # Already here?
     (tx == pos.x && ty == pos.y) && return
@@ -151,7 +151,7 @@ function _hb_bug_move!(grid::HBGrid, world::World, eid::Entity, pos::HBPos, targ
         return
     end
     # Try any empty neighbor
-    neighbors = Tuple{Int,Int}[]
+    neighbors = Tuple{Int, Int}[]
     for dx in -1:1, dy in -1:1
         (dx == 0 && dy == 0) && continue
         nx = mod1(pos.x + dx, w)
@@ -160,7 +160,7 @@ function _hb_bug_move!(grid::HBGrid, world::World, eid::Entity, pos::HBPos, targ
             push!(neighbors, (nx, ny))
         end
     end
-    if !isempty(neighbors)
+    return if !isempty(neighbors)
         nx, ny = neighbors[rand(rng, 1:length(neighbors))]
         grid.cells[pos.x, pos.y] = zero_entity
         grid.cells[nx, ny] = eid

@@ -12,6 +12,7 @@ function _setup_nest!(grid::PatchGrid)
             grid.nest[x, y] = true
         end
     end
+    return
 end
 
 function _setup_food!(grid::PatchGrid, rng)
@@ -35,6 +36,7 @@ function _setup_food!(grid::PatchGrid, rng)
             end
         end
     end
+    return
 end
 
 function initialize!(::InitAntsSystem, world::World)
@@ -57,11 +59,13 @@ function initialize!(::InitAntsSystem, world::World)
     cx = Float64((grid.width + 1) ÷ 2)
     cy = Float64((grid.height + 1) ÷ 2)
     for i in 1:params.population
-        new_entity!(world, (
-            AntPosition(cx, cy),
-            Heading(rand(rng) * 360.0),
-            AntID(i),
-        ))
+        new_entity!(
+            world, (
+                AntPosition(cx, cy),
+                Heading(rand(rng) * 360.0),
+                AntID(i),
+            )
+        )
     end
     return nothing
 end
@@ -80,8 +84,10 @@ function _grid_xy(pos::AntPosition, grid::PatchGrid)
     return gx, gy
 end
 
-function _scent_at_angle(pos::AntPosition, heading::Float64, offset::Float64,
-                          grid::PatchGrid, field::Matrix{Float64})
+function _scent_at_angle(
+        pos::AntPosition, heading::Float64, offset::Float64,
+        grid::PatchGrid, field::Matrix{Float64}
+    )
     θ = deg2rad(heading + offset)
     nx = pos.x + sin(θ)
     ny = pos.y + cos(θ)
@@ -94,7 +100,7 @@ function _uphill!(heading_comp::Heading, pos::AntPosition, grid::PatchGrid, fiel
     ahead = _scent_at_angle(pos, heading_comp.angle, 0.0, grid, field)
     right = _scent_at_angle(pos, heading_comp.angle, 45.0, grid, field)
     left = _scent_at_angle(pos, heading_comp.angle, -45.0, grid, field)
-    if right > ahead || left > ahead
+    return if right > ahead || left > ahead
         if right > left
             heading_comp.angle += 45.0
         else
@@ -112,7 +118,7 @@ function update!(system::ForagingBehaviorSystem, world::World)
     empty!(system.to_drop_food)
 
     # Ants NOT carrying food: look for food
-    for (eids, positions, headings, antids) in Query(world, (AntPosition, Heading, AntID); without=(CarryingFood,))
+    for (eids, positions, headings, antids) in Query(world, (AntPosition, Heading, AntID); without = (CarryingFood,))
         @inbounds for i in eachindex(positions)
             antids[i].who >= tick_val && continue
 
@@ -122,9 +128,12 @@ function update!(system::ForagingBehaviorSystem, world::World)
                 grid.food[gx, gy] -= 1
                 stats.total_food_collected += 1
                 src = grid.food_source[gx, gy]
-                if src == 1; stats.food_source1 += 1
-                elseif src == 2; stats.food_source2 += 1
-                elseif src == 3; stats.food_source3 += 1
+                if src == 1
+                    stats.food_source1 += 1
+                elseif src == 2
+                    stats.food_source2 += 1
+                elseif src == 3
+                    stats.food_source3 += 1
                 end
                 headings[i].angle += 180.0
                 push!(system.to_add_food, eids[i])
@@ -138,7 +147,7 @@ function update!(system::ForagingBehaviorSystem, world::World)
     end
 
     # Ants carrying food: return to nest
-    for (eids, positions, headings) in Query(world, (AntPosition, Heading); with=(CarryingFood,))
+    for (eids, positions, headings) in Query(world, (AntPosition, Heading); with = (CarryingFood,))
         @inbounds for i in eachindex(positions)
             gx, gy = _grid_xy(positions[i], grid)
             if grid.nest[gx, gy]

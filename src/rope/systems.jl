@@ -46,7 +46,7 @@ function update!(::RopeUpdateSystem, world::World)
     # Red turtles (indices 2:n-1): compute yvel from neighbors
     for i in 2:(n - 1)
         state.yvel[i] += (state.ypos[i - 1] - state.ypos[i]) +
-                          (state.ypos[i + 1] - state.ypos[i])
+            (state.ypos[i + 1] - state.ypos[i])
         state.yvel[i] *= damping
     end
 

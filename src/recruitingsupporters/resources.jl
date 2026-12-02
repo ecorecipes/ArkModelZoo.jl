@@ -7,7 +7,7 @@ mutable struct RecSupState
 end
 
 function RecSupState()
-    RecSupState(0, Float64[], Float64[], Symbol[], Set{Int}[])
+    return RecSupState(0, Float64[], Float64[], Symbol[], Set{Int}[])
 end
 
 function _recsup_add_agent!(state::RecSupState, x::Float64, y::Float64)

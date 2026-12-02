@@ -33,7 +33,6 @@ mutable struct RhinoState
 end
 
 
-
 mutable struct RhinoStats
     n_rhinos::Int
     n_poachers::Int

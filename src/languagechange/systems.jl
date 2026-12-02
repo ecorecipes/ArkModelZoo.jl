@@ -49,7 +49,7 @@ end
 
 function _lc_add_edge!(network::LCNetwork, i::Int, j::Int)
     push!(network.neighbors[i], j)
-    push!(network.neighbors[j], i)
+    return push!(network.neighbors[j], i)
 end
 
 function _lc_find_partner(rng, network::LCNetwork, connected::Set{Int})
@@ -90,7 +90,7 @@ function _lc_update_stats!(world::World)
     end
     stats.mean_state = n > 0 ? total / n : 0.0
     stats.num_grammar_0 = ng0
-    stats.num_grammar_1 = ng1
+    return stats.num_grammar_1 = ng1
 end
 
 # --- Go ---

@@ -29,7 +29,7 @@ function _perc_update_stats!(world::World)
         end
     end
     stats.leading_edge_count = edge_count
-    stats.total_oil = grid.total_oil
+    return stats.total_oil = grid.total_oil
 end
 
 # --- Go ---

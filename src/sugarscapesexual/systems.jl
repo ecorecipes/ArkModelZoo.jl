@@ -116,7 +116,7 @@ function _ss_move!(agent::SSAgent, ssworld::SSWorld, rng, agent_idx::Int)
     w, h = ssworld.width, ssworld.height
     best_sugar = -1
     best_dist = w + h
-    candidates = Tuple{Int,Int}[]
+    candidates = Tuple{Int, Int}[]
 
     for (dx, dy) in ((0, 1), (1, 0), (0, -1), (-1, 0))
         for d in 1:agent.vision
@@ -141,7 +141,7 @@ function _ss_move!(agent::SSAgent, ssworld::SSWorld, rng, agent_idx::Int)
     ssworld.occupant[agent.x, agent.y] = 0
     ssworld.occupant[cx, cy] = agent_idx
     agent.x = cx
-    agent.y = cy
+    return agent.y = cy
 end
 
 # --- Reproduction ---
@@ -227,6 +227,7 @@ function _ss_sexear!(agent::SSAgent, ssworld::SSWorld, rng, agent_idx::Int)
             neighbor.sugar -= neighbor.dotacion / 2.0
         end
     end
+    return
 end
 
 # --- Rebuild occupant grid ---
@@ -238,6 +239,7 @@ function _ss_rebuild_occupant!(ssworld::SSWorld)
             ssworld.occupant[agent.x, agent.y] = i
         end
     end
+    return
 end
 
 # --- Termination ---

@@ -1,5 +1,5 @@
 function tourism_world(; initial_capacity::Int = 512)
-    World(
+    return World(
         TourismVisitor;
         initial_capacity = initial_capacity,
         allow_mutable = true
@@ -11,7 +11,7 @@ function tourism_systems()
         InitTourismSystem(),
         TourismUpdateSystem(),
         TourismStatsSystem(),
-        TourismTerminationSystem()
+        TourismTerminationSystem(),
     )
 end
 

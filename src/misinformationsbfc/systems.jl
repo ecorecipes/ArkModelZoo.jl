@@ -4,9 +4,9 @@ struct InitMisSBFCSystem <: System end
 
 function initialize!(::InitMisSBFCSystem, world::World)
     params = get_resource(world, MisSBFCParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, MisSBFCNetwork)
-    stats  = get_resource(world, MisSBFCStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, MisSBFCNetwork)
+    stats = get_resource(world, MisSBFCStats)
 
     # Build BA network using nw extension
     g = nw_generate_preferential_attachment(rng, params.number_of_agents, 3)
@@ -32,16 +32,16 @@ end
 function _msb_update_stats!(net::MisSBFCNetwork, stats::MisSBFCStats)
     stats.num_believers = count(==('B'), net.state)
     stats.num_factcheckers = count(==('F'), net.state)
-    stats.num_susceptibles = count(==('S'), net.state)
+    return stats.num_susceptibles = count(==('S'), net.state)
 end
 
 struct MisSBFCGoSystem <: System end
 
 function update!(::MisSBFCGoSystem, world::World)
     params = get_resource(world, MisSBFCParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, MisSBFCNetwork)
-    stats  = get_resource(world, MisSBFCStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, MisSBFCNetwork)
+    stats = get_resource(world, MisSBFCStats)
 
     # Spreading: ask turtles with [state = "S"]
     susceptibles = findall(==('S'), net.state)
@@ -101,7 +101,7 @@ struct MisSBFCTerminationSystem <: System end
 
 function update!(::MisSBFCTerminationSystem, world::World)
     params = get_resource(world, MisSBFCParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

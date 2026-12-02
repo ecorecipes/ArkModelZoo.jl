@@ -7,7 +7,7 @@ mutable struct PMktNetwork
 end
 
 function PMktNetwork()
-    PMktNetwork(0, Set{Int}[], Int[], Bool[], Bool[])
+    return PMktNetwork(0, Set{Int}[], Int[], Bool[], Bool[])
 end
 
 function _pmkt_add_agent!(net::PMktNetwork)
@@ -20,7 +20,7 @@ function _pmkt_add_agent!(net::PMktNetwork)
 end
 
 function _pmkt_add_edge!(net::PMktNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1

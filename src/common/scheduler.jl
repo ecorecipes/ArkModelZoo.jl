@@ -4,7 +4,7 @@ initialize!(::System, ::World) = nothing
 update!(::System, ::World) = nothing
 finalize!(::System, ::World) = nothing
 
-mutable struct Scheduler{ST<:Tuple}
+mutable struct Scheduler{ST <: Tuple}
     world::World
     systems::ST
 end

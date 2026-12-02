@@ -98,7 +98,7 @@ function update!(::REBGoSystem, world::World)
             _reb_cop_move!(rng, cop, grid, params, world)
             # Enforce: arrest a random active agent in vision
             nb = grid.neighborhoods[cop.x, cop.y]
-            active_in_vision = Tuple{Int,Int}[]
+            active_in_vision = Tuple{Int, Int}[]
             for (nx, ny) in nb
                 neid = grid.cells[nx, ny]
                 is_zero(neid) && continue
@@ -137,7 +137,7 @@ end
 function _reb_move!(rng, ag::REBAgent, grid::REBGrid, params::REBParams, world::World)
     params.movement || return
     nb = grid.neighborhoods[ag.x, ag.y]
-    targets = Tuple{Int,Int}[]
+    targets = Tuple{Int, Int}[]
     for (nx, ny) in nb
         eid = grid.cells[nx, ny]
         if is_zero(eid)
@@ -152,7 +152,7 @@ function _reb_move!(rng, ag::REBAgent, grid::REBGrid, params::REBParams, world::
     isempty(targets) && return
     tx, ty = targets[rand(rng, 1:length(targets))]
     # Only move to truly empty cells (not just jailed — simplification for grid)
-    if is_zero(grid.cells[tx, ty])
+    return if is_zero(grid.cells[tx, ty])
         grid.cells[ag.x, ag.y] = zero_entity
         grid.cells[tx, ty] = _reb_find_entity(world, ag)
         ag.x = tx; ag.y = ty
@@ -161,7 +161,7 @@ end
 
 function _reb_cop_move!(rng, cop::REBCop, grid::REBGrid, params::REBParams, world::World)
     nb = grid.neighborhoods[cop.x, cop.y]
-    targets = Tuple{Int,Int}[]
+    targets = Tuple{Int, Int}[]
     for (nx, ny) in nb
         eid = grid.cells[nx, ny]
         if is_zero(eid)
@@ -173,7 +173,8 @@ function _reb_cop_move!(rng, cop::REBCop, grid::REBGrid, params::REBParams, worl
     eid_cop = grid.cells[cop.x, cop.y]
     grid.cells[cop.x, cop.y] = zero_entity
     grid.cells[tx, ty] = eid_cop
-    cop.x = tx; cop.y = ty
+    cop.x = tx
+    return cop.y = ty
 end
 
 function _reb_find_entity(world::World, ag::REBAgent)
@@ -205,7 +206,7 @@ function _reb_update_stats!(world::World)
     end
     stats.num_quiet = nq
     stats.num_active = na
-    stats.num_jailed = nj
+    return stats.num_jailed = nj
 end
 
 struct REBTerminationSystem <: System end

@@ -9,7 +9,7 @@ using Statistics
 import SciMLBase
 import SciMLBase: step!
 using SciMLBase: init, solve, solve!, reinit!, remake, set_u!, terminate!, derivative_discontinuity!,
-                 EnsembleProblem, EnsembleSerial, EnsembleThreads, ReturnCode
+    EnsembleProblem, EnsembleSerial, EnsembleThreads, ReturnCode
 using DynamicalResilience: recovery, basin_stability, ramped_series, early_warning
 
 # Extension modules
@@ -49,21 +49,21 @@ for spec in MODEL_SPECS
 end
 
 export System,
-       Scheduler,
-       Tick,
-       Terminate,
-       RNGResource,
-       initialize!,
-       update!,
-       finalize!,
-       step!,
-       run!,
-       available_models,
-       ModelSpec,
-       model_categories,
-       model_catalog,
-       model_info,
-       run_model
+    Scheduler,
+    Tick,
+    Terminate,
+    RNGResource,
+    initialize!,
+    update!,
+    finalize!,
+    step!,
+    run!,
+    available_models,
+    ModelSpec,
+    model_categories,
+    model_catalog,
+    model_info,
+    run_model
 
 for spec in MODEL_SPECS
     @eval export $(spec.exports...)
@@ -75,9 +75,9 @@ include("sciml/daisyworld.jl")
 include("sciml/wolfsheep.jl")
 
 export AbstractArkProblem, DaisyworldProblem, WolfSheepProblem, TickStepping, ArkIntegrator, ArkSolution,
-       seed_trajectory
+    seed_trajectory
 export init, solve, solve!, reinit!, remake, set_u!, terminate!, derivative_discontinuity!,
-       EnsembleProblem, EnsembleSerial, EnsembleThreads
+    EnsembleProblem, EnsembleSerial, EnsembleThreads
 export recovery, basin_stability, ramped_series, early_warning
 
 end

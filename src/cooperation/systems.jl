@@ -19,11 +19,13 @@ function initialize!(::InitCOOPSystem, world::World)
         cy = rand(rng) * h
         e = params.metabolism * 4.0
         is_coop = rand(rng) < params.cooperative_probability
-        new_entity!(world, (
-            COOPPosition(cx, cy),
-            COOPCowType(is_coop),
-            COOPEnergy(e),
-        ))
+        new_entity!(
+            world, (
+                COOPPosition(cx, cy),
+                COOPCowType(is_coop),
+                COOPEnergy(e),
+            )
+        )
     end
 
     # Compute initial stats
@@ -142,11 +144,13 @@ function update!(system::COOPGoSystem, world::World)
 
     # Spawn offspring
     for (cx, cy, is_coop, e) in system.new_cows
-        new_entity!(world, (
-            COOPPosition(cx, cy),
-            COOPCowType(is_coop),
-            COOPEnergy(e),
-        ))
+        new_entity!(
+            world, (
+                COOPPosition(cx, cy),
+                COOPCowType(is_coop),
+                COOPEnergy(e),
+            )
+        )
     end
 
     # --- Ask patches: grow grass ---

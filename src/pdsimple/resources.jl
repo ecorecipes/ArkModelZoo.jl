@@ -6,7 +6,7 @@ mutable struct PDSGrid
 end
 
 function PDSGrid(w::Int, h::Int)
-    PDSGrid(w, h, zeros(Int, w, h), zeros(Float64, w, h))
+    return PDSGrid(w, h, zeros(Int, w, h), zeros(Float64, w, h))
 end
 
 mutable struct PDSStats

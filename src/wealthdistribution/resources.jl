@@ -6,7 +6,7 @@ mutable struct WDGrid
 end
 
 function WDGrid(width::Int, height::Int)
-    WDGrid(width, height, zeros(Float64, width, height), zeros(Float64, width, height))
+    return WDGrid(width, height, zeros(Float64, width, height), zeros(Float64, width, height))
 end
 
 mutable struct WDStats

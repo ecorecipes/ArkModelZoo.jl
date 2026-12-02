@@ -7,7 +7,7 @@ mutable struct S1GGrid
 end
 
 function S1GGrid(w::Int, h::Int)
-    S1GGrid(w, h, zeros(w, h), zeros(w, h), fill(zero_entity, w, h))
+    return S1GGrid(w, h, zeros(w, h), zeros(w, h), fill(zero_entity, w, h))
 end
 
 mutable struct S1GStats

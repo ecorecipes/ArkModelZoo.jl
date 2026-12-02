@@ -5,7 +5,7 @@ mutable struct AxelrodGrid
 end
 
 function AxelrodGrid(width::Int, height::Int, F::Int)
-    AxelrodGrid(width, height, zeros(Int, F, width, height))
+    return AxelrodGrid(width, height, zeros(Int, F, width, height))
 end
 
 mutable struct AxelrodStats

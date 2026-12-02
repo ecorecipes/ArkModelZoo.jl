@@ -14,8 +14,10 @@ mutable struct HikeGrid
 end
 
 function HikeGrid(w::Int, h::Int)
-    HikeGrid(w, h, zeros(w, h), fill(160.0, w, h),
-             0.0, 0.0, 131, 91, 260, 51, 0)
+    return HikeGrid(
+        w, h, zeros(w, h), fill(160.0, w, h),
+        0.0, 0.0, 131, 91, 260, 51, 0
+    )
 end
 
 mutable struct HikeStats

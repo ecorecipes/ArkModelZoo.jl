@@ -1,9 +1,9 @@
 # Helper: get all patches within Euclidean distance d of (cx,cy) on a non-wrapping grid
 function patches_in_radius(cx::Int, cy::Int, d::Int, w::Int, h::Int)
-    result = Tuple{Int,Int}[]
+    result = Tuple{Int, Int}[]
     for dx in -d:d
         for dy in -d:d
-            if dx*dx + dy*dy <= d*d
+            if dx * dx + dy * dy <= d * d
                 nx, ny = cx + dx, cy + dy
                 if 1 <= nx <= w && 1 <= ny <= h
                     push!(result, (nx, ny))
@@ -16,7 +16,7 @@ end
 
 # Helper: get Moore neighbors (non-wrapping)
 function civ_neighbors(x::Int, y::Int, w::Int, h::Int)
-    result = Tuple{Int,Int}[]
+    result = Tuple{Int, Int}[]
     for dx in -1:1
         for dy in -1:1
             if dx == 0 && dy == 0
@@ -104,7 +104,7 @@ function initialize!(::InitCivGrowthSystem, world::World)
         civ.SoL_min = -5.0
     end
 
-    stats.n_civs = params.number_civs
+    return stats.n_civs = params.number_civs
 end
 
 function set_farm_in_radius!(civ::CivAgent, eid::Entity, grid::CivGrid, rng, params, w::Int, h::Int)
@@ -113,7 +113,7 @@ function set_farm_in_radius!(civ::CivAgent, eid::Entity, grid::CivGrid, rng, par
     # Find valid placement: patch where no OTHER nearby patch is claimed
     # NetLogo: `not any? other patches in-radius d with [belongs-to != nobody]`
     # `other` excludes the candidate patch itself
-    candidates = Tuple{Int,Int}[]
+    candidates = Tuple{Int, Int}[]
     for x in 1:w, y in 1:h
         nbrs = patches_in_radius(x, y, d, w, h)
         ok = true
@@ -144,7 +144,7 @@ function set_farm_in_radius!(civ::CivAgent, eid::Entity, grid::CivGrid, rng, par
     # Calculate farm stats
     civ.farm_RoP = sum(grid.RoP[fx, fy] for (fx, fy) in farm)
     civ.farm_RoC = Float64(length(farm) * 23)
-    civ.farm_excess = civ.farm_RoP - civ.farm_RoC
+    return civ.farm_excess = civ.farm_RoP - civ.farm_RoC
 end
 
 struct CivInvestSystem <: System end
@@ -184,7 +184,7 @@ function update!(::CivInvestSystem, world::World)
                 civ.choice = 1
             end
             if civ.farm_excess > 0 && p > 60 && civ.SoL < civ.SoL_max
-                civ.SoL += 0.50
+                civ.SoL += 0.5
                 civ.choice = 2
             end
             if civ.farm_excess > 0 && p > 60
@@ -192,20 +192,20 @@ function update!(::CivInvestSystem, world::World)
                 civ.choice = 2
             end
             if civ.farm_excess < 0 && civ.SoL >= civ.SoL_min
-                civ.SoL -= 0.10
+                civ.SoL -= 0.1
                 civ.choice = 0
             end
         end
         if civ.choice == 1
             if civ.farm_excess > 0 && p <= 40
                 civ.farm_RoP += civ.farm_excess
-                civ.SoL += 0.10
+                civ.SoL += 0.1
                 civ.choice = 1
             end
         end
         if civ.choice == 2
             if civ.farm_excess > 0 && p > 60 && civ.SoL < civ.SoL_max
-                civ.SoL += 0.50
+                civ.SoL += 0.5
                 civ.choice = 2
             end
             if civ.farm_excess > 0 && p > 60
@@ -222,7 +222,7 @@ function update!(::CivInvestSystem, world::World)
         end
 
         # expand
-        if civ.RoExp >= 0.50 && civ.RoExp_prev_tick >= 0.50 && tick.tick >= 5
+        if civ.RoExp >= 0.5 && civ.RoExp_prev_tick >= 0.5 && tick.tick >= 5
             civ.farm_size += 1
             # assess: mark conflict on new territory
             new_farm = patches_in_radius(civ.px, civ.py, civ.farm_size, w, h)
@@ -245,7 +245,7 @@ function update!(::CivInvestSystem, world::World)
             end
         else
             # expand-civ
-            if civ.RoExp >= 0.50 && civ.RoExp_prev_tick >= 0.50 && tick.tick >= 5
+            if civ.RoExp >= 0.5 && civ.RoExp_prev_tick >= 0.5 && tick.tick >= 5
                 new_farm = patches_in_radius(civ.px, civ.py, civ.farm_size, w, h)
                 for (fx, fy) in new_farm
                     grid.belongs_to[fx, fy] = eid
@@ -258,6 +258,7 @@ function update!(::CivInvestSystem, world::World)
     for eid in to_kill
         is_alive(world, eid) && remove_entity!(world, eid)
     end
+    return
 end
 
 struct CivStatsSystem <: System end
@@ -268,7 +269,7 @@ function update!(::CivStatsSystem, world::World)
     for (eids,) in Query(world, (CivAgent,))
         n += length(eids)
     end
-    stats.n_civs = n
+    return stats.n_civs = n
 end
 
 struct CivTerminationSystem <: System end
@@ -277,7 +278,7 @@ function update!(::CivTerminationSystem, world::World)
     params = get_resource(world, CivGrowthParams)
     tick = get_resource(world, Tick)
     term = get_resource(world, Terminate)
-    if tick.tick + 1 >= params.max_ticks
+    return if tick.tick + 1 >= params.max_ticks
         term.stop = true
     end
 end

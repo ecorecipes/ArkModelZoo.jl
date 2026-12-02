@@ -7,7 +7,7 @@ mutable struct MBeliefState
 end
 
 function MBeliefState()
-    MBeliefState(0, Int[], Bool[], Set{Int}[], Int[])
+    return MBeliefState(0, Int[], Bool[], Set{Int}[], Int[])
 end
 
 function _mbelief_add_agent!(state::MBeliefState)

@@ -83,7 +83,7 @@ function update!(::RhinoForageSystem, world::World)
         state.rhino_activity[gx, gy] += 1.0
 
         # Forage: weighted random choice of neighboring cell
-        candidates = Tuple{Int,Int}[]
+        candidates = Tuple{Int, Int}[]
         weights = Float64[]
 
         for dx in -radius:radius, dy in -radius:radius
@@ -94,8 +94,10 @@ function update!(::RhinoForageSystem, world::World)
             state.roughness[nx, ny] >= 1.0 && continue
 
             res_score = state.resources[nx, ny]
-            home_dist = _rhino_dist(Float64(nx), Float64(ny),
-                                    state.rhino_home_x[i], state.rhino_home_y[i])
+            home_dist = _rhino_dist(
+                Float64(nx), Float64(ny),
+                state.rhino_home_x[i], state.rhino_home_y[i]
+            )
             home_score = max(0.0, 1.0 - home_dist / 50.0)
 
             score = params.resource_weight * res_score + params.home_weight * home_score * 10.0
@@ -221,8 +223,10 @@ function update!(::RhinoPoacherSystem, world::World)
             killed_this_step = false
             for j in 1:length(state.rhino_alive)
                 !state.rhino_alive[j] && continue
-                d = _rhino_dist(state.poacher_x[i], state.poacher_y[i],
-                                state.rhino_x[j], state.rhino_y[j])
+                d = _rhino_dist(
+                    state.poacher_x[i], state.poacher_y[i],
+                    state.rhino_x[j], state.rhino_y[j]
+                )
                 if d < params.poacher_kill_range
                     state.rhino_alive[j] = false
                     state.total_killed += 1
@@ -252,7 +256,7 @@ function update!(::RhinoPoacherSystem, world::World)
 
             # Reached edge → respawn at new edge position
             if state.poacher_x[i] <= 1.0 || state.poacher_x[i] >= Float64(w) ||
-               state.poacher_y[i] <= 1.0 || state.poacher_y[i] >= Float64(h)
+                    state.poacher_y[i] <= 1.0 || state.poacher_y[i] >= Float64(h)
                 state.poacher_goal[i] = 0
                 if rand(rng) < 0.5
                     state.poacher_x[i] = rand(rng) < 0.5 ? 1.0 : Float64(w)
@@ -290,8 +294,10 @@ function update!(::RhinoRangerSystem, world::World)
         for j in 1:state.n_poachers
             !state.poacher_alive[j] && continue
             state.poacher_caught[j] && continue
-            d = _rhino_dist(state.ranger_x[i], state.ranger_y[i],
-                            state.poacher_x[j], state.poacher_y[j])
+            d = _rhino_dist(
+                state.ranger_x[i], state.ranger_y[i],
+                state.poacher_x[j], state.poacher_y[j]
+            )
             if d < params.ranger_detect_range
                 state.poacher_caught[j] = true
                 state.poacher_alive[j] = false

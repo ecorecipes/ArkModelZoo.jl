@@ -12,11 +12,13 @@ function initialize!(::InitSegregationSystem, world::World)
     for x in 1:grid.width, y in 1:grid.height
         if rand(rng, 0:99) < round(Int, params.density)
             is_red = rand(rng, Bool)
-            eid = new_entity!(world, (
-                GridPosition(x, y),
-                AgentColor(is_red),
-                Happiness(),
-            ))
+            eid = new_entity!(
+                world, (
+                    GridPosition(x, y),
+                    AgentColor(is_red),
+                    Happiness(),
+                )
+            )
             set_cell!(grid, x, y, eid)
         end
     end
@@ -129,7 +131,7 @@ function update!(::MoveUnhappySystem, world::World)
     return nothing
 end
 
-function _find_new_spot(rng, x::Int, y::Int, grid::SegregationGrid; max_tries::Int=500)
+function _find_new_spot(rng, x::Int, y::Int, grid::SegregationGrid; max_tries::Int = 500)
     w, h = grid.width, grid.height
     # Start from continuous position at patch center
     cx, cy = Float64(x), Float64(y)

@@ -92,10 +92,12 @@ function initialize!(::InitFlockingSystem, world::World)
         y = rand(rng) * h - half_h
         # crt gives random integer heading [0, 359]
         heading = Float64(rand(rng, 0:359))
-        new_entity!(world, (
-            FlockPosition(x, y),
-            FlockHeading(heading),
-        ))
+        new_entity!(
+            world, (
+                FlockPosition(x, y),
+                FlockHeading(heading),
+            )
+        )
     end
     return nothing
 end

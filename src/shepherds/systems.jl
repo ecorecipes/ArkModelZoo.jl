@@ -44,7 +44,7 @@ function update!(::SHGoSystem, world::World)
     Random.shuffle!(rng, shepherds)
 
     # Build spatial index of visible sheep positions (cell -> list of sheep entities)
-    sheep_at = Dict{Tuple{Int,Int}, Vector{Entity}}()
+    sheep_at = Dict{Tuple{Int, Int}, Vector{Entity}}()
     for (eids, sheeps) in Query(world, (SHSheepPos,))
         @inbounds for i in eachindex(sheeps)
             s = sheeps[i]
@@ -69,10 +69,12 @@ function update!(::SHGoSystem, world::World)
         if is_zero(sh.carried_sheep)
             # Search for sheep at current cell
             local_sheep = get(sheep_at, key, Entity[])
-            visible = filter(e -> begin
-                sp = get_components(world, e, (SHSheepPos,))[1]
-                !sp.hidden
-            end, local_sheep)
+            visible = filter(
+                e -> begin
+                    sp = get_components(world, e, (SHSheepPos,))[1]
+                    !sp.hidden
+                end, local_sheep
+            )
             if !isempty(visible)
                 picked = visible[rand(rng, 1:length(visible))]
                 sp = get_components(world, picked, (SHSheepPos,))[1]
@@ -84,10 +86,12 @@ function update!(::SHGoSystem, world::World)
         elseif sh.found_herd
             # Find empty spot - check if any visible sheep here
             local_sheep = get(sheep_at, key, Entity[])
-            visible_here = filter(e -> begin
-                sp = get_components(world, e, (SHSheepPos,))[1]
-                !sp.hidden
-            end, local_sheep)
+            visible_here = filter(
+                e -> begin
+                    sp = get_components(world, e, (SHSheepPos,))[1]
+                    !sp.hidden
+                end, local_sheep
+            )
             if isempty(visible_here)
                 # Drop sheep
                 carried = get_components(world, sh.carried_sheep, (SHSheepPos,))[1]
@@ -111,10 +115,12 @@ function update!(::SHGoSystem, world::World)
         else
             # Find new herd - check if visible sheep here
             local_sheep = get(sheep_at, key, Entity[])
-            visible_here = filter(e -> begin
-                sp = get_components(world, e, (SHSheepPos,))[1]
-                !sp.hidden
-            end, local_sheep)
+            visible_here = filter(
+                e -> begin
+                    sp = get_components(world, e, (SHSheepPos,))[1]
+                    !sp.hidden
+                end, local_sheep
+            )
             if !isempty(visible_here)
                 sh.found_herd = true
             end
@@ -155,7 +161,7 @@ end
 function _sh_fd!(state, dist::Float64, w::Float64, h::Float64)
     θ = deg2rad(state.heading)
     state.x = mod(state.x + sin(θ) * dist, w)
-    state.y = mod(state.y + cos(θ) * dist, h)
+    return state.y = mod(state.y + cos(θ) * dist, h)
 end
 
 # --- Stats Update ---

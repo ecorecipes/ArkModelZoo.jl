@@ -5,7 +5,7 @@ mutable struct T2LRoad
 end
 
 function T2LRoad(len::Int)
-    T2LRoad(len, fill(zero_entity, len, 5))
+    return T2LRoad(len, fill(zero_entity, len, 5))
 end
 
 # pycor ∈ {-2,-1,0,1,2} → row ∈ {1,2,3,4,5}

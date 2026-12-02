@@ -20,14 +20,22 @@ function initialize!(::InitDaisyworldSystem, world::World)
     idx = 1
     for _ in 1:num_whites
         x, y = positions[idx]; idx += 1
-        eid = new_entity!(world, (DaisyPosition(x, y), DaisyAge(rand(rng, 0:params.max_age)),
-                                  Albedo(params.white_albedo), WhiteDaisy()))
+        eid = new_entity!(
+            world, (
+                DaisyPosition(x, y), DaisyAge(rand(rng, 0:params.max_age)),
+                Albedo(params.white_albedo), WhiteDaisy(),
+            )
+        )
         grid.occupant[x, y] = eid
     end
     for _ in 1:num_blacks
         x, y = positions[idx]; idx += 1
-        eid = new_entity!(world, (DaisyPosition(x, y), DaisyAge(rand(rng, 0:params.max_age)),
-                                  Albedo(params.black_albedo), BlackDaisy()))
+        eid = new_entity!(
+            world, (
+                DaisyPosition(x, y), DaisyAge(rand(rng, 0:params.max_age)),
+                Albedo(params.black_albedo), BlackDaisy(),
+            )
+        )
         grid.occupant[x, y] = eid
     end
 
@@ -60,6 +68,7 @@ function _calc_all_temps!(world::World, grid::TemperatureGrid, stats::DaisyStats
         heating = _local_heating(local_albedo, lum)
         grid.temperature[x, y] = (grid.temperature[x, y] + heating) / 2.0
     end
+    return
 end
 
 function update!(::CalcTemperatureSystem, world::World)
@@ -105,7 +114,7 @@ struct SurvivabilitySystem <: System
     to_remove::Vector{Entity}
     to_spawn::Vector{Tuple{Int, Int, Bool}}  # (x, y, is_white)
 end
-SurvivabilitySystem() = SurvivabilitySystem(Entity[], Tuple{Int,Int,Bool}[])
+SurvivabilitySystem() = SurvivabilitySystem(Entity[], Tuple{Int, Int, Bool}[])
 
 function update!(system::SurvivabilitySystem, world::World)
     params = get_resource(world, DaisyworldParams)
@@ -131,7 +140,7 @@ function update!(system::SurvivabilitySystem, world::World)
             seed_threshold = 0.1457 * temp - 0.0032 * temp^2 - 0.6443
             if seed_threshold > 0.0 && rand(rng) < seed_threshold
                 # Find empty neighbor
-                neighbors = Tuple{Int,Int}[]
+                neighbors = Tuple{Int, Int}[]
                 for dx in -1:1, dy in -1:1
                     (dx == 0 && dy == 0) && continue
                     nx = mod1(x + dx, w)
@@ -160,11 +169,19 @@ function update!(system::SurvivabilitySystem, world::World)
     for (x, y, is_white) in system.to_spawn
         !is_zero(grid.occupant[x, y]) && continue  # cell taken by another spawn
         if is_white
-            eid = new_entity!(world, (DaisyPosition(x, y), DaisyAge(0),
-                                      Albedo(params.white_albedo), WhiteDaisy()))
+            eid = new_entity!(
+                world, (
+                    DaisyPosition(x, y), DaisyAge(0),
+                    Albedo(params.white_albedo), WhiteDaisy(),
+                )
+            )
         else
-            eid = new_entity!(world, (DaisyPosition(x, y), DaisyAge(0),
-                                      Albedo(params.black_albedo), BlackDaisy()))
+            eid = new_entity!(
+                world, (
+                    DaisyPosition(x, y), DaisyAge(0),
+                    Albedo(params.black_albedo), BlackDaisy(),
+                )
+            )
         end
         grid.occupant[x, y] = eid
     end
@@ -184,10 +201,10 @@ function update!(::DaisyStatsSystem, world::World)
 
     whites = 0
     blacks = 0
-    for (eids, _) in Query(world, (DaisyPosition,); with=(WhiteDaisy,))
+    for (eids, _) in Query(world, (DaisyPosition,); with = (WhiteDaisy,))
         whites += length(eids)
     end
-    for (eids, _) in Query(world, (DaisyPosition,); with=(BlackDaisy,))
+    for (eids, _) in Query(world, (DaisyPosition,); with = (BlackDaisy,))
         blacks += length(eids)
     end
     stats.num_whites = whites

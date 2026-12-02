@@ -5,7 +5,7 @@ mutable struct SegregationGrid
 end
 
 function SegregationGrid(width::Int, height::Int)
-    SegregationGrid(width, height, fill(zero_entity, width, height))
+    return SegregationGrid(width, height, fill(zero_entity, width, height))
 end
 
 function is_empty(grid::SegregationGrid, x::Int, y::Int)
@@ -13,11 +13,11 @@ function is_empty(grid::SegregationGrid, x::Int, y::Int)
 end
 
 function set_cell!(grid::SegregationGrid, x::Int, y::Int, eid::Entity)
-    grid.cells[x, y] = eid
+    return grid.cells[x, y] = eid
 end
 
 function clear_cell!(grid::SegregationGrid, x::Int, y::Int)
-    grid.cells[x, y] = zero_entity
+    return grid.cells[x, y] = zero_entity
 end
 
 mutable struct SegregationStats

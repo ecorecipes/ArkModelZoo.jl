@@ -7,7 +7,7 @@ mutable struct RecMovState
 end
 
 function RecMovState()
-    RecMovState(0, Float64[], Float64[], Symbol[], Set{Int}[])
+    return RecMovState(0, Float64[], Float64[], Symbol[], Set{Int}[])
 end
 
 function _recmov_add_agent!(state::RecMovState, x::Float64, y::Float64)

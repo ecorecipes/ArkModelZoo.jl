@@ -52,7 +52,7 @@ mutable struct FBRPatchGrid
 end
 
 function FBRPatchGrid(w::Int, h::Int)
-    FBRPatchGrid(w, h, fill(4.0, w, h), fill(25.0, w, h), fill(100.0, w, h))
+    return FBRPatchGrid(w, h, fill(4.0, w, h), fill(25.0, w, h), fill(100.0, w, h))
 end
 
 mutable struct FBRWorld
@@ -72,8 +72,10 @@ mutable struct FBRWorld
 end
 
 function FBRWorld(sp::FBRFungiSpecies)
-    FBRWorld(FBRFungus[], FBREnzyme[], FBREC[], sp,
-             0, 0, 0, 0, 0, 0, 0, 1, 1)
+    return FBRWorld(
+        FBRFungus[], FBREnzyme[], FBREC[], sp,
+        0, 0, 0, 0, 0, 0, 0, 1, 1
+    )
 end
 
 mutable struct FBRStats

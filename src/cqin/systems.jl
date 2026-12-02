@@ -3,23 +3,23 @@ struct InitCQINSystem <: System end
 function _cqin_build_pa!(net::CQINNetwork, rng, n::Int, m::Int)
     # Build preferential-attachment network (Barabási-Albert)
     # Start with m+1 fully connected nodes
-    for _ in 1:(m+1)
+    for _ in 1:(m + 1)
         _cqin_add_node!(net, CQIN_SUSCEPTIBLE)
     end
-    for i in 1:(m+1), j in (i+1):(m+1)
+    for i in 1:(m + 1), j in (i + 1):(m + 1)
         _cqin_add_edge!(net, i, j)
     end
     # Add remaining nodes with preferential attachment
-    for _ in (m+2):n
+    for _ in (m + 2):n
         new_id = _cqin_add_node!(net, CQIN_SUSCEPTIBLE)
-        total_degree = sum(net.degree[1:new_id-1])
+        total_degree = sum(net.degree[1:(new_id - 1)])
         targets = Set{Int}()
         attempts = 0
         while length(targets) < m && attempts < 10000
             attempts += 1
             r = rand(rng) * total_degree
             cumulative = 0.0
-            for j in 1:(new_id-1)
+            for j in 1:(new_id - 1)
                 cumulative += net.degree[j]
                 if cumulative >= r
                     push!(targets, j)
@@ -31,6 +31,7 @@ function _cqin_build_pa!(net::CQINNetwork, rng, n::Int, m::Int)
             _cqin_add_edge!(net, new_id, t)
         end
     end
+    return
 end
 
 function initialize!(::InitCQINSystem, world::World)
@@ -60,6 +61,7 @@ function _cqin_cycle!(net::CQINNetwork, rng, params::CQINParams)
     for k in 1:min(params.initial_detection_size, net.n_nodes)
         net.states[indices[k]] = CQIN_UPDATED
     end
+    return
 end
 
 # Check whether any stop condition is met
@@ -86,7 +88,7 @@ function _cqin_schema_check!(net::CQINNetwork, rng, params::CQINParams, i::Int, 
     complexity = params.problem_space_complexity
     threshold_mod = params.rejection_threshold * (0.8 + complexity / 100.0)
     chance_mod = params.rejection_chance * (0.8 + complexity / 100.0)
-    if rand(rng) * 100.0 < threshold_mod
+    return if rand(rng) * 100.0 < threshold_mod
         if rand(rng) * 100.0 < chance_mod
             net.states[i] = CQIN_RESISTANT
         else
@@ -97,7 +99,7 @@ end
 
 # Phase 1: spread-signal (updated nodes spread to susceptible neighbors)
 function _cqin_phase1!(net::CQINNetwork, rng, params::CQINParams)
-    effectiveness = params.schema_share_effectiveness * params.learning_gain ^ net.iteration_count
+    effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
         net.states[i] == CQIN_UPDATED || continue
@@ -119,12 +121,13 @@ function _cqin_phase1!(net::CQINNetwork, rng, params::CQINParams)
             _cqin_schema_check!(net, rng, params, i, CQIN_UPDATED, CQIN_AGREED)
         end
     end
+    return
 end
 
 # Phase 2: problem-solve (updated → agreed spread)
 function _cqin_phase2!(net::CQINNetwork, rng, params::CQINParams)
-    effectiveness = params.schema_share_effectiveness * params.learning_gain ^ net.iteration_count
-    ps_factor = (params.problem_solving_effectiveness * params.learning_gain ^ net.iteration_count) / params.problem_space_complexity
+    effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
+    ps_factor = (params.problem_solving_effectiveness * params.learning_gain^net.iteration_count) / params.problem_space_complexity
     prob = effectiveness * ps_factor
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
@@ -147,12 +150,13 @@ function _cqin_phase2!(net::CQINNetwork, rng, params::CQINParams)
             _cqin_schema_check!(net, rng, params, i, CQIN_AGREED, CQIN_IMPLEMENTED)
         end
     end
+    return
 end
 
 # Phase 3: implement (agreed → implemented spread)
 function _cqin_phase3!(net::CQINNetwork, rng, params::CQINParams)
-    effectiveness = params.schema_share_effectiveness * params.learning_gain ^ net.iteration_count
-    ps_factor = (params.problem_solving_effectiveness * params.learning_gain ^ net.iteration_count) / params.problem_space_complexity
+    effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
+    ps_factor = (params.problem_solving_effectiveness * params.learning_gain^net.iteration_count) / params.problem_space_complexity
     coev_factor = (100.0 - params.coevolution_constraints) / 100.0
     prob = effectiveness * ps_factor * coev_factor
     order = shuffle!(rng, collect(1:net.n_nodes))
@@ -176,11 +180,12 @@ function _cqin_phase3!(net::CQINNetwork, rng, params::CQINParams)
             _cqin_schema_check!(net, rng, params, i, CQIN_IMPLEMENTED, CQIN_REVIEWED)
         end
     end
+    return
 end
 
 # Phase 4: review (implemented → reviewed spread)
 function _cqin_phase4!(net::CQINNetwork, rng, params::CQINParams)
-    effectiveness = params.schema_share_effectiveness * params.learning_gain ^ net.iteration_count
+    effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
         net.states[i] == CQIN_REVIEWED || continue
@@ -202,12 +207,13 @@ function _cqin_phase4!(net::CQINNetwork, rng, params::CQINParams)
             _cqin_schema_check!(net, rng, params, i, CQIN_REVIEWED, CQIN_ADJUSTED)
         end
     end
+    return
 end
 
 # Phase 5: adjust (reviewed → adjusted spread, update signal)
 function _cqin_phase5!(net::CQINNetwork, rng, params::CQINParams)
-    effectiveness = params.schema_share_effectiveness * params.learning_gain ^ net.iteration_count
-    ps_factor = (params.problem_solving_effectiveness * params.learning_gain ^ net.iteration_count) / params.problem_space_complexity
+    effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
+    ps_factor = (params.problem_solving_effectiveness * params.learning_gain^net.iteration_count) / params.problem_space_complexity
     coev_factor = (100.0 - params.coevolution_constraints) / 100.0
     prob = effectiveness * ps_factor * coev_factor
     order = shuffle!(rng, collect(1:net.n_nodes))
@@ -235,6 +241,7 @@ function _cqin_phase5!(net::CQINNetwork, rng, params::CQINParams)
             end
         end
     end
+    return
 end
 
 struct CQINGoSystem <: System end

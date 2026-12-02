@@ -34,7 +34,7 @@ function _cnf_update_stats!(net::CNFNetwork, stats::CNFStats)
     for node in net.nodes
         s += node.supply
     end
-    stats.total_supply = round(s; digits=4)
+    stats.total_supply = round(s; digits = 4)
     stats.num_consumers = count(c -> c.alive, net.consumers)
     return nothing
 end

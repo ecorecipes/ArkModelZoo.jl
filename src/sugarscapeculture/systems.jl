@@ -13,14 +13,14 @@ function _sc_update_stats!(world_data::SCWorld, stats::SCStats)
         end
     end
     stats.num_red = nr
-    stats.num_blue = nb
+    return stats.num_blue = nb
 end
 
 function initialize!(::InitSCSystem, world::World)
-    params     = get_resource(world, SCParams)
-    rng        = get_resource(world, RNGResource).rng
+    params = get_resource(world, SCParams)
+    rng = get_resource(world, RNGResource).rng
     world_data = get_resource(world, SCWorld)
-    stats      = get_resource(world, SCStats)
+    stats = get_resource(world, SCStats)
 
     w, h = world_data.width, world_data.height
 
@@ -58,9 +58,9 @@ end
 struct SCGoSystem <: System end
 
 function update!(::SCGoSystem, world::World)
-    rng        = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     world_data = get_resource(world, SCWorld)
-    stats      = get_resource(world, SCStats)
+    stats = get_resource(world, SCStats)
 
     w, h = world_data.width, world_data.height
     agents = world_data.agents
@@ -190,8 +190,8 @@ end
 struct SCTerminationSystem <: System end
 
 function update!(::SCTerminationSystem, world::World)
-    params     = get_resource(world, SCParams)
-    tick       = get_resource(world, Tick)
+    params = get_resource(world, SCParams)
+    tick = get_resource(world, Tick)
     world_data = get_resource(world, SCWorld)
 
     if isempty(world_data.agents) || tick.tick + 1 >= params.max_ticks

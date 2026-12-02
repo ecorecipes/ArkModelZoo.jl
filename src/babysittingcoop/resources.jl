@@ -14,7 +14,7 @@ mutable struct BSitState
 end
 
 function BSitState()
-    BSitState(0, Float64[], Float64[], Bool[], Bool[], Bool[], Bool[], Bool[], Bool[], 0.0, 0.0, false)
+    return BSitState(0, Float64[], Float64[], Bool[], Bool[], Bool[], Bool[], Bool[], Bool[], 0.0, 0.0, false)
 end
 
 function _bsit_add_agent!(state::BSitState, initial_scrip::Float64)
@@ -32,7 +32,7 @@ end
 
 function _bsit_reset_flags!(state::BSitState)
     n = state.n_agents
-    @inbounds for i in 1:n
+    return @inbounds for i in 1:n
         state.scrip_needed[i] = 0.0
         state.want_sitter[i] = false
         state.want_to_go_out[i] = false
@@ -59,5 +59,5 @@ mutable struct BSitStats
 end
 
 function BSitStats()
-    BSitStats(0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    return BSitStats(0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 end

@@ -40,13 +40,13 @@ function _ti_update_stats!(world::World)
     end
     stats.waiting_overall = waiting
     stats.waiting_eastbound = waiting_e
-    stats.waiting_northbound = waiting_n
+    return stats.waiting_northbound = waiting_n
 end
 
 # --- Helpers ---
 
 @inline function _ti_heading_delta(heading::Int)
-    heading == 0 ? (0, 1) : (1, 0)
+    return heading == 0 ? (0, 1) : (1, 0)
 end
 
 # NetLogo signal patches:
@@ -76,8 +76,10 @@ function _ti_clear_ahead(car::TICar, road::TIRoad, params::TIParams, sz::Int)
     return _ti_clear_ahead_at(car.x, car.y, car.heading, car.speed, road, params, sz)
 end
 
-function _ti_clear_ahead_at(x::Int, y::Int, heading::Int, speed::Int,
-                            road::TIRoad, params::TIParams, sz::Int)
+function _ti_clear_ahead_at(
+        x::Int, y::Int, heading::Int, speed::Int,
+        road::TIRoad, params::TIParams, sz::Int
+    )
     dx, dy = _ti_heading_delta(heading)
     center = (sz + 1) ÷ 2
     n = 1
@@ -88,8 +90,8 @@ function _ti_clear_ahead_at(x::Int, y::Int, heading::Int, speed::Int,
             break
         end
         if _ti_is_red_patch(road, center, nx, ny) ||
-           road.accidents[nx, ny] > 0 ||
-           !is_zero(road.occupancy[nx, ny])
+                road.accidents[nx, ny] > 0 ||
+                !is_zero(road.occupancy[nx, ny])
             return n
         end
         n += 1
@@ -152,7 +154,9 @@ function update!(::TIGoSystem, world::World)
             end
         else
             car.speed = car.speed - min(params.max_brake, car.speed - (clear - 1))
-            if car.speed < 0; car.speed = 0; end
+            if car.speed < 0
+                car.speed = 0
+            end
         end
 
         # Move: repeat speed [fd 1; if not can-move? 1 [die]; if pcolor = orange [die]]
@@ -232,8 +236,10 @@ function update!(::TIGoSystem, world::World)
         spawn_x = center
         spawn_y = 1
         if is_zero(road.occupancy[spawn_x, spawn_y])
-            spd = min(_ti_clear_ahead_at(spawn_x, spawn_y, 0, 0, road, params, sz),
-                      params.speed_limit)
+            spd = min(
+                _ti_clear_ahead_at(spawn_x, spawn_y, 0, 0, road, params, sz),
+                params.speed_limit
+            )
             eid = new_entity!(world, (TICar(spawn_x, spawn_y, 0, spd),))
             road.occupancy[spawn_x, spawn_y] = eid
         end
@@ -243,8 +249,10 @@ function update!(::TIGoSystem, world::World)
         spawn_x = 1
         spawn_y = center
         if is_zero(road.occupancy[spawn_x, spawn_y])
-            spd = min(_ti_clear_ahead_at(spawn_x, spawn_y, 90, 0, road, params, sz),
-                      params.speed_limit)
+            spd = min(
+                _ti_clear_ahead_at(spawn_x, spawn_y, 90, 0, road, params, sz),
+                params.speed_limit
+            )
             eid = new_entity!(world, (TICar(spawn_x, spawn_y, 90, spd),))
             road.occupancy[spawn_x, spawn_y] = eid
         end

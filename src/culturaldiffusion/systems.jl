@@ -36,6 +36,7 @@ function _cd_weighted_rand_index(rng, probs::Vector{Float64})
             return i
         end
     end
+    return
 end
 
 struct CDGoSystem <: System end

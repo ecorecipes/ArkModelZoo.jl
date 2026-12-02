@@ -12,7 +12,7 @@ function initialize!(::InitContactSystem, world::World)
 
     N = grid.width * grid.height
     for x in 1:grid.width, y in 1:grid.height
-        grid.occupied[x, y] = rand(rng, 0:N-1) < params.initial_pop
+        grid.occupied[x, y] = rand(rng, 0:(N - 1)) < params.initial_pop
     end
 
     stats.p_occupied = count(grid.occupied) / N

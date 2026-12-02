@@ -3,11 +3,11 @@
 
 # --- Helpers ---
 function _mdr_is_wall(elev::Float64)
-    elev <= -9000.0 || elev >= 9999998.0
+    return elev <= -9000.0 || elev >= 9999998.0
 end
 
 function _mdr_is_exit(elev::Float64)
-    !_mdr_is_wall(elev) && abs(elev) < 0.5
+    return !_mdr_is_wall(elev) && abs(elev) < 0.5
 end
 
 function _mdr_is_walkable(grid::MDRGrid, x::Int, y::Int)
@@ -16,7 +16,7 @@ function _mdr_is_walkable(grid::MDRGrid, x::Int, y::Int)
 end
 
 function _mdr_is_room(grid::MDRGrid, x::Int, y::Int)
-    _mdr_is_walkable(grid, x, y) && !_mdr_is_exit(grid.elevation[x, y])
+    return _mdr_is_walkable(grid, x, y) && !_mdr_is_exit(grid.elevation[x, y])
 end
 
 # --- Initialization ---
@@ -24,8 +24,8 @@ struct InitMDRSystem <: System end
 
 function initialize!(::InitMDRSystem, world::World)
     params = get_resource(world, MDRParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, MDRGrid)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, MDRGrid)
 
     # Load raster and apply to grid
     raster = gis_load_asc(params.data_path)
@@ -36,7 +36,7 @@ function initialize!(::InitMDRSystem, world::World)
 
     # Find valid room patches (lower floors: NL y in -64..-53 or -45..-34)
     # grid_y = nly + 65 → y_ranges: 1..12 and 20..31
-    room_patches = Tuple{Int,Int}[]
+    room_patches = Tuple{Int, Int}[]
     for x in 1:grid.width, y in 1:grid.height
         if _mdr_is_room(grid, x, y) && (y <= 12 || (20 <= y <= 31))
             push!(room_patches, (x, y))
@@ -44,7 +44,7 @@ function initialize!(::InitMDRSystem, world::World)
     end
 
     # All walkable non-exit patches (for nurses/cleaners)
-    all_room = Tuple{Int,Int}[]
+    all_room = Tuple{Int, Int}[]
     for x in 1:grid.width, y in 1:grid.height
         if _mdr_is_room(grid, x, y)
             push!(all_room, (x, y))
@@ -99,11 +99,11 @@ end
 struct MDRInfectionSystem <: System end
 
 function update!(::MDRInfectionSystem, world::World)
-    rng  = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     grid = get_resource(world, MDRGrid)
 
     # Collect all agent positions and infection status
-    agent_positions = Dict{Tuple{Int,Int}, Vector{Bool}}()
+    agent_positions = Dict{Tuple{Int, Int}, Vector{Bool}}()
 
     # Patients
     for (_, positions, _, _, infections) in Query(world, (MDRPosition, MDRHeading, PatientTag, MDRInfection))
@@ -150,7 +150,7 @@ function update!(::MDRInfectionSystem, world::World)
     end
 
     # Environmental spread: infected patches spread to neighbors (p=0.025% = 0.00025)
-    new_infected = Set{Tuple{Int,Int}}()
+    new_infected = Set{Tuple{Int, Int}}()
     for x in 1:grid.width, y in 1:grid.height
         if grid.p_infected[x, y]
             for dx in -1:1, dy in -1:1
@@ -170,7 +170,7 @@ function update!(::MDRInfectionSystem, world::World)
     end
 
     # Agent-to-agent infection on shared patches
-    has_infected_patch = Set{Tuple{Int,Int}}()
+    has_infected_patch = Set{Tuple{Int, Int}}()
     for (key, statuses) in agent_positions
         if any(statuses)
             push!(has_infected_patch, key)
@@ -219,7 +219,7 @@ end
 MDRPatientSystem() = MDRPatientSystem(Entity[])
 
 function update!(system::MDRPatientSystem, world::World)
-    rng   = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     stats = get_resource(world, MDRStats)
     empty!(system.to_remove)
 
@@ -249,14 +249,14 @@ end
 struct MDRMoveSystem <: System end
 
 function update!(::MDRMoveSystem, world::World)
-    rng  = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     grid = get_resource(world, MDRGrid)
 
     # Nurses: forward 1 if walkable, else turn ~180°
     for (_, positions, headings, _, _) in Query(world, (MDRPosition, MDRHeading, NurseTag, MDRInfection))
         @inbounds for i in eachindex(positions)
             pos = positions[i]
-            h   = headings[i]
+            h = headings[i]
             rad = deg2rad(h.heading)
             dx = round(Int, sin(rad))
             dy = round(Int, cos(rad))
@@ -275,7 +275,7 @@ function update!(::MDRMoveSystem, world::World)
     for (_, positions, headings, _, _) in Query(world, (MDRPosition, MDRHeading, CleanerTag, MDRInfection))
         @inbounds for i in eachindex(positions)
             pos = positions[i]
-            h   = headings[i]
+            h = headings[i]
             h.heading = rand(rng) * 360.0
             rad = deg2rad(h.heading)
             dx = round(Int, sin(rad))
@@ -297,7 +297,7 @@ struct MDRTerminationSystem <: System end
 
 function update!(::MDRTerminationSystem, world::World)
     params = get_resource(world, MDRParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
 
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true

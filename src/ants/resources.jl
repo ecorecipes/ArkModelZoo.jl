@@ -10,7 +10,7 @@ mutable struct PatchGrid
 end
 
 function PatchGrid(width::Int, height::Int)
-    PatchGrid(
+    return PatchGrid(
         width, height,
         zeros(Float64, width, height),
         zeros(Int, width, height),

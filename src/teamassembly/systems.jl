@@ -34,12 +34,13 @@ function _team_tie_collaborators!(state::TeamState)
         end
     end
     for i in 1:length(team_members)
-        for j in (i+1):length(team_members)
+        for j in (i + 1):length(team_members)
             a, b = team_members[i], team_members[j]
             push!(state.adj[a], b)
             push!(state.adj[b], a)
         end
     end
+    return
 end
 
 function _team_find_giant_component(state::TeamState)
@@ -185,6 +186,7 @@ function _team_pick_members!(rng, state::TeamState, params::TeamAssemblyParams)
             state.downtime[new_member] = 0
         end
     end
+    return
 end
 
 function _team_pick_any_nonteam(rng, state::TeamState)

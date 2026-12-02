@@ -22,14 +22,18 @@ mutable struct DatingState
 end
 
 function DatingState()
-    DatingState(0, Int[], Int[], Bool[], Float64[], Float64[], Int[], Int[],
-                Bool[], Int[], Bool[], Bool[], Int[], Int[],
-                Int[], Float64[], Float64[], Float64[], Vector{Float64}[])
+    return DatingState(
+        0, Int[], Int[], Bool[], Float64[], Float64[], Int[], Int[],
+        Bool[], Int[], Bool[], Bool[], Int[], Int[],
+        Int[], Float64[], Float64[], Float64[], Vector{Float64}[]
+    )
 end
 
-function _dating_add_agent!(state::DatingState, x::Int, y::Int, is_blue::Bool,
-                            quality::Float64, pickiness::Float64, timeline::Int,
-                            has_memory::Bool, consider_single::Bool)
+function _dating_add_agent!(
+        state::DatingState, x::Int, y::Int, is_blue::Bool,
+        quality::Float64, pickiness::Float64, timeline::Int,
+        has_memory::Bool, consider_single::Bool
+    )
     state.n_agents += 1
     push!(state.x, x)
     push!(state.y, y)
@@ -63,7 +67,7 @@ function DatingGrid(w::Int, h::Int)
     for i in 1:w, j in 1:h
         occ[i, j] = Int[]
     end
-    DatingGrid(w, h, occ)
+    return DatingGrid(w, h, occ)
 end
 
 mutable struct DatingStats

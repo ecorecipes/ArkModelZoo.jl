@@ -50,7 +50,7 @@ function update!(::MSISGoSystem, world::World)
         st.states[who] == 1 || continue
         # Shuffle range (population-1), pick R0 contacts
         # let values array:from-list shuffle range (population - 1)
-        values = collect(0:(n-2))
+        values = collect(0:(n - 2))
         Random.shuffle!(rng, values)
         for idx in 1:min(R0, length(values))
             i2 = values[idx]

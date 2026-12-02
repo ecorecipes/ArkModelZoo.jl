@@ -4,7 +4,7 @@ mutable struct DrugGrid
     drug_sites::Matrix{Bool}  # true = red patch (drug site)
 end
 function DrugGrid(w::Int, h::Int)
-    DrugGrid(w, h, falses(w, h))
+    return DrugGrid(w, h, falses(w, h))
 end
 
 mutable struct DrugNetwork

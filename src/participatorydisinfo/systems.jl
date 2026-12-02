@@ -4,13 +4,15 @@ struct InitPDisSystem <: System end
 
 function initialize!(::InitPDisSystem, world::World)
     params = get_resource(world, PDisParams)
-    rng    = get_resource(world, RNGResource).rng
-    net    = get_resource(world, PDisNetwork)
-    stats  = get_resource(world, PDisStats)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, PDisNetwork)
+    stats = get_resource(world, PDisStats)
 
     # Build preferential attachment network
     g = nw_generate_preferential_attachment(rng, params.num_people, params.min_size)
-    for i in 1:g.n; _pdis_add_agent!(net, params.max_rumors); end
+    for i in 1:g.n
+        _pdis_add_agent!(net, params.max_rumors)
+    end
     net.adj[1:g.n] = g.adj
 
     # Assign influencers
@@ -49,11 +51,11 @@ end
 struct PDisGoSystem <: System end
 
 function update!(::PDisGoSystem, world::World)
-    params   = get_resource(world, PDisParams)
-    rng      = get_resource(world, RNGResource).rng
-    net      = get_resource(world, PDisNetwork)
-    stats    = get_resource(world, PDisStats)
-    tick     = get_resource(world, Tick)
+    params = get_resource(world, PDisParams)
+    rng = get_resource(world, RNGResource).rng
+    net = get_resource(world, PDisNetwork)
+    stats = get_resource(world, PDisStats)
+    tick = get_resource(world, Tick)
     elite_id = net.n_total
 
     if tick.tick % params.model_rate_1_nth != 0
@@ -88,7 +90,7 @@ function update!(::PDisGoSystem, world::World)
         end
 
         # 3. Generate rumor
-        if !params.only_one_generates || rand(rng, 0:(params.num_people-1)) == i - 1
+        if !params.only_one_generates || rand(rng, 0:(params.num_people - 1)) == i - 1
             if net.agent_type[i] != 1 || params.influencers_generate_rumors
                 if !params.heard_rumors_to_generate || any(net.rumors[i])
                     if rand(rng) < params.rumor_generation
@@ -103,7 +105,7 @@ function update!(::PDisGoSystem, world::World)
         end
 
         # 4. Forget rumor
-        if !params.only_one_forgets || rand(rng, 0:(params.num_people-1)) == i - 1
+        if !params.only_one_forgets || rand(rng, 0:(params.num_people - 1)) == i - 1
             if rand(rng) < params.dissipation_rate
                 pos = rand(rng, 1:params.max_rumors)
                 net.rumors[i][pos] = false
@@ -129,7 +131,7 @@ struct PDisTerminationSystem <: System end
 
 function update!(::PDisTerminationSystem, world::World)
     params = get_resource(world, PDisParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

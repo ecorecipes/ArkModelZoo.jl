@@ -13,9 +13,9 @@ Base.@kwdef mutable struct SearchPathParams
     exponential_detection::Bool = true
     targets_catch::Bool = true
     sensors_report_target::Bool = true
-    target_movement::Union{String,Symbol} = :gangster3
-    searcher_strategy::Union{String,Symbol} = :myidea_gangster3
-    target_known_movement::Union{String,Symbol} = :generated
+    target_movement::Union{String, Symbol} = :gangster3
+    searcher_strategy::Union{String, Symbol} = :myidea_gangster3
+    target_known_movement::Union{String, Symbol} = :generated
     seed::Int = 42
 end
 

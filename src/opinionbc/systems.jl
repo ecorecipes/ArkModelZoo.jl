@@ -15,7 +15,7 @@ function initialize!(::InitOpinionBCSystem, world::World)
 
     # Initial stats
     stats.mean_opinion = Statistics.mean(pop.opinions)
-    stats.sd_opinion = Statistics.std(pop.opinions; corrected=true)
+    stats.sd_opinion = Statistics.std(pop.opinions; corrected = true)
     return nothing
 end
 
@@ -34,7 +34,7 @@ function update!(::OpinionBCUpdateSystem, world::World)
     # Pick one random turtle
     i = rand(rng, 1:n)
     # Pick another random turtle (not self)
-    j = rand(rng, 1:n-1)
+    j = rand(rng, 1:(n - 1))
     if j >= i
         j += 1
     end
@@ -58,7 +58,7 @@ function update!(::OpinionBCStatsSystem, world::World)
     pop = get_resource(world, OpinionBCPopulation)
     stats = get_resource(world, OpinionBCStats)
     stats.mean_opinion = Statistics.mean(pop.opinions)
-    stats.sd_opinion = Statistics.std(pop.opinions; corrected=true)
+    stats.sd_opinion = Statistics.std(pop.opinions; corrected = true)
     return nothing
 end
 

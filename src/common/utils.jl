@@ -14,7 +14,7 @@ function _add_standard_resources!(world::World, params)
     if hasproperty(params, :seed)
         add_resource!(world, RNGResource(Xoshiro(params.seed)))
     end
-    add_resource!(world, deepcopy(params))
+    return add_resource!(world, deepcopy(params))
 end
 
 """
@@ -42,7 +42,7 @@ _model_sort_key(spec::ModelSpec) = (
     lowercase(spec.title),
 )
 
-function _normalize_model_key(name::Union{AbstractString,Symbol})
+function _normalize_model_key(name::Union{AbstractString, Symbol})
     return _normalize_model_lookup_key(name)
 end
 
@@ -60,7 +60,7 @@ model_categories() = collect(MODEL_CATEGORY_ORDER)
 Return metadata for every public ArkModelZoo model. Pass `category` to filter
 the catalog to a single top-level grouping such as `"Biology & Ecology"`.
 """
-function model_catalog(; category::Union{Nothing,AbstractString} = nothing)
+function model_catalog(; category::Union{Nothing, AbstractString} = nothing)
     specs = category === nothing ?
         collect(MODEL_SPECS) :
         [spec for spec in MODEL_SPECS if spec.category == category]
@@ -75,7 +75,7 @@ end
 (`"rabbits grass weeds"`), NetLogo wrapper names (`"simple_birth_rates"`),
 or exported runner (`"run_rgw"`).
 """
-function model_info(name::Union{AbstractString,Symbol})
+function model_info(name::Union{AbstractString, Symbol})
     key = _normalize_model_key(name)
     spec = get(MODEL_SPEC_LOOKUP, key, nothing)
     spec === nothing &&
@@ -89,7 +89,7 @@ end
 Run one ArkModelZoo model by catalog name, human-typed variant, or NetLogo-style
 wrapper name without needing to know the exact exported `run_*` symbol.
 """
-function run_model(name::Union{AbstractString,Symbol}; params=nothing, observe::Bool = true)
+function run_model(name::Union{AbstractString, Symbol}; params = nothing, observe::Bool = true)
     spec = model_info(name)
     run_fn = getfield(@__MODULE__, spec.run_symbol)
     params === nothing && return run_fn(; observe)
@@ -103,7 +103,7 @@ Return the sorted list of public model names that can be run via the exported
 `run_*` entry points. Pass `category` to restrict the result to one section of
 the catalog.
 """
-function available_models(; category::Union{Nothing,AbstractString} = nothing)
+function available_models(; category::Union{Nothing, AbstractString} = nothing)
     return sort!([spec.name for spec in model_catalog(; category)])
 end
 
@@ -115,7 +115,7 @@ end
 Return the 8 toroidal Moore neighbor coordinates of `(x, y)` on a `w × h` grid.
 """
 function moore_neighbors_wrap(x::Int, y::Int, w::Int, h::Int)
-    nbrs = Tuple{Int,Int}[]
+    nbrs = Tuple{Int, Int}[]
     for dx in -1:1, dy in -1:1
         (dx == 0 && dy == 0) && continue
         push!(nbrs, (mod1(x + dx, w), mod1(y + dy, h)))
@@ -129,7 +129,7 @@ end
 Return the Moore neighbor coordinates of `(x, y)` clipped to grid bounds.
 """
 function moore_neighbors_bounded(x::Int, y::Int, w::Int, h::Int)
-    nbrs = Tuple{Int,Int}[]
+    nbrs = Tuple{Int, Int}[]
     for dx in -1:1, dy in -1:1
         (dx == 0 && dy == 0) && continue
         nx, ny = x + dx, y + dy
@@ -266,8 +266,12 @@ function netlogo_towards_wrap(x1::Float64, y1::Float64, x2::Float64, y2::Float64
     dy = y2 - y1
     fw = Float64(w)
     fh = Float64(h)
-    if abs(dx) > fw / 2; dx = dx > 0 ? dx - fw : dx + fw; end
-    if abs(dy) > fh / 2; dy = dy > 0 ? dy - fh : dy + fh; end
+    if abs(dx) > fw / 2
+        dx = dx > 0 ? dx - fw : dx + fw
+    end
+    if abs(dy) > fh / 2
+        dy = dy > 0 ? dy - fh : dy + fh
+    end
     (dx == 0.0 && dy == 0.0) && return 0.0
     return mod(atan(dx, dy) * 180.0 / π, 360.0)
 end
@@ -290,8 +294,12 @@ function netlogo_distance_wrap(x1::Float64, y1::Float64, x2::Float64, y2::Float6
     dy = abs(y2 - y1)
     fw = Float64(w)
     fh = Float64(h)
-    if dx > fw / 2; dx = fw - dx; end
-    if dy > fh / 2; dy = fh - dy; end
+    if dx > fw / 2
+        dx = fw - dx
+    end
+    if dy > fh / 2
+        dy = fh - dy
+    end
     return sqrt(dx^2 + dy^2)
 end
 

@@ -9,7 +9,7 @@ mutable struct VoronoiGrid
     owner::Matrix{Int}  # which point index owns each patch
 end
 function VoronoiGrid(w::Int, h::Int)
-    VoronoiGrid(w, h, zeros(Int, w, h))
+    return VoronoiGrid(w, h, zeros(Int, w, h))
 end
 
 mutable struct VoronoiStats

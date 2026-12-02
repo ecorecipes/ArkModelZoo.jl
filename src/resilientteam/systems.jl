@@ -28,7 +28,7 @@ function initialize!(::InitResilientSystem, world::World)
     agents = get_resource(world, ResilientAgentState)
     stats = get_resource(world, ResilientStats)
     stats.mean_stress = mean(agents.stress)
-    stats.mean_resilience = mean(agents.resilience)
+    return stats.mean_resilience = mean(agents.resilience)
 end
 
 struct ResilientEnvSystem <: System end
@@ -43,7 +43,7 @@ function update!(::ResilientEnvSystem, world::World)
     for i in 1:n
         env.ei_stress[i] = _resilient_zipf_sample(rng, params.zipf_values, params.zipf_weights)
     end
-    env.eg_stress = _resilient_zipf_sample(rng, params.zipf_values, params.zipf_weights)
+    return env.eg_stress = _resilient_zipf_sample(rng, params.zipf_values, params.zipf_weights)
 end
 
 struct ResilientPerceiveSystem <: System end
@@ -65,6 +65,7 @@ function update!(::ResilientPerceiveSystem, world::World)
         agents.stress[i] /= scaled_resilience
         agents.stress[i] = clamp(agents.stress[i], 1.0, 7.0)
     end
+    return
 end
 
 struct ResilientDecisionSystem <: System end
@@ -132,6 +133,7 @@ function update!(::ResilientDecisionSystem, world::World)
             rels.d_spend[i, j] = clamp(_resilient_scale(raw, 0.0, 10.5, a, b), a, b)
         end
     end
+    return
 end
 
 struct ResilientChangeSystem <: System end
@@ -170,6 +172,7 @@ function update!(::ResilientChangeSystem, world::World)
         raw = mean_seekhelp + (8.0 - mean_blame) * 3.0
         agents.belongsafe[i] = clamp(_resilient_scale(raw, 0.0, 28.0, a, b), a, b)
     end
+    return
 end
 
 struct ResilientActSystem <: System end
@@ -198,6 +201,7 @@ function update!(::ResilientActSystem, world::World)
             rels.n_seekhelp[i, max_j] = 7.0
         end
     end
+    return
 end
 
 struct ResilientStatsSystem <: System end
@@ -206,7 +210,7 @@ function update!(::ResilientStatsSystem, world::World)
     agents = get_resource(world, ResilientAgentState)
     stats = get_resource(world, ResilientStats)
     stats.mean_stress = mean(agents.stress)
-    stats.mean_resilience = mean(agents.resilience)
+    return stats.mean_resilience = mean(agents.resilience)
 end
 
 struct ResilientTerminationSystem <: System end
@@ -214,7 +218,7 @@ struct ResilientTerminationSystem <: System end
 function update!(::ResilientTerminationSystem, world::World)
     params = get_resource(world, ResilientParams)
     tick = get_resource(world, Tick).tick
-    if tick >= params.num_ticks
+    return if tick >= params.num_ticks
         get_resource(world, Terminate).stop = true
     end
 end

@@ -43,7 +43,7 @@ function update!(system::DecaySystem, world::World)
     empty!(system.to_finalize)
 
     # Phase 1: ask turtles with [color = cyan] — check for decay
-    for (eids, _) in Query(world, (NucleusPosition,); with=(ActiveNucleus,))
+    for (eids, _) in Query(world, (NucleusPosition,); with = (ActiveNucleus,))
         @inbounds for i in eachindex(eids)
             if rand(rng) * 100.0 < params.decay_chance
                 push!(system.to_decay, eids[i])
@@ -53,20 +53,20 @@ function update!(system::DecaySystem, world::World)
 
     # Apply transitions: ActiveNucleus → JustDecayed
     for e in system.to_decay
-        exchange_components!(world, e; add=(JustDecayed(),), remove=(ActiveNucleus,))
+        exchange_components!(world, e; add = (JustDecayed(),), remove = (ActiveNucleus,))
         stats.decays += 1
     end
 
     # Phase 2: ask turtles with [color = yellow] → blue-3
     # Convert all JustDecayed to DecayedNucleus
-    for (eids,) in Query(world, (); with=(JustDecayed,))
+    for (eids,) in Query(world, (); with = (JustDecayed,))
         @inbounds for i in eachindex(eids)
             push!(system.to_finalize, eids[i])
         end
     end
 
     for e in system.to_finalize
-        exchange_components!(world, e; add=(DecayedNucleus(),), remove=(JustDecayed,))
+        exchange_components!(world, e; add = (DecayedNucleus(),), remove = (JustDecayed,))
     end
 
     return nothing
@@ -80,7 +80,7 @@ function update!(::DecayStatsSystem, world::World)
     stats = get_resource(world, DecayStats)
 
     active_count = 0
-    for (eids, _) in Query(world, (NucleusPosition,); with=(ActiveNucleus,))
+    for (eids, _) in Query(world, (NucleusPosition,); with = (ActiveNucleus,))
         active_count += length(eids)
     end
     stats.total_active = active_count

@@ -5,9 +5,9 @@ struct InitDLAsSystem <: System end
 
 function initialize!(::InitDLAsSystem, world::World)
     params = get_resource(world, DLAsParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, DLAsGrid)
-    stats  = get_resource(world, DLAsStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, DLAsGrid)
+    stats = get_resource(world, DLAsStats)
 
     # Seed cluster at center
     cx = (params.grid_width + 1) ÷ 2
@@ -34,13 +34,13 @@ end
 DLAsUpdateSystem() = DLAsUpdateSystem(Entity[], Entity[])
 
 function update!(sys::DLAsUpdateSystem, world::World)
-    rng    = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     params = get_resource(world, DLAsParams)
-    grid   = get_resource(world, DLAsGrid)
+    grid = get_resource(world, DLAsGrid)
     gw = params.grid_width
     gh = params.grid_height
-    w  = Float64(gw)
-    h  = Float64(gh)
+    w = Float64(gw)
+    h = Float64(gh)
     wa = params.wiggle_angle
 
     empty!(sys.entity_buf)
@@ -112,8 +112,8 @@ struct DLAsTerminationSystem <: System end
 
 function update!(::DLAsTerminationSystem, world::World)
     params = get_resource(world, DLAsParams)
-    tick   = get_resource(world, Tick)
-    stats  = get_resource(world, DLAsStats)
+    tick = get_resource(world, Tick)
+    stats = get_resource(world, DLAsStats)
     if stats.n_remaining == 0 || tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

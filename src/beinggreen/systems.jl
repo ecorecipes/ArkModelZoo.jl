@@ -8,7 +8,7 @@ function _green_move!(rng, pos::GreenPosition, hdg::GreenHeading, w::Int, h::Int
     hdg.heading = mod(hdg.heading + rand(rng) * 360.0, 360.0)
     θ = deg2rad(hdg.heading)
     pos.x = _green_wrap(pos.x + sin(θ), w)
-    pos.y = _green_wrap(pos.y + cos(θ), h)
+    return pos.y = _green_wrap(pos.y + cos(θ), h)
 end
 
 function _rebuild_grid!(world::World, grid::BeingGreenGrid)
@@ -20,6 +20,7 @@ function _rebuild_grid!(world::World, grid::BeingGreenGrid)
             push!(grid.cells[gx, gy], eids[i])
         end
     end
+    return
 end
 
 # --- Initialization ---
@@ -41,14 +42,18 @@ function initialize!(::InitBeingGreenSystem, world::World)
         loc = randn(rng) * 10.0 + params.average_locus_of_control
         sor = randn(rng) * 10.0 + params.average_sense_of_responsibility
         pbc = randn(rng) * 10.0 + params.average_pbc
-        sp  = randn(rng) * 10.0 + params.average_social_pressure
-        new_entity!(world, (
-            GreenPosition(x, y),
-            GreenHeading(0.0),
-            ActionTaker(is_at),
-            GreenProperties(loc, sor, pbc, sp),
-        ))
-        if is_at; n_at += 1; end
+        sp = randn(rng) * 10.0 + params.average_social_pressure
+        new_entity!(
+            world, (
+                GreenPosition(x, y),
+                GreenHeading(0.0),
+                ActionTaker(is_at),
+                GreenProperties(loc, sor, pbc, sp),
+            )
+        )
+        if is_at
+            n_at += 1
+        end
     end
     stats.n_action_takers = n_at
     _rebuild_grid!(world, grid)

@@ -41,9 +41,9 @@ function update!(::IsingUpdateSystem, world::World)
 
         # Sum of Von Neumann (neighbors4) spins with toroidal wrapping
         neighbor_sum = spins[mod1(x - 1, w), y] +
-                       spins[mod1(x + 1, w), y] +
-                       spins[x, mod1(y - 1, h)] +
-                       spins[x, mod1(y + 1, h)]
+            spins[mod1(x + 1, w), y] +
+            spins[x, mod1(y - 1, h)] +
+            spins[x, mod1(y + 1, h)]
 
         Ediff = 2 * spins[x, y] * neighbor_sum
 

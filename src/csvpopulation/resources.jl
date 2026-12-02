@@ -5,7 +5,7 @@ mutable struct CsvPopGrid
 end
 
 function CsvPopGrid(w::Int, h::Int)
-    CsvPopGrid(w, h, zeros(Float64, w, h))
+    return CsvPopGrid(w, h, zeros(Float64, w, h))
 end
 
 mutable struct CsvPopAgent

@@ -8,7 +8,7 @@ mutable struct SBotNetwork
 end
 
 function SBotNetwork()
-    SBotNetwork(0, Set{Int}[], Bool[], Float64[], Bool[], Int[])
+    return SBotNetwork(0, Set{Int}[], Bool[], Float64[], Bool[], Int[])
 end
 
 function _sbot_add_agent!(net::SBotNetwork)
@@ -21,7 +21,7 @@ function _sbot_add_agent!(net::SBotNetwork)
 end
 
 function _sbot_add_edge!(net::SBotNetwork, i::Int, j::Int)
-    if i != j && j ∉ net.adj[i]
+    return if i != j && j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         push!(net.degrees_bag, i)

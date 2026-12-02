@@ -63,7 +63,7 @@ function _ca1d_update_stats!(world::World)
             on_count += 1
         end
     end
-    stats.density_on = g.width > 0 ? on_count / g.width : 0.0
+    return stats.density_on = g.width > 0 ? on_count / g.width : 0.0
 end
 
 struct CA1DTerminationSystem <: System end

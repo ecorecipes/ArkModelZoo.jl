@@ -19,7 +19,7 @@ import SciMLBase
         for k in 2:length(traj)
             @test sol.u[k] ≈ [traj[k][1], traj[k][2] / cells, traj[k][3] / cells]
         end
-        @test sol.t == collect(0:length(traj) - 1)
+        @test sol.t == collect(0:(length(traj) - 1))
         @test SciMLBase.successful_retcode(sol)
 
         wp = WolfSheepParams(max_ticks = 80, seed = 5)
@@ -56,9 +56,9 @@ import SciMLBase
         integ = init(DaisyworldProblem(DaisyworldParams(seed = 2); tspan = (0, 200)))
         step!(integ, 50, true)
         cells = 29^2
-        set_u!(integ, [integ.u[1] + 5.0, 0.10, 0.30])
-        @test integ.u[2] ≈ round(Int, 0.10 * cells) / cells
-        @test integ.u[3] ≈ round(Int, 0.30 * cells) / cells
+        set_u!(integ, [integ.u[1] + 5.0, 0.1, 0.3])
+        @test integ.u[2] ≈ round(Int, 0.1 * cells) / cells
+        @test integ.u[3] ≈ round(Int, 0.3 * cells) / cells
         T = integ.u[1]
         @test_throws ArgumentError set_u!(integ, [T, 0.7, 0.5])
         # mutate in place, then flag it
@@ -115,31 +115,39 @@ import SciMLBase
 
     @testset "DynamicalResilience metrics run on the models" begin
         prob = WolfSheepProblem(WolfSheepParams(seed = 21); tspan = (0, 200))
-        r = recovery(prob, TickStepping(); perturb = (u, rng) -> [u[1] / 2, u[2], u[3]],
-                     t_pulse = 100, horizon = 50, interval = 5, rng = Xoshiro(1))
+        r = recovery(
+            prob, TickStepping(); perturb = (u, rng) -> [u[1] / 2, u[2], u[3]],
+            t_pulse = 100, horizon = 50, interval = 5, rng = Xoshiro(1)
+        )
         @test r.retcode == :Success
         @test length(r.t) == length(r.distance) == 11
         @test r.distance[1] > 0
 
         dprob = DaisyworldProblem(DaisyworldParams(seed = 5); u0 = [NaN, 0.2, 0.2], tspan = (0, 100))
-        bs = basin_stability(dprob, TickStepping(); trajectories = 6, ensemble = EnsembleSerial(),
-                             sample_perturbation = (u, rng) -> [NaN, 0.4rand(rng), 0.4rand(rng)],
-                             returned = u -> u[2] + u[3] > 0.05, seed = 3)
+        bs = basin_stability(
+            dprob, TickStepping(); trajectories = 6, ensemble = EnsembleSerial(),
+            sample_perturbation = (u, rng) -> [NaN, 0.4rand(rng), 0.4rand(rng)],
+            returned = u -> u[2] + u[3] > 0.05, seed = 3
+        )
         @test bs.trajectories == 6 && bs.failed == 0
         @test 0 ≤ bs.fraction ≤ 1
 
         # basin_stability gives each start its own model seed (noise = :independent), unless
         # asked to share one: from an unperturbed start, only shared noise repeats the plain run
         ref = solve(dprob, TickStepping()).u[end]
-        same_end(noise) = basin_stability(dprob, TickStepping(); trajectories = 6, ensemble = EnsembleSerial(),
-                                          sample_perturbation = (u, rng) -> u, returned = u -> u == ref,
-                                          seed = 3, noise = noise)
+        same_end(noise) = basin_stability(
+            dprob, TickStepping(); trajectories = 6, ensemble = EnsembleSerial(),
+            sample_perturbation = (u, rng) -> u, returned = u -> u == ref,
+            seed = 3, noise = noise
+        )
         @test same_end(:common).fraction == 1
         @test same_end(:independent).fraction < 1
 
         ramp = (p, t) -> (q = deepcopy(p); q.solar_luminosity = 0.8 + 0.002t; q)
-        series = ramped_series(DaisyworldProblem(DaisyworldParams(seed = 6); tspan = (0, 200)), TickStepping();
-                               saveat = 0:2:200, ramp = ramp, observe = u -> u[1])
+        series = ramped_series(
+            DaisyworldProblem(DaisyworldParams(seed = 6); tspan = (0, 200)), TickStepping();
+            saveat = 0:2:200, ramp = ramp, observe = u -> u[1]
+        )
         @test length(series.x) == 101
         ew = early_warning(series.x; t = series.t, window = 0.5)
         @test isfinite(ew.tau_variance) && isfinite(ew.tau_ac1)

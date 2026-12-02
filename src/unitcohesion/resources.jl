@@ -6,7 +6,7 @@ mutable struct UnitCohesionGrid
 end
 
 function UnitCohesionGrid(w::Int, h::Int, lifespan::Int)
-    UnitCohesionGrid(w, h, fill(-1, w, h), lifespan)
+    return UnitCohesionGrid(w, h, fill(-1, w, h), lifespan)
 end
 
 mutable struct UnitCohesionStats

@@ -1,5 +1,5 @@
 function civilizationgrowth_world(; initial_capacity::Int = 128)
-    World(
+    return World(
         CivAgent;
         initial_capacity = initial_capacity,
         allow_mutable = true
@@ -11,7 +11,7 @@ function civilizationgrowth_systems()
         InitCivGrowthSystem(),
         CivInvestSystem(),
         CivStatsSystem(),
-        CivTerminationSystem()
+        CivTerminationSystem(),
     )
 end
 

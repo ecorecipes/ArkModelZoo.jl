@@ -25,7 +25,7 @@ function CrystGrid(metal_size::Int)
         nc[x, y] = count
         se[x, y] = 8 - count
     end
-    CrystGrid(n, temp, heading, nc, se)
+    return CrystGrid(n, temp, heading, nc, se)
 end
 
 mutable struct CrystStats

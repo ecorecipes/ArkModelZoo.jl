@@ -7,7 +7,7 @@ mutable struct ERGrid
 end
 
 function ERGrid(w::Int, h::Int)
-    ERGrid(w, h, zeros(w, h), zeros(w, h), falses(w, h))
+    return ERGrid(w, h, zeros(w, h), zeros(w, h), falses(w, h))
 end
 
 mutable struct ERStats

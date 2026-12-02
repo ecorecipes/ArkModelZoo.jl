@@ -49,7 +49,7 @@ end
 mutable struct BRReproduceSystem <: System
     spawns::Vector{Tuple{Float64, Float64, Float64, Bool}}  # x, y, heading, is_red
 end
-BRReproduceSystem() = BRReproduceSystem(Tuple{Float64,Float64,Float64,Bool}[])
+BRReproduceSystem() = BRReproduceSystem(Tuple{Float64, Float64, Float64, Bool}[])
 
 function update!(system::BRReproduceSystem, world::World)
     params = get_resource(world, BirthRatesParams)
@@ -62,7 +62,7 @@ function update!(system::BRReproduceSystem, world::World)
     # Red turtles reproduce
     red_base = floor(Int, params.red_fertility)
     red_rem = params.red_fertility - red_base
-    for (_, positions, headings) in Query(world, (BRPosition, BRHeading); with=(RedTurtle,))
+    for (_, positions, headings) in Query(world, (BRPosition, BRHeading); with = (RedTurtle,))
         @inbounds for i in eachindex(positions)
             num = if rand(rng) * 100.0 < 100.0 * red_rem
                 red_base + 1
@@ -84,7 +84,7 @@ function update!(system::BRReproduceSystem, world::World)
     # Blue turtles reproduce
     blue_base = floor(Int, params.blue_fertility)
     blue_rem = params.blue_fertility - blue_base
-    for (_, positions, headings) in Query(world, (BRPosition, BRHeading); with=(BlueTurtle,))
+    for (_, positions, headings) in Query(world, (BRPosition, BRHeading); with = (BlueTurtle,))
         @inbounds for i in eachindex(positions)
             num = if rand(rng) * 100.0 < 100.0 * blue_rem
                 blue_base + 1
@@ -159,12 +159,12 @@ function update!(::BRStatsSystem, world::World)
     stats = get_resource(world, BirthRatesStats)
 
     red = 0
-    for (eids, _) in Query(world, (BRPosition,); with=(RedTurtle,))
+    for (eids, _) in Query(world, (BRPosition,); with = (RedTurtle,))
         red += length(eids)
     end
 
     blue = 0
-    for (eids, _) in Query(world, (BRPosition,); with=(BlueTurtle,))
+    for (eids, _) in Query(world, (BRPosition,); with = (BlueTurtle,))
         blue += length(eids)
     end
 

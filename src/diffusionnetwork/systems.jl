@@ -30,16 +30,16 @@ function _dn_build_directed_ba!(net::DNNetwork, rng, n::Int, m::Int)
     for j in 1:init
         degree[j] = length(net.in_links[j])
     end
-    for i in (init+1):n
-        total_degree = sum(degree[1:i-1])
+    for i in (init + 1):n
+        total_degree = sum(degree[1:(i - 1)])
         total_degree == 0 && continue
         targets = Set{Int}()
         attempts = 0
-        while length(targets) < min(m, i-1) && attempts < 10000
+        while length(targets) < min(m, i - 1) && attempts < 10000
             attempts += 1
             r = rand(rng) * total_degree
             cumulative = 0.0
-            for j in 1:(i-1)
+            for j in 1:(i - 1)
                 cumulative += degree[j]
                 if cumulative >= r
                     push!(targets, j)
@@ -55,6 +55,7 @@ function _dn_build_directed_ba!(net::DNNetwork, rng, n::Int, m::Int)
             degree[i] += 1
         end
     end
+    return
 end
 
 function initialize!(::InitDiffusionNetworkSystem, world::World)
@@ -104,8 +105,8 @@ function update!(sys::DNGoSystem, world::World)
             w = get(net.weights, (j, i), 0.0)
             summer += w * net.p[j]
         end
-        old = round(net.oldsum[i]; digits=3)
-        summer = round(summer; digits=3)
+        old = round(net.oldsum[i]; digits = 3)
+        summer = round(summer; digits = 3)
         if old != summer
             sys.changing[] = true
         end

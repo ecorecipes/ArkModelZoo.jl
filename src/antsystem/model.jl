@@ -1,5 +1,5 @@
 function antsystem_world(; initial_capacity::Int = 128)
-    return World(TSPDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(TSPDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function antsystem_systems()

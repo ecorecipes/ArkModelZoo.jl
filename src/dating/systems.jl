@@ -21,8 +21,10 @@ function initialize!(::InitDatingSystem, world::World)
         draw = rand(rng)
         consider_single = draw < 0.5
         has_memory = draw < 0.5
-        idx = _dating_add_agent!(state, x, y, is_blue, quality, pickiness,
-                                  timeline, has_memory, consider_single)
+        idx = _dating_add_agent!(
+            state, x, y, is_blue, quality, pickiness,
+            timeline, has_memory, consider_single
+        )
         push!(grid.occupants[x, y], idx)
     end
 
@@ -206,8 +208,12 @@ function _dating_assess_market_phase!(state::DatingState, grid::DatingGrid, i::I
 
     if state.has_memory[i]
         push!(state.market_assessment_list[i], this_assessment)
-        state.all_turns_market_assessment[i] = Float64(round(Int,
-            sum(state.market_assessment_list[i]) / length(state.market_assessment_list[i])))
+        state.all_turns_market_assessment[i] = Float64(
+            round(
+                Int,
+                sum(state.market_assessment_list[i]) / length(state.market_assessment_list[i])
+            )
+        )
     end
     return nothing
 end

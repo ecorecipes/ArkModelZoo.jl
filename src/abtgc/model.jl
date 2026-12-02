@@ -1,5 +1,5 @@
 function abtgc_world(; initial_capacity::Int = 128)
-    return World(ABTDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(ABTDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function abtgc_systems()

@@ -44,7 +44,7 @@ end
 mutable struct RGWGoSystem <: System
     new_rabbits::Vector{Tuple{Float64, Float64, Float64, Float64}}  # x, y, energy, heading
 end
-RGWGoSystem() = RGWGoSystem(Tuple{Float64,Float64,Float64,Float64}[])
+RGWGoSystem() = RGWGoSystem(Tuple{Float64, Float64, Float64, Float64}[])
 
 function update!(system::RGWGoSystem, world::World)
     params = get_resource(world, RGWParams)

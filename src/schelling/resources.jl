@@ -5,7 +5,7 @@ mutable struct SchGrid
 end
 
 function SchGrid(w::Int, h::Int)
-    SchGrid(w, h, fill(zero_entity, w, h))
+    return SchGrid(w, h, fill(zero_entity, w, h))
 end
 
 function _sch_is_empty(grid::SchGrid, x::Int, y::Int)
@@ -13,11 +13,11 @@ function _sch_is_empty(grid::SchGrid, x::Int, y::Int)
 end
 
 function _sch_set_cell!(grid::SchGrid, x::Int, y::Int, eid::Entity)
-    grid.cells[x, y] = eid
+    return grid.cells[x, y] = eid
 end
 
 function _sch_clear_cell!(grid::SchGrid, x::Int, y::Int)
-    grid.cells[x, y] = zero_entity
+    return grid.cells[x, y] = zero_entity
 end
 
 mutable struct SchStats

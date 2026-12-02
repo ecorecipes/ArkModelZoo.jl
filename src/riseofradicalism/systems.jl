@@ -44,16 +44,16 @@ function initialize!(::InitRadSystem, world::World)
     # Create townships at random interior positions
     margin = 10
     for _ in 1:params.num_townships
-        tx = rand(rng, margin:(w-margin))
-        ty = rand(rng, margin:(h-margin))
+        tx = rand(rng, margin:(w - margin))
+        ty = rand(rng, margin:(h - margin))
         push!(state.townships, RadTownship(tx, ty, false))
     end
 
     # Create terrorist clusters at random interior positions
     state.network = NwGraph(params.num_terrorist_clusters)
     for i in 1:params.num_terrorist_clusters
-        cx = rand(rng, margin:(w-margin))
-        cy = rand(rng, margin:(h-margin))
+        cx = rand(rng, margin:(w - margin))
+        cy = rand(rng, margin:(h - margin))
         push!(state.terrorist_clusters, RadTerroristCluster(cx, cy, params.radicalism_init, true))
         # Radicalize the initial patch
         grid.radicalized[cx, cy] = true
@@ -61,7 +61,7 @@ function initialize!(::InitRadSystem, world::World)
 
     # Build initial network: connect clusters within link_distance
     for i in 1:params.num_terrorist_clusters
-        for j in (i+1):params.num_terrorist_clusters
+        for j in (i + 1):params.num_terrorist_clusters
             ci = state.terrorist_clusters[i]
             cj = state.terrorist_clusters[j]
             dist = sqrt(Float64((ci.x - cj.x)^2 + (ci.y - cj.y)^2))

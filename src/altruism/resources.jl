@@ -16,14 +16,16 @@ mutable struct ALTGrid
 end
 
 function ALTGrid(w::Int, h::Int)
-    ALTGrid(w, h,
+    return ALTGrid(
+        w, h,
         zeros(Int8, w, h),
         zeros(w, h),
         zeros(w, h),
         zeros(w, h),
         zeros(w, h),
         zeros(w, h),
-        zeros(w, h))
+        zeros(w, h)
+    )
 end
 
 mutable struct ALTStats

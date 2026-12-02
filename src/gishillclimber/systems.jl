@@ -6,20 +6,20 @@ struct InitGHCSystem <: System end
 
 function initialize!(::InitGHCSystem, world::World)
     params = get_resource(world, GHCParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, GHCGrid)
-    n      = params.grid_size
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, GHCGrid)
+    n = params.grid_size
 
     # Create synthetic Gaussian elevation raster
     env = GisEnvelope(-25.0, 25.0, -25.0, 25.0)
     raster = gis_create_raster(n, n, env)
     cs = 50.0 / n
-    for row in 0:(n-1), col in 0:(n-1)
+    for row in 0:(n - 1), col in 0:(n - 1)
         x = -25.0 + (col + 0.5) * cs
-        y =  25.0 - (row + 0.5) * cs
+        y = 25.0 - (row + 0.5) * cs
         z1 = 100.0 * exp(-(x^2 + y^2) / 128.0)
-        z2 =  80.0 * exp(-((x - 12)^2 + (y + 10)^2) / 50.0)
-        z3 =  60.0 * exp(-((x + 15)^2 + (y - 8)^2) / 72.0)
+        z2 = 80.0 * exp(-((x - 12)^2 + (y + 10)^2) / 50.0)
+        z3 = 60.0 * exp(-((x + 15)^2 + (y - 8)^2) / 72.0)
         gis_set_raster_value!(raster, col, row, z1 + z2 + z3)
     end
 
@@ -77,12 +77,12 @@ end
 struct GHCStatsSystem <: System end
 
 function update!(::GHCStatsSystem, world::World)
-    grid  = get_resource(world, GHCGrid)
+    grid = get_resource(world, GHCGrid)
     stats = get_resource(world, GHCStats)
 
     total_elev = 0.0
-    count      = 0
-    n_peak     = 0
+    count = 0
+    n_peak = 0
 
     for (_, positions, _) in Query(world, (GHCPosition, GHCTag))
         @inbounds for i in eachindex(positions)
@@ -106,7 +106,7 @@ struct GHCTerminationSystem <: System end
 
 function update!(::GHCTerminationSystem, world::World)
     params = get_resource(world, GHCParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

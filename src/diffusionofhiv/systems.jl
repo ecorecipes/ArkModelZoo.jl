@@ -17,7 +17,7 @@ function initialize!(::InitHIVSystem, world::World)
     w, h = st.width, st.height
 
     # Build grid centroids in grid coordinates
-    centroids = Vector{Tuple{Int,Int}}(undef, 49)
+    centroids = Vector{Tuple{Int, Int}}(undef, 49)
     for i in 1:49
         _, cx, cy = HIV_STATE_DATA[i][1], HIV_STATE_DATA[i][2], HIV_STATE_DATA[i][3]
         centroids[i] = _gis_to_grid(Float64(cx), Float64(cy), w, h)
@@ -51,8 +51,10 @@ function initialize!(::InitHIVSystem, world::World)
         for j in 1:n_agents
             px, py = patches[rand(rng, 1:length(patches))]
             is_inf = j <= n_infected
-            agent = HIVAgent(px, py, i, is_inf, false, 0,
-                             rand(rng, 0:5), false, px, py)
+            agent = HIVAgent(
+                px, py, i, is_inf, false, 0,
+                rand(rng, 0:5), false, px, py
+            )
             push!(st.agents, agent)
             push!(st.alive, true)
         end
@@ -110,8 +112,12 @@ function update!(::HIVAgingSystem, world::World)
         if a.age >= 6
             # Reproduce: new agent at same position
             child_inf = a.infected && rand(rng) < 0.01
-            push!(new_agents, HIVAgent(a.x, a.y, a.home_state, child_inf,
-                                       false, 0, 0, false, a.x, a.y))
+            push!(
+                new_agents, HIVAgent(
+                    a.x, a.y, a.home_state, child_inf,
+                    false, 0, 0, false, a.x, a.y
+                )
+            )
             # Uncouple partner
             if a.coupled && a.partner_idx > 0 && a.partner_idx <= length(st.agents) && st.alive[a.partner_idx]
                 st.agents[a.partner_idx].coupled = false
@@ -185,7 +191,7 @@ function update!(::HIVCouplingSystem, world::World)
     cell_sz = 11
     gw = div(w, cell_sz) + 1
     gh = div(h, cell_sz) + 1
-    spatial = [Int[] for _ in 1:(gw*gh)]
+    spatial = [Int[] for _ in 1:(gw * gh)]
     n_agents = length(st.agents)
     for i in 1:n_agents
         !st.alive[i] && continue
@@ -193,7 +199,7 @@ function update!(::HIVCouplingSystem, world::World)
         a.coupled && continue
         cx = div(a.x - 1, cell_sz) + 1
         cy = div(a.y - 1, cell_sz) + 1
-        push!(spatial[(cy-1)*gw + cx], i)
+        push!(spatial[(cy - 1) * gw + cx], i)
     end
 
     for i in 1:n_agents
@@ -210,7 +216,7 @@ function update!(::HIVCouplingSystem, world::World)
             ncx = ax_cell + dcx
             ncy = ay_cell + dcy
             (ncx < 1 || ncx > gw || ncy < 1 || ncy > gh) && continue
-            cell_agents = spatial[(ncy-1)*gw + ncx]
+            cell_agents = spatial[(ncy - 1) * gw + ncx]
             for j in cell_agents
                 j == i && continue
                 !st.alive[j] && continue

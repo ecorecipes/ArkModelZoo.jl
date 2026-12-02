@@ -3,10 +3,18 @@ function _repd_neighbors(idx::Int, w::Int, h::Int)
     x = mod1(idx, w)
     y = (idx - 1) ÷ w + 1
     nbs = Int[]
-    if x > 1; push!(nbs, idx - 1); end
-    if x < w; push!(nbs, idx + 1); end
-    if y > 1; push!(nbs, idx - w); end
-    if y < h; push!(nbs, idx + w); end
+    if x > 1
+        push!(nbs, idx - 1)
+    end
+    if x < w
+        push!(nbs, idx + 1)
+    end
+    if y > 1
+        push!(nbs, idx - w)
+    end
+    if y < h
+        push!(nbs, idx + w)
+    end
     return nbs
 end
 
@@ -21,17 +29,29 @@ end
 # Actually let's use: (my_move, partner_move) both 0 or 1
 # CC(1,1)=1, CD(1,0)=2, DC(0,1)=3, DD(0,0)=4
 @inline function _repd_event_idx(my::Int, partner::Int)
-    if my == 1 && partner == 1; return 1; end
-    if my == 1 && partner == 0; return 2; end
-    if my == 0 && partner == 1; return 3; end
+    if my == 1 && partner == 1
+        return 1
+    end
+    if my == 1 && partner == 0
+        return 2
+    end
+    if my == 0 && partner == 1
+        return 3
+    end
     return 4
 end
 
 # Payoff lookup: my_move (0=D,1=C) vs partner_move (0=D,1=C)
 @inline function _repd_payoff(params::REPDParams, my::Int, partner::Int)
-    if my == 1 && partner == 1; return params.payoff_CC; end
-    if my == 1 && partner == 0; return params.payoff_CD; end
-    if my == 0 && partner == 1; return params.payoff_DC; end
+    if my == 1 && partner == 1
+        return params.payoff_CC
+    end
+    if my == 1 && partner == 0
+        return params.payoff_CD
+    end
+    if my == 0 && partner == 1
+        return params.payoff_DC
+    end
     return params.payoff_DD
 end
 
@@ -173,7 +193,7 @@ function _repd_learn!(state::REPDState, params::REPDParams, idx::Int, event_idx:
     emo_val = state.emo_matrix[idx, event_idx]
     old_imprint = state.neuron_imprint[idx, event_idx]
     # Reinforcement: blend toward normalized emotion
-    state.neuron_imprint[idx, event_idx] = old_imprint * (1.0 - params.forgetfulness) + params.forgetfulness * emo_val / 5.0
+    return state.neuron_imprint[idx, event_idx] = old_imprint * (1.0 - params.forgetfulness) + params.forgetfulness * emo_val / 5.0
 end
 
 # --- Energy & Survival ---
@@ -292,7 +312,7 @@ function _repd_kill!(state::REPDState, idx::Int)
     state.energy[idx] = 0.0
     state.partner[idx] = 0
     state.played[idx] = false
-    state.current_event[idx] = 0
+    return state.current_event[idx] = 0
 end
 
 # --- Stats ---

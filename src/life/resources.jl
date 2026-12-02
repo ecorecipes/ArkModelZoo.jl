@@ -6,7 +6,7 @@ mutable struct LFGrid
 end
 
 function LFGrid(w::Int, h::Int)
-    LFGrid(w, h, fill(false, w, h), fill(0, w, h))
+    return LFGrid(w, h, fill(false, w, h), fill(0, w, h))
 end
 
 mutable struct LFStats

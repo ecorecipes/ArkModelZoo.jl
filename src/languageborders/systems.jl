@@ -40,7 +40,7 @@ function update!(::LanguageBordersUpdateSystem, world::World)
     ability = grid.ability
 
     # Random patch order (sequential Gauss-Seidel update)
-    indices = Vector{Tuple{Int,Int}}(undef, w * h)
+    indices = Vector{Tuple{Int, Int}}(undef, w * h)
     k = 0
     for x in 1:w, y in 1:h
         k += 1

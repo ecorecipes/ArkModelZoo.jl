@@ -24,8 +24,10 @@ end
 
 function gc_values(::GCObserver, world::World)
     stats = get_resource(world, GCStats)
-    return Float64[stats.giant_component_size, stats.num_edges,
-                    stats.fraction_in_giant, stats.num_components]
+    return Float64[
+        stats.giant_component_size, stats.num_edges,
+        stats.fraction_in_giant, stats.num_components,
+    ]
 end
 
 function run_giant_component(; params::GCParams = GCParams(), observe::Bool = true)

@@ -26,7 +26,7 @@ mutable struct LetterDest
 end
 LetterDest() = LetterDest(0, 0)
 
-@enum LetterStatus LUncarried=1 LCarried=2 LDelivered=3
+@enum LetterStatus LUncarried = 1 LCarried = 2 LDelivered = 3
 
 mutable struct LetterState
     status::LetterStatus

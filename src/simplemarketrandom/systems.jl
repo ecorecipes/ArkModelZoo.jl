@@ -1,26 +1,28 @@
 # --- Helpers ---
 
-function _smktr_set_stock!(rng, stock::Dict{Int,Int}, n_items::Int)
+function _smktr_set_stock!(rng, stock::Dict{Int, Int}, n_items::Int)
     x = rand(rng, 0:19)
     for _ in 0:x
         y = rand(rng, 0:(n_items - 1))
         z = rand(rng, 1:20)
         stock[y] = z
     end
+    return
 end
 
-function _smktr_set_list!(rng, list::Dict{Int,Int}, n_items::Int)
+function _smktr_set_list!(rng, list::Dict{Int, Int}, n_items::Int)
     x = rand(rng, 0:9)
     for _ in 0:x
         y = rand(rng, 0:(n_items - 1))
         z = rand(rng, 1:5)
         list[y] = z
     end
+    return
 end
 
 function _smktr_tally!(state::SMktRState, stats::SMktRStats)
     stats.num_shoppers_left = count(state.shopper_alive)
-    stats.num_traders_with_stock = count(!, state.trader_empty)
+    return stats.num_traders_with_stock = count(!, state.trader_empty)
 end
 
 # --- Systems ---
@@ -40,7 +42,7 @@ function initialize!(::InitSMktRSystem, world::World)
     state.n_traders = n_t
     state.trader_x = zeros(n_t)
     state.trader_y = zeros(n_t)
-    state.trader_stock = [Dict{Int,Int}() for _ in 1:n_t]
+    state.trader_stock = [Dict{Int, Int}() for _ in 1:n_t]
     state.trader_empty = fill(false, n_t)
 
     for i in 1:n_t
@@ -58,7 +60,7 @@ function initialize!(::InitSMktRSystem, world::World)
     state.n_shoppers = n_s
     state.shopper_x = zeros(n_s)
     state.shopper_y = zeros(n_s)
-    state.shopper_list = [Dict{Int,Int}() for _ in 1:n_s]
+    state.shopper_list = [Dict{Int, Int}() for _ in 1:n_s]
     state.shopper_currstall = zeros(Int, n_s)
     state.shopper_alive = fill(true, n_s)
 
@@ -92,8 +94,10 @@ function update!(::SMktRGoSystem, world::World)
     end
 
     # Filter active shoppers and shuffle for random execution order
-    active = [i for i in 1:state.n_shoppers
-              if state.shopper_alive[i] && !isempty(state.shopper_list[i])]
+    active = [
+        i for i in 1:state.n_shoppers
+            if state.shopper_alive[i] && !isempty(state.shopper_list[i])
+    ]
     shuffle!(rng, active)
 
     for s in active

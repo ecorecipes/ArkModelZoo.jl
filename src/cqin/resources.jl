@@ -18,7 +18,7 @@ mutable struct CQINNetwork
 end
 
 function CQINNetwork()
-    CQINNetwork(0, Int[], Int[], Set{Int}[], Int[], 0, 0.0)
+    return CQINNetwork(0, Int[], Int[], Set{Int}[], Int[], 0, 0.0)
 end
 
 function _cqin_add_node!(net::CQINNetwork, state::Int)
@@ -31,7 +31,7 @@ function _cqin_add_node!(net::CQINNetwork, state::Int)
 end
 
 function _cqin_add_edge!(net::CQINNetwork, i::Int, j::Int)
-    if i != j && j ∉ net.adj[i]
+    return if i != j && j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1
@@ -49,5 +49,5 @@ CQINStats() = CQINStats(0, 0, 0)
 function _cqin_update_counts!(net::CQINNetwork, stats::CQINStats)
     stats.num_updated = count(==(CQIN_UPDATED), net.states)
     stats.num_resistant = count(==(CQIN_RESISTANT), net.states)
-    stats.num_adjusted = count(==(CQIN_ADJUSTED), net.states)
+    return stats.num_adjusted = count(==(CQIN_ADJUSTED), net.states)
 end

@@ -5,7 +5,7 @@ mutable struct TMGrid
 end
 
 function TMGrid(width::Int, height::Int)
-    TMGrid(width, height, fill(false, width, height))
+    return TMGrid(width, height, fill(false, width, height))
 end
 
 function tm_has_chip(grid::TMGrid, gx::Int, gy::Int)
@@ -13,11 +13,11 @@ function tm_has_chip(grid::TMGrid, gx::Int, gy::Int)
 end
 
 function tm_place_chip!(grid::TMGrid, gx::Int, gy::Int)
-    grid.chips[gx, gy] = true
+    return grid.chips[gx, gy] = true
 end
 
 function tm_remove_chip!(grid::TMGrid, gx::Int, gy::Int)
-    grid.chips[gx, gy] = false
+    return grid.chips[gx, gy] = false
 end
 
 mutable struct TMStats

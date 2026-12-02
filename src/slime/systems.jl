@@ -16,10 +16,12 @@ function initialize!(::InitSLSystem, world::World)
         x = rand(rng) * w + 0.5   # continuous position in [0.5, w+0.5)
         y = rand(rng) * h + 0.5
         heading = rand(rng) * 360.0
-        new_entity!(world, (
-            SLPosition(x, y),
-            SLHeading(heading),
-        ))
+        new_entity!(
+            world, (
+                SLPosition(x, y),
+                SLHeading(heading),
+            )
+        )
     end
 
     return nothing
@@ -32,8 +34,10 @@ end
 end
 
 # Helper: patch at a given heading and distance from continuous position
-@inline function _sl_patch_ahead(x::Float64, y::Float64, heading::Float64,
-                                  dist::Float64, w::Int, h::Int)
+@inline function _sl_patch_ahead(
+        x::Float64, y::Float64, heading::Float64,
+        dist::Float64, w::Int, h::Int
+    )
     θ = deg2rad(heading)
     nx = x + sin(θ) * dist
     ny = y + cos(θ) * dist
@@ -113,9 +117,11 @@ function update!(::SLGoSystem, world::World)
 end
 
 # NetLogo turn-toward-chemical
-function _sl_turn_toward_chemical!(pos::SLPosition, hdg::SLHeading,
-                                    chem::Matrix{Float64},
-                                    sniff_angle::Float64, w::Int, h::Int)
+function _sl_turn_toward_chemical!(
+        pos::SLPosition, hdg::SLHeading,
+        chem::Matrix{Float64},
+        sniff_angle::Float64, w::Int, h::Int
+    )
     ahead_x, ahead_y = _sl_patch_ahead(pos.x, pos.y, hdg.heading, 1.0, w, h)
     right_x, right_y = _sl_patch_ahead(pos.x, pos.y, hdg.heading + sniff_angle, 1.0, w, h)
     left_x, left_y = _sl_patch_ahead(pos.x, pos.y, hdg.heading - sniff_angle, 1.0, w, h)

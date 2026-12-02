@@ -28,8 +28,10 @@ end
 
 function bb_values(::BBObserver, world::World)
     stats = get_resource(world, BBStats)
-    return Float64[Float64(stats.firing_count), Float64(stats.refractory_count),
-                    Float64(stats.dead_count)]
+    return Float64[
+        Float64(stats.firing_count), Float64(stats.refractory_count),
+        Float64(stats.dead_count),
+    ]
 end
 
 function run_brians_brain(; params::BBParams = BBParams(), observe::Bool = true)

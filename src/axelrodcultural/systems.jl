@@ -11,7 +11,7 @@ function initialize!(::InitAxelrodSystem, world::World)
     # Each patch gets random traits 0..q-1
     for x in 1:grid.width, y in 1:grid.height
         for f in 1:params.F
-            grid.traits[f, x, y] = rand(rng, 0:params.q-1)
+            grid.traits[f, x, y] = rand(rng, 0:(params.q - 1))
         end
     end
 
@@ -34,7 +34,7 @@ function _axelrod_count_cultures!(stats::AxelrodStats, grid::AxelrodGrid, params
     for x in 1:grid.width, y in 1:grid.height
         push!(cultures, _axelrod_culture_id(grid, x, y, params.q))
     end
-    stats.number_of_cultures = length(cultures)
+    return stats.number_of_cultures = length(cultures)
 end
 
 # --- Axelrod Update ---
@@ -61,7 +61,7 @@ function update!(::AxelrodUpdateSystem, world::World)
         y = div(idx - 1, w) + 1
 
         # Get Von Neumann neighbors (non-wrapping)
-        neighbors = Tuple{Int,Int}[]
+        neighbors = Tuple{Int, Int}[]
         x > 1 && push!(neighbors, (x - 1, y))
         x < w && push!(neighbors, (x + 1, y))
         y > 1 && push!(neighbors, (x, y - 1))

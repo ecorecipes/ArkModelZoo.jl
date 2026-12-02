@@ -18,7 +18,7 @@ Base.@kwdef struct ModelSpec
     aliases::Tuple{Vararg{String}} = ()
 end
 
-function _normalize_model_lookup_key(name::Union{AbstractString,Symbol})
+function _normalize_model_lookup_key(name::Union{AbstractString, Symbol})
     key = lowercase(strip(String(name)))
     startswith(key, "run_") && (key = key[5:end])
     return replace(key, r"[^a-z0-9]+" => "")
@@ -1818,7 +1818,7 @@ const MODEL_SPECS = (
             :RecStats,
             :RecParams,
             :InitRecSystem,
-            :RecSpreadSystem,
+            :RecGoSystem,
             :RecTerminationSystem,
             :RecruitingObserver,
             :recruiting_model,
@@ -1866,7 +1866,7 @@ const MODEL_SPECS = (
             :RecSupStats,
             :RecSupParams,
             :InitRecSupSystem,
-            :RecSupSpreadSystem,
+            :RecSupGoSystem,
             :RecSupTerminationSystem,
             :RecSupObserver,
             :recruitingsupporters_model,
@@ -4035,7 +4035,7 @@ const MODEL_SPECS = (
 )
 
 const MODEL_SPEC_LOOKUP = let
-    lookup = Dict{String,ModelSpec}()
+    lookup = Dict{String, ModelSpec}()
     for spec in MODEL_SPECS
         lookup[_normalize_model_lookup_key(spec.name)] = spec
         lookup[_normalize_model_lookup_key(spec.directory)] = spec

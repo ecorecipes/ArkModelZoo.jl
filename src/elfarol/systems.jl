@@ -29,6 +29,7 @@ function _elfarol_update_best!(strats::ElFarolStrategies, history::Vector{Int}, 
             strats.best_strategy = s
         end
     end
+    return
 end
 
 # --- Initialization ---
@@ -46,12 +47,16 @@ function initialize!(::InitElFarolSystem, world::World)
     stats.attendance = first(hist.history)
 
     for _ in 1:params.num_agents
-        strategies = [_elfarol_random_strategy(rng, params.memory_size)
-                      for _ in 1:params.number_strategies]
-        new_entity!(world, (
-            ElFarolStrategies(strategies, strategies[1]),
-            ElFarolDecision(false, 0.0),
-        ))
+        strategies = [
+            _elfarol_random_strategy(rng, params.memory_size)
+                for _ in 1:params.number_strategies
+        ]
+        new_entity!(
+            world, (
+                ElFarolStrategies(strategies, strategies[1]),
+                ElFarolDecision(false, 0.0),
+            )
+        )
     end
 
     # NetLogo calls update-strategies in create-turtles block

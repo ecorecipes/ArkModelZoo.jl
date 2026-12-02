@@ -9,9 +9,11 @@ function _pareto_expected_utility(n::Matrix{Int}, payoff::Matrix{Int}, my_action
     return eu
 end
 
-function _pareto_take_action(n::Matrix{Int}, payoff::Matrix{Int},
-                             epsilon::Float64, tick::Int,
-                             random_ticks::Int, rng)
+function _pareto_take_action(
+        n::Matrix{Int}, payoff::Matrix{Int},
+        epsilon::Float64, tick::Int,
+        random_ticks::Int, rng
+    )
     if tick < random_ticks
         return rand(rng, 1:2)
     else

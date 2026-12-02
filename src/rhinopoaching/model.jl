@@ -6,7 +6,7 @@ function _build_rhino_state(params::RhinoParams, rng)
     roughness = zeros(Float64, w, h)
 
     for x in 1:w, y in 1:h
-        resources[x, y] = -log(max(rand(rng), 1e-10)) * 10.0
+        resources[x, y] = -log(max(rand(rng), 1.0e-10)) * 10.0
         max_resources[x, y] = resources[x, y]
         roughness[x, y] = rand(rng) < params.max_roughness ? 1.0 : 0.0
     end
@@ -57,8 +57,10 @@ function _build_rhino_state(params::RhinoParams, rng)
 
     cx, cy = w / 2.0, h / 2.0
     offset = min(w, h) / 4.0
-    corners = [(cx - offset, cy - offset), (cx + offset, cy - offset),
-               (cx - offset, cy + offset), (cx + offset, cy + offset)]
+    corners = [
+        (cx - offset, cy - offset), (cx + offset, cy - offset),
+        (cx - offset, cy + offset), (cx + offset, cy + offset),
+    ]
     for i in 1:min(nrg, 4)
         ranger_x[i] = corners[i][1]
         ranger_y[i] = corners[i][2]

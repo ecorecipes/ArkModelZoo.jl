@@ -23,8 +23,10 @@ end
 
 function aids_values(::AIDSObserver, world::World)
     stats = get_resource(world, AIDSStats)
-    return Float64[stats.num_uninfected, stats.num_infected_unknown,
-                    stats.num_infected_known, stats.pct_infected]
+    return Float64[
+        stats.num_uninfected, stats.num_infected_unknown,
+        stats.num_infected_known, stats.pct_infected,
+    ]
 end
 
 function run_aids(; params::AIDSParams = AIDSParams(), observe::Bool = true)

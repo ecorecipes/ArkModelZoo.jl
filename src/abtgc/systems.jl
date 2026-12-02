@@ -24,6 +24,7 @@ function _abt_build_network!(rng, state::ABTState, edges_to_nodes::Float64)
         push!(state.adj[src], tgt)
         push!(state.adj[tgt], src)
     end
+    return
 end
 
 function _abt_count_bad_links(state::ABTState)
@@ -50,6 +51,7 @@ function _abt_send_ok!(state::ABTState, sender::Int)
     for nb in state.adj[sender]
         push!(state.message_queue[nb], (:ok, sender, state.value[sender]))
     end
+    return
 end
 
 function _abt_check_value!(rng, state::ABTState, agent::Int, all_colors::Vector{Int})
@@ -102,12 +104,12 @@ end
 
 function _abt_handle_ok!(state::ABTState, agent::Int, sender::Int, val::Int, all_colors::Vector{Int}, rng)
     state.local_view[agent][sender] = val
-    if !_abt_consistent(state, agent, state.value[agent])
+    return if !_abt_consistent(state, agent, state.value[agent])
         _abt_check_value!(rng, state, agent, all_colors)
     end
 end
 
-function _abt_handle_nogood!(rng, state::ABTState, agent::Int, sender::Int, nogood_list::Vector{Dict{Int,Int}}, all_colors::Vector{Int})
+function _abt_handle_nogood!(rng, state::ABTState, agent::Int, sender::Int, nogood_list::Vector{Dict{Int, Int}}, all_colors::Vector{Int})
     for ng in nogood_list
         push!(state.no_goods[agent], ng)
         # Add any unknown agents as neighbors
@@ -122,17 +124,17 @@ function _abt_handle_nogood!(rng, state::ABTState, agent::Int, sender::Int, nogo
     end
     # Remove old value entry for sender
     state.local_view[agent][sender] = state.value[sender]
-    _abt_check_value!(rng, state, agent, all_colors)
+    return _abt_check_value!(rng, state, agent, all_colors)
 end
 
 function _abt_handle_new_neighbor!(state::ABTState, agent::Int, sender::Int)
     # Send current value to new neighbor
-    push!(state.message_queue[sender], (:ok, agent, state.value[agent]))
+    return push!(state.message_queue[sender], (:ok, agent, state.value[agent]))
 end
 
 function _abt_backtrack!(state::ABTState, agent::Int, all_colors::Vector{Int})
     # Build nogood from local_view + own assignment
-    ng = Dict{Int,Int}()
+    ng = Dict{Int, Int}()
     for (k, v) in state.local_view[agent]
         ng[k] = v
     end
@@ -146,7 +148,7 @@ function _abt_backtrack!(state::ABTState, agent::Int, all_colors::Vector{Int})
     # Remove target from local_view
     delete!(state.local_view[agent], target)
     # Garbage collection: remove no_goods referencing target
-    filter!(ngi -> !haskey(ngi, target), state.no_goods[agent])
+    return filter!(ngi -> !haskey(ngi, target), state.no_goods[agent])
 end
 
 # --- Systems ---
@@ -217,7 +219,7 @@ function update!(::ABTGoSystem, world::World)
             if mtype == :ok
                 _abt_handle_ok!(state, agent, sender, payload::Int, all_colors, rng)
             elseif mtype == :nogood
-                _abt_handle_nogood!(rng, state, agent, sender, payload::Vector{Dict{Int,Int}}, all_colors)
+                _abt_handle_nogood!(rng, state, agent, sender, payload::Vector{Dict{Int, Int}}, all_colors)
             elseif mtype == :new_neighbor
                 _abt_handle_new_neighbor!(state, agent, sender)
             end

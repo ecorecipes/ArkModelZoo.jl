@@ -58,27 +58,31 @@ function initialize!(::InitMailmenSystem, world::World)
     # Create mailmen
     empty!(registry.mailman_entities)
     for i in 1:params.num_mailmen
-        x = Float64(rand(rng, 0:wspan-1) + params.min_coord)
-        y = Float64(rand(rng, 0:wspan-1) + params.min_coord)
-        e = new_entity!(world, (
-            MailmanPosition(x - params.min_coord, y - params.min_coord),
-            MailmanState(0.0, 0.0),
-        ))
+        x = Float64(rand(rng, 0:(wspan - 1)) + params.min_coord)
+        y = Float64(rand(rng, 0:(wspan - 1)) + params.min_coord)
+        e = new_entity!(
+            world, (
+                MailmanPosition(x - params.min_coord, y - params.min_coord),
+                MailmanState(0.0, 0.0),
+            )
+        )
         push!(registry.mailman_entities, e)
     end
 
     # Create letters
     empty!(registry.letter_entities)
     for _ in 1:params.num_letters
-        x = Float64(rand(rng, 0:wspan-1) + params.min_coord)
-        y = Float64(rand(rng, 0:wspan-1) + params.min_coord)
-        dx = rand(rng, 0:wspan-1) + params.min_coord
-        dy = rand(rng, 0:wspan-1) + params.min_coord
-        e = new_entity!(world, (
-            LetterPosition(x - params.min_coord, y - params.min_coord),
-            LetterDest(dx, dy),
-            LetterState(LUncarried, 0),
-        ))
+        x = Float64(rand(rng, 0:(wspan - 1)) + params.min_coord)
+        y = Float64(rand(rng, 0:(wspan - 1)) + params.min_coord)
+        dx = rand(rng, 0:(wspan - 1)) + params.min_coord
+        dy = rand(rng, 0:(wspan - 1)) + params.min_coord
+        e = new_entity!(
+            world, (
+                LetterPosition(x - params.min_coord, y - params.min_coord),
+                LetterDest(dx, dy),
+                LetterState(LUncarried, 0),
+            )
+        )
         push!(registry.letter_entities, e)
     end
 
@@ -96,8 +100,10 @@ end
 
 # NetLogo goto-xy: only update heading when steps >= 1, then fd steps from current heading.
 # After drop-letter, heading is reset to 0.
-function _mailmen_goto_xy!(mpos::MailmanPosition, mstate::MailmanState,
-                            tx::Float64, ty::Float64, w::Float64, h::Float64)
+function _mailmen_goto_xy!(
+        mpos::MailmanPosition, mstate::MailmanState,
+        tx::Float64, ty::Float64, w::Float64, h::Float64
+    )
     steps = _mailmen_distancexy(mpos.x, mpos.y, tx, ty, w, h)
     if steps >= 1.0
         mstate.heading = _mailmen_towardsxy(mpos.x, mpos.y, tx, ty, w, h)

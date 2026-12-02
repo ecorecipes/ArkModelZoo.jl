@@ -1,6 +1,6 @@
 Base.@kwdef mutable struct EthnocentrismParams
     mutation_rate::Float64 = 0.005
-    death_rate::Float64 = 0.10
+    death_rate::Float64 = 0.1
     immigrants_per_day::Int = 1
     initial_ptr::Float64 = 0.12
     cost_of_giving::Float64 = 0.01

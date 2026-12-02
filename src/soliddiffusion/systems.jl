@@ -45,18 +45,18 @@ function update!(::SDUpdateSystem, world::World)
         cells[x, y] != 0 && continue  # skip non-empty
 
         # Check Von Neumann neighbors (no wrapping)
-        neighbors = Tuple{Int,Int}[]
-        if x > 1 && cells[x-1, y] != 0
-            push!(neighbors, (x-1, y))
+        neighbors = Tuple{Int, Int}[]
+        if x > 1 && cells[x - 1, y] != 0
+            push!(neighbors, (x - 1, y))
         end
-        if x < w && cells[x+1, y] != 0
-            push!(neighbors, (x+1, y))
+        if x < w && cells[x + 1, y] != 0
+            push!(neighbors, (x + 1, y))
         end
-        if y > 1 && cells[x, y-1] != 0
-            push!(neighbors, (x, y-1))
+        if y > 1 && cells[x, y - 1] != 0
+            push!(neighbors, (x, y - 1))
         end
-        if y < h && cells[x, y+1] != 0
-            push!(neighbors, (x, y+1))
+        if y < h && cells[x, y + 1] != 0
+            push!(neighbors, (x, y + 1))
         end
 
         if !isempty(neighbors)

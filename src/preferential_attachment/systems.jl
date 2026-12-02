@@ -55,8 +55,8 @@ function _pa_update_stats!(world::World)
     stats = get_resource(world, PAStats)
     g = net.graph
     stats.num_nodes = g.n
-    stats.num_edges = sum(nw_degree(g, i) for i in 1:g.n; init=0) ÷ 2
-    stats.max_degree = g.n > 0 ? maximum(nw_degree(g, i) for i in 1:g.n) : 0
+    stats.num_edges = sum(nw_degree(g, i) for i in 1:g.n; init = 0) ÷ 2
+    return stats.max_degree = g.n > 0 ? maximum(nw_degree(g, i) for i in 1:g.n) : 0
 end
 
 struct PATerminationSystem <: System end

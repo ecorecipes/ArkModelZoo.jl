@@ -17,7 +17,7 @@ function initialize!(::InitTBSystem, world::World)
     empty!(road.cars)
 
     # Pick n distinct integer positions (NetLogo separate-cars ensures no overlap)
-    positions = shuffle!(rng, collect(0:params.road_length - 1))[1:n]
+    positions = shuffle!(rng, collect(0:(params.road_length - 1)))[1:n]
 
     for pos in positions
         spd = 0.1 + rand(rng) * 0.9

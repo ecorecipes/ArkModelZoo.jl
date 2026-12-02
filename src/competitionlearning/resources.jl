@@ -11,8 +11,10 @@ mutable struct CLState
 end
 
 function CLState()
-    CLState(0, Float64[], Int[], Int[], Int[], Bool[],
-            Matrix{Float64}(undef, 0, 0), Matrix{Float64}(undef, 0, 0))
+    return CLState(
+        0, Float64[], Int[], Int[], Int[], Bool[],
+        Matrix{Float64}(undef, 0, 0), Matrix{Float64}(undef, 0, 0)
+    )
 end
 
 function _cl_init_agents!(state::CLState, n::Int, rng, start_strat_max::Float64, start_wt::Float64)

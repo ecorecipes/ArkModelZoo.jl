@@ -5,7 +5,7 @@ mutable struct SLChemicalGrid
 end
 
 function SLChemicalGrid(width::Int, height::Int)
-    SLChemicalGrid(width, height, zeros(Float64, width, height))
+    return SLChemicalGrid(width, height, zeros(Float64, width, height))
 end
 
 mutable struct SLStats

@@ -24,7 +24,7 @@ function _cyber_build_scale_free!(net::CyberNetwork, n::Int, rng)
         r = rand(rng) * total_degree
         cumsum = 0.0
         target = 1
-        for j in 1:(i-1)
+        for j in 1:(i - 1)
             cumsum += degree[j]
             if cumsum >= r
                 target = j
@@ -62,7 +62,7 @@ function initialize!(::InitCyberSystem, world::World)
     degree = _cyber_build_scale_free!(net, n, rng)
 
     # 3. Top n_extremist_leaders by degree become extremist leaders
-    sorted_indices = sortperm(degree; rev=true)
+    sorted_indices = sortperm(degree; rev = true)
     leaders = sorted_indices[1:min(params.n_extremist_leaders, n)]
     for idx in leaders
         x, y = _cyber_xy(idx, w)
@@ -103,7 +103,7 @@ function initialize!(::InitCyberSystem, world::World)
     end
 
     # 7. Infect n_initial_infected random susceptible agents
-    susceptible_cells = Tuple{Int,Int}[]
+    susceptible_cells = Tuple{Int, Int}[]
     for i in 1:w, j in 1:h
         if grid.susceptible[i, j]
             push!(susceptible_cells, (i, j))
@@ -119,7 +119,7 @@ function initialize!(::InitCyberSystem, world::World)
     end
 
     # Update stats
-    _cyber_update_stats!(world)
+    return _cyber_update_stats!(world)
 end
 
 function _cyber_update_stats!(world::World)
@@ -127,7 +127,7 @@ function _cyber_update_stats!(world::World)
     stats = get_resource(world, CyberStats)
     stats.n_infected = count(grid.infected)
     stats.n_recovered = count(grid.recovered)
-    stats.n_susceptible = count(grid.susceptible .& .!grid.infected .& .!grid.recovered)
+    return stats.n_susceptible = count(grid.susceptible .& .!grid.infected .& .!grid.recovered)
 end
 
 struct CyberSpreadSystem <: System end
@@ -163,6 +163,7 @@ function update!(::CyberSpreadSystem, world::World)
             grid.infected[x, y] = true
         end
     end
+    return
 end
 
 struct CyberRecoverSystem <: System end
@@ -183,12 +184,13 @@ function update!(::CyberRecoverSystem, world::World)
             end
         end
     end
+    return
 end
 
 struct CyberStatsSystem <: System end
 
 function update!(::CyberStatsSystem, world::World)
-    _cyber_update_stats!(world)
+    return _cyber_update_stats!(world)
 end
 
 struct CyberTerminationSystem <: System end
@@ -196,7 +198,7 @@ struct CyberTerminationSystem <: System end
 function update!(::CyberTerminationSystem, world::World)
     params = get_resource(world, CyberParams)
     tick = get_resource(world, Tick).tick
-    if tick >= params.num_ticks
+    return if tick >= params.num_ticks
         get_resource(world, Terminate).stop = true
     end
 end

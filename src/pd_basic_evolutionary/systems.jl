@@ -48,7 +48,7 @@ function update!(::PDEGoSystem, world::World)
 
     for (x, y) in positions
         best_score = -Inf
-        best_candidates = Tuple{Int,Int}[]
+        best_candidates = Tuple{Int, Int}[]
         for dx in -1:1, dy in -1:1
             (dx == 0 && dy == 0) && continue
             nx = mod1(x + dx, w)

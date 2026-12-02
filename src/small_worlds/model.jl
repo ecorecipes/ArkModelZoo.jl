@@ -24,8 +24,10 @@ end
 
 function sw_values(::SWObserver, world::World)
     stats = get_resource(world, SWStats)
-    return Float64[stats.clustering_coefficient, stats.average_path_length,
-                    Float64(stats.number_rewired)]
+    return Float64[
+        stats.clustering_coefficient, stats.average_path_length,
+        Float64(stats.number_rewired),
+    ]
 end
 
 function run_small_worlds(; params::SWParams = SWParams(), observe::Bool = true)

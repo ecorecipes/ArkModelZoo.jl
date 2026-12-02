@@ -6,12 +6,12 @@ struct InitHikeSystem <: System end
 
 function initialize!(::InitHikeSystem, world::World)
     params = get_resource(world, HikeParams)
-    grid   = get_resource(world, HikeGrid)
+    grid = get_resource(world, HikeGrid)
 
     raster = gis_load_asc(params.data_path)
     grid.elevation = gis_apply_raster_simple(raster)
-    grid.min_elev  = gis_minimum(raster)
-    grid.max_elev  = gis_maximum(raster)
+    grid.min_elev = gis_minimum(raster)
+    grid.max_elev = gis_maximum(raster)
     grid.tread_count .= 160.0
     return nothing
 end
@@ -20,7 +20,7 @@ end
 struct HikeSpawnSystem <: System end
 
 function update!(::HikeSpawnSystem, world::World)
-    rng  = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     grid = get_resource(world, HikeGrid)
 
     steep = rand(rng) < 0.5
@@ -43,7 +43,7 @@ function update!(system::HikeMoveSystem, world::World)
 
     for (eids, positions, states, _) in Query(world, (HikePosition, HikeState, HikerTag))
         @inbounds for i in eachindex(positions)
-            pos   = positions[i]
+            pos = positions[i]
             state = states[i]
             state.hike_time_elapsed += 1.0
 
@@ -107,7 +107,7 @@ end
 struct HikeStatsSystem <: System end
 
 function update!(::HikeStatsSystem, world::World)
-    grid  = get_resource(world, HikeGrid)
+    grid = get_resource(world, HikeGrid)
     stats = get_resource(world, HikeStats)
 
     # Turtle 500 won't exist with max_ticks=200 (one hiker per tick)
@@ -125,7 +125,7 @@ struct HikeTerminationSystem <: System end
 
 function update!(::HikeTerminationSystem, world::World)
     params = get_resource(world, HikeParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

@@ -25,7 +25,7 @@ function _wc_random_walk!(rng, state::WCState, idx::Int)
     state.heading[idx] = mod(state.heading[idx] + Float64(rand(rng, 0:359)), 360.0)
     θ = deg2rad(state.heading[idx])
     state.x[idx] = _wc_wrap(state.x[idx] + sin(θ))
-    state.y[idx] = _wc_wrap(state.y[idx] + cos(θ))
+    return state.y[idx] = _wc_wrap(state.y[idx] + cos(θ))
 end
 
 function _wc_draw_graphs!(state::WCState, stats::WCStats)
@@ -52,7 +52,7 @@ function _wc_draw_graphs!(state::WCState, stats::WCStats)
     stats.curr_oi = oi_sum / n
     stats.cnt_inter = Float64(n_inter) / Float64(n_dis) * 100.0
     stats.cnt_offenders = Float64(n_off) / Float64(n_bel) * 100.0
-    stats.cnt_neutralized = Float64(n_neut) / Float64(n_bel) * 100.0
+    return stats.cnt_neutralized = Float64(n_neut) / Float64(n_bel) * 100.0
 end
 
 function _wc_applyrules!(state::WCState, params::WCParams, intervener::Int, offender::Int, neighbor_list::Vector{Int})
@@ -75,7 +75,7 @@ function _wc_applyrules!(state::WCState, params::WCParams, intervener::Int, offe
     if y == 0.0
         y = 0.001
     end
-    seriousness = state.seriousness[intervener] / (y ^ params.alpha)
+    seriousness = state.seriousness[intervener] / (y^params.alpha)
     state.seriousness[intervener] = seriousness
 
     # Emergency & intention
@@ -94,7 +94,7 @@ function _wc_applyrules!(state::WCState, params::WCParams, intervener::Int, offe
     end
 
     # Effect on offender
-    if state.perform_intervention[intervener]
+    return if state.perform_intervention[intervener]
         state.offender_index[offender] -= Float64(m) / Float64(params.crime_intensity)
         if state.offender_index[offender] <= 0.0
             state.property[offender] = :neutralized
@@ -117,9 +117,9 @@ function _wc_vd!(rng, state::WCState, params::WCParams)
         in_range = Int[]
         for i in 1:state.n_agents
             if i != off &&
-               state.property[i] !== :offender &&
-               state.complying_for[i] < params.crime_intensity &&
-               _wc_dist(ox, oy, state.x[i], state.y[i]) <= params.radius
+                    state.property[i] !== :offender &&
+                    state.complying_for[i] < params.crime_intensity &&
+                    _wc_dist(ox, oy, state.x[i], state.y[i]) <= params.radius
                 push!(in_range, i)
             end
         end
@@ -133,7 +133,7 @@ function _wc_vd!(rng, state::WCState, params::WCParams)
             nbrs = Int[]
             for i in 1:state.n_agents
                 if state.property[i] !== :offender &&
-                   _wc_dist(ix, iy, state.x[i], state.y[i]) <= params.radius
+                        _wc_dist(ix, iy, state.x[i], state.y[i]) <= params.radius
                     push!(nbrs, i)
                 end
             end
@@ -141,6 +141,7 @@ function _wc_vd!(rng, state::WCState, params::WCParams)
             _wc_applyrules!(state, params, interv, off, nbrs)
         end
     end
+    return
 end
 
 # --- Systems ---

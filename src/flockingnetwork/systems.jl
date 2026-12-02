@@ -19,9 +19,9 @@ function initialize!(::InitFlockingNetworkSystem, world::World)
 end
 
 struct FNFlockSystem <: System
-    positions::Vector{Tuple{Entity,Float64,Float64,Float64}}
+    positions::Vector{Tuple{Entity, Float64, Float64, Float64}}
 end
-FNFlockSystem() = FNFlockSystem(Tuple{Entity,Float64,Float64,Float64}[])
+FNFlockSystem() = FNFlockSystem(Tuple{Entity, Float64, Float64, Float64}[])
 
 function update!(sys::FNFlockSystem, world::World)
     params = get_resource(world, FlockingNetworkParams)
@@ -38,7 +38,7 @@ function update!(sys::FNFlockSystem, world::World)
 
     # Collect all agents
     empty!(sys.positions)
-    for (eids, positions, headings) in Query(world, (FNPosition, FNHeading); with=(FNTag,))
+    for (eids, positions, headings) in Query(world, (FNPosition, FNHeading); with = (FNTag,))
         @inbounds for i in eachindex(eids)
             push!(sys.positions, (eids[i], positions[i].x, positions[i].y, headings[i].angle))
         end
@@ -91,12 +91,12 @@ function update!(sys::FNFlockSystem, world::World)
         # NetLogo: heading + coupling * (coherence*(avg_pos - heading) + separation*(180+avg_neg-heading) + alignment*(0.5*(avg_neg+avg_pos)-heading))
         new_h = h + coupling * (
             coherence * (avg_head_pos - h) +
-            separation * (180.0 + avg_head_neg - h) +
-            alignment * (0.5 * (avg_head_neg + avg_head_pos) - h)
+                separation * (180.0 + avg_head_neg - h) +
+                alignment * (0.5 * (avg_head_neg + avg_head_pos) - h)
         )
 
         # Update heading in ECS
-        for (_, _, headings) in Query(world, (FNPosition, FNHeading); with=(FNTag,))
+        for (_, _, headings) in Query(world, (FNPosition, FNHeading); with = (FNTag,))
             @inbounds for i in eachindex(headings)
                 # Find matching entity by comparing stored data
             end
@@ -112,7 +112,7 @@ function update!(sys::FNFlockSystem, world::World)
         heading_map[eid] = h
     end
 
-    for (eids, positions, headings) in Query(world, (FNPosition, FNHeading); with=(FNTag,))
+    for (eids, positions, headings) in Query(world, (FNPosition, FNHeading); with = (FNTag,))
         @inbounds for i in eachindex(eids)
             if haskey(heading_map, eids[i])
                 headings[i].angle = heading_map[eids[i]]

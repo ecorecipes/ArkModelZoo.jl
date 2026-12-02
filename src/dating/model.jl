@@ -1,5 +1,5 @@
 function dating_world(; initial_capacity::Int = 128)
-    return World(DatingDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(DatingDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function dating_systems()

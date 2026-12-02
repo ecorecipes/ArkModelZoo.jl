@@ -6,7 +6,7 @@ mutable struct EthnoGrid
 end
 
 function EthnoGrid(w::Int, h::Int)
-    EthnoGrid(w, h, fill(zero_entity, w, h))
+    return EthnoGrid(w, h, fill(zero_entity, w, h))
 end
 
 # Running statistics
@@ -27,8 +27,10 @@ mutable struct EthnoStats
 end
 
 function EthnoStats()
-    EthnoStats(0, 0, 0, 0, 0, 0,
-               Float64[], Float64[], Float64[], Float64[], 0)
+    return EthnoStats(
+        0, 0, 0, 0, 0, 0,
+        Float64[], Float64[], Float64[], Float64[], 0
+    )
 end
 
 function clear_tick_stats!(stats::EthnoStats)
@@ -37,5 +39,5 @@ function clear_tick_stats!(stats::EthnoStats)
     stats.meetother = 0
     stats.coopown = 0
     stats.coopother = 0
-    stats.defother = 0
+    return stats.defother = 0
 end

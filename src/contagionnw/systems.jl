@@ -105,7 +105,7 @@ function update!(::CNWSpreadSystem, world::World)
                     new_infected[j] = true
                 end
             end
-            # Each link-neighbor also triggers asks to "other turtles" 
+            # Each link-neighbor also triggers asks to "other turtles"
             # For efficiency, we just do the other-turtles pass once per infected
         end
         # Try to infect all other (non-link) turtles with lower probability

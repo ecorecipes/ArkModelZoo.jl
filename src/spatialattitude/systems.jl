@@ -19,9 +19,9 @@ struct InitSAttSystem <: System end
 
 function initialize!(::InitSAttSystem, world::World)
     params = get_resource(world, SAttParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, SAttGrid)
-    stats  = get_resource(world, SAttStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, SAttGrid)
+    stats = get_resource(world, SAttStats)
     w, h = grid.width, grid.height
 
     if params.rnd_initial
@@ -58,20 +58,24 @@ function _satt_measure_freq!(grid::SAttGrid, stats::SAttStats)
     right_count = 0
     for x in 1:grid.width, y in 1:grid.height
         v = grid.old_attitude[x, y]
-        if v <= -1; left_count += 1; end
-        if v >= 1; right_count += 1; end
+        if v <= -1
+            left_count += 1
+        end
+        if v >= 1
+            right_count += 1
+        end
     end
     stats.left_freq = left_count / n
-    stats.right_freq = right_count / n
+    return stats.right_freq = right_count / n
 end
 
 struct SAttGoSystem <: System end
 
 function update!(::SAttGoSystem, world::World)
     params = get_resource(world, SAttParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, SAttGrid)
-    stats  = get_resource(world, SAttStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, SAttGrid)
+    stats = get_resource(world, SAttStats)
     w, h = grid.width, grid.height
 
     cells = [(x, y) for x in 1:w for y in 1:h]
@@ -89,7 +93,9 @@ function update!(::SAttGoSystem, world::World)
         localsum == 0.0 && continue
 
         weights = Float64[abs(_satt_influence_function(params.influence, grid.old_attitude[nx, ny], params.max_entrench)) for (nx, ny) in nbrs]
-        if isempty(weights); continue; end
+        if isempty(weights)
+            continue
+        end
 
         j_idx = weighted_one_of(rng, collect(1:length(nbrs)), weights)
         jx, jy = nbrs[j_idx]
@@ -134,7 +140,7 @@ struct SAttTerminationSystem <: System end
 
 function update!(::SAttTerminationSystem, world::World)
     params = get_resource(world, SAttParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

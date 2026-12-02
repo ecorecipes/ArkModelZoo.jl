@@ -6,7 +6,7 @@ mutable struct MarriageState
 end
 
 function MarriageState(n::Int)
-    MarriageState(
+    return MarriageState(
         [Int[] for _ in 1:n],
         [Int[] for _ in 1:n],
         zeros(Int, n),

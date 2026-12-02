@@ -1,5 +1,5 @@
 function babysittingcoop_world(; initial_capacity::Int = 128)
-    return World(BSitDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(BSitDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function babysittingcoop_systems()

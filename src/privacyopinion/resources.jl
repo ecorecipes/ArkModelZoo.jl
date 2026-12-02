@@ -8,7 +8,7 @@ mutable struct PrvNetwork
 end
 
 function PrvNetwork(n::Int)
-    PrvNetwork(
+    return PrvNetwork(
         n,
         [Set{Int}() for _ in 1:n],
         zeros(Float64, n),

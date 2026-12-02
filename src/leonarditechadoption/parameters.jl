@@ -15,5 +15,5 @@ end
 
 function _ltech_total_num(params::LTechParams)
     return params.number_expecting_a + params.number_expecting_b +
-           params.number_expecting_both + params.number_no_expectations
+        params.number_expecting_both + params.number_no_expectations
 end

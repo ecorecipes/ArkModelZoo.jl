@@ -24,7 +24,7 @@ function _bullwhip_predict_linear(demand_log::Vector{Float64})
         return demand_log[1]
     else
         # Simple linear extrapolation from last two values
-        return demand_log[end] + (demand_log[end] - demand_log[end-1])
+        return demand_log[end] + (demand_log[end] - demand_log[end - 1])
     end
 end
 
@@ -36,11 +36,11 @@ function _bullwhip_predict_continuous(demand_log::Vector{Float64})
         return demand_log[1]
     else
         # Exponential growth extrapolation from last two values
-        if demand_log[end-1] > 0 && demand_log[end] > 0
-            ratio = demand_log[end] / demand_log[end-1]
+        if demand_log[end - 1] > 0 && demand_log[end] > 0
+            ratio = demand_log[end] / demand_log[end - 1]
             return demand_log[end] * ratio
         else
-            return demand_log[end] + (demand_log[end] - demand_log[end-1])
+            return demand_log[end] + (demand_log[end] - demand_log[end - 1])
         end
     end
 end
@@ -105,7 +105,7 @@ function initialize!(::InitBullwhipSystem, world::World)
     stats.n_customers = state.n_customers
     stats.r1_stock = state.r1_stock
     stats.r2_stock = state.r2_stock
-    stats.w_stock = state.w_stock
+    return stats.w_stock = state.w_stock
 end
 
 struct BullwhipStepSystem <: System end
@@ -251,6 +251,7 @@ function update!(::BullwhipStepSystem, world::World)
         state.frequency[i] = _bullwhip_frequency_chooser(rng)
         state.order_to_retailer[i] = _bullwhip_order_chooser(rng, params.max_purchase)
     end
+    return
 end
 
 struct BullwhipStatsSystem <: System end
@@ -261,7 +262,7 @@ function update!(::BullwhipStatsSystem, world::World)
     stats.n_customers = state.n_customers
     stats.r1_stock = state.r1_stock
     stats.r2_stock = state.r2_stock
-    stats.w_stock = state.w_stock
+    return stats.w_stock = state.w_stock
 end
 
 struct BullwhipTerminationSystem <: System end
@@ -269,7 +270,7 @@ struct BullwhipTerminationSystem <: System end
 function update!(::BullwhipTerminationSystem, world::World)
     params = get_resource(world, BullwhipParams)
     tick = get_resource(world, Tick).tick
-    if tick >= params.num_ticks
+    return if tick >= params.num_ticks
         get_resource(world, Terminate).stop = true
     end
 end

@@ -5,7 +5,7 @@ mutable struct COOPGrassGrid
 end
 
 function COOPGrassGrid(width::Int, height::Int)
-    COOPGrassGrid(width, height, zeros(Int, width, height))
+    return COOPGrassGrid(width, height, zeros(Int, width, height))
 end
 
 mutable struct COOPStats

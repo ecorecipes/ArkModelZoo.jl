@@ -6,8 +6,12 @@ function _sopn_influence_function(influence::String, val::Int, max_entrench::Int
     elseif influence == "square"
         return val == 0 ? 1.0 : Float64(val^2)
     elseif influence == "uniform"
-        if val < 0; return 1.0; end
-        if val > 0; return 1.0; end
+        if val < 0
+            return 1.0
+        end
+        if val > 0
+            return 1.0
+        end
         return 1.0
     elseif influence == "co-linear"
         return val == 0 ? 1.0 : Float64(max_entrench + 1 - abs(val))
@@ -21,9 +25,9 @@ struct InitSOpnSystem <: System end
 
 function initialize!(::InitSOpnSystem, world::World)
     params = get_resource(world, SOpnParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, SOpnGrid)
-    stats  = get_resource(world, SOpnStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, SOpnGrid)
+    stats = get_resource(world, SOpnStats)
     w, h = grid.width, grid.height
 
     if params.rnd_initial
@@ -61,20 +65,24 @@ function _sopn_measure_freq!(grid::SOpnGrid, stats::SOpnStats)
     right_count = 0
     for x in 1:grid.width, y in 1:grid.height
         v = grid.old_attitude[x, y]
-        if v <= -1; left_count += 1; end
-        if v >= 1; right_count += 1; end
+        if v <= -1
+            left_count += 1
+        end
+        if v >= 1
+            right_count += 1
+        end
     end
     stats.left_freq = left_count / n
-    stats.right_freq = right_count / n
+    return stats.right_freq = right_count / n
 end
 
 struct SOpnGoSystem <: System end
 
 function update!(::SOpnGoSystem, world::World)
     params = get_resource(world, SOpnParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, SOpnGrid)
-    stats  = get_resource(world, SOpnStats)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, SOpnGrid)
+    stats = get_resource(world, SOpnStats)
     w, h = grid.width, grid.height
 
     # ask turtles [local-interactions] — shuffle all cells
@@ -161,7 +169,7 @@ struct SOpnTerminationSystem <: System end
 
 function update!(::SOpnTerminationSystem, world::World)
     params = get_resource(world, SOpnParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

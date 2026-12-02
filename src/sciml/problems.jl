@@ -29,7 +29,7 @@ struct TickStepping <: SciMLBase.AbstractSciMLAlgorithm end
 _ticks(x::Integer) = Int(x)
 function _ticks(x::Real)
     n = round(Int, x)
-    abs(x - n) < 1e-8 || throw(ArgumentError("ticks are whole numbers; got $x"))
+    abs(x - n) < 1.0e-8 || throw(ArgumentError("ticks are whole numbers; got $x"))
     return n
 end
 
@@ -58,7 +58,7 @@ part of SciML's integrator interface that simulation-based metrics use:
   move the world to the summary `u` (see the problem's docstring for how);
 - `terminate!`, `check_error`, `solve!`.
 """
-mutable struct ArkIntegrator{Pr<:AbstractArkProblem,P}
+mutable struct ArkIntegrator{Pr <: AbstractArkProblem, P}
     prob::Pr
     alg::TickStepping
     p::P
@@ -69,7 +69,7 @@ mutable struct ArkIntegrator{Pr<:AbstractArkProblem,P}
     perturbation_rng::Xoshiro
     retcode::SciMLBase.ReturnCode.T
     terminated::Bool
-    saveat::Union{Nothing,Vector{Int}}
+    saveat::Union{Nothing, Vector{Int}}
     save_start::Bool
     ts::Vector{Int}
     us::Vector{Vector{Float64}}
@@ -90,7 +90,7 @@ end
 The result of `solve(prob::AbstractArkProblem, TickStepping())`: the saved summaries `u`, their
 ticks `t`, and a `retcode`. `sol.u[end]` is the final summary.
 """
-struct ArkSolution{Pr<:AbstractArkProblem}
+struct ArkSolution{Pr <: AbstractArkProblem}
     u::Vector{Vector{Float64}}
     t::Vector{Int}
     prob::Pr
@@ -138,7 +138,10 @@ function _start!(integ::ArkIntegrator, u0)
     return integ
 end
 
-_saves(integ::ArkIntegrator, t) = integ.saveat === nothing || insorted(t, integ.saveat)
+function _saves(integ::ArkIntegrator, t)
+    saveat = integ.saveat
+    return saveat === nothing || insorted(t, saveat)
+end
 
 function _save!(integ::ArkIntegrator)
     if _saves(integ, integ.t)
@@ -158,15 +161,19 @@ function _savetimes(saveat, (t0, tf))
     return sort!(unique!([_ticks(s) for s in saveat]))
 end
 
-function SciMLBase.init(prob::AbstractArkProblem, alg::TickStepping = TickStepping();
-                        seed::Integer = prob.seed, saveat = nothing, save_start::Bool = true,
-                        save_everystep = nothing, verbose = nothing, kwargs...)
+function SciMLBase.init(
+        prob::AbstractArkProblem, alg::TickStepping = TickStepping();
+        seed::Integer = prob.seed, saveat = nothing, save_start::Bool = true,
+        save_everystep = nothing, verbose = nothing, kwargs...
+    )
     isempty(kwargs) || @warn "ignored keyword arguments: $(join(keys(kwargs), ", "))" maxlog = 1
     t0, tf = prob.tspan
     p = deepcopy(prob.p)
-    integ = ArkIntegrator(prob, alg, p, _build(prob, p, seed), Int(seed), t0, Float64[],
-                          _perturbation_rng(seed), SciMLBase.ReturnCode.Default, false,
-                          _savetimes(saveat, (t0, tf)), save_start, Int[], Vector{Float64}[])
+    integ = ArkIntegrator(
+        prob, alg, p, _build(prob, p, seed), Int(seed), t0, Float64[],
+        _perturbation_rng(seed), SciMLBase.ReturnCode.Default, false,
+        _savetimes(saveat, (t0, tf)), save_start, Int[], Vector{Float64}[]
+    )
     _start!(integ, prob.u0)
     save_start && _save!(integ)
     return integ
@@ -205,8 +212,10 @@ end
 SciMLBase.solve(prob::AbstractArkProblem, alg::TickStepping = TickStepping(); kwargs...) =
     SciMLBase.solve!(SciMLBase.init(prob, alg; kwargs...))
 
-function SciMLBase.reinit!(integ::ArkIntegrator, u0 = integ.prob.u0; t0 = first(integ.prob.tspan),
-                           erase_sol::Bool = true, kwargs...)
+function SciMLBase.reinit!(
+        integ::ArkIntegrator, u0 = integ.prob.u0; t0 = first(integ.prob.tspan),
+        erase_sol::Bool = true, kwargs...
+    )
     integ.t = _ticks(t0)
     integ.terminated = false
     integ.retcode = SciMLBase.ReturnCode.Default
@@ -260,7 +269,9 @@ function seed_trajectory(prob::AbstractArkProblem, ctx)
     return SciMLBase.remake(prob; seed = seed)
 end
 
-function SciMLBase.EnsembleProblem(prob::AbstractArkProblem; prob_func = seed_trajectory,
-                                   safetycopy::Bool = false, kwargs...)
+function SciMLBase.EnsembleProblem(
+        prob::AbstractArkProblem; prob_func = seed_trajectory,
+        safetycopy::Bool = false, kwargs...
+    )
     return invoke(SciMLBase.EnsembleProblem, Tuple{Any}, prob; prob_func, safetycopy, kwargs...)
 end

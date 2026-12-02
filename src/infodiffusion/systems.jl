@@ -2,23 +2,23 @@ struct InitInfoDiffSystem <: System end
 
 function _infodiff_build_ba!(net::InfoDiffNetwork, rng, n::Int, m::Int)
     # Start with m+1 fully connected nodes
-    for i in 1:(m+1)
+    for i in 1:(m + 1)
         _infodiff_add_agent!(net, 0)
     end
-    for i in 1:(m+1), j in (i+1):(m+1)
+    for i in 1:(m + 1), j in (i + 1):(m + 1)
         _infodiff_add_edge!(net, i, j)
     end
     # Add remaining nodes with preferential attachment
-    for _ in (m+2):n
+    for _ in (m + 2):n
         new_id = _infodiff_add_agent!(net, 0)
-        total_degree = sum(net.degree[1:new_id-1])
+        total_degree = sum(net.degree[1:(new_id - 1)])
         targets = Set{Int}()
         attempts = 0
         while length(targets) < m && attempts < 10000
             attempts += 1
             r = rand(rng) * total_degree
             cumulative = 0.0
-            for j in 1:(new_id-1)
+            for j in 1:(new_id - 1)
                 cumulative += net.degree[j]
                 if cumulative >= r
                     push!(targets, j)
@@ -30,6 +30,7 @@ function _infodiff_build_ba!(net::InfoDiffNetwork, rng, n::Int, m::Int)
             _infodiff_add_edge!(net, new_id, t)
         end
     end
+    return
 end
 
 function initialize!(::InitInfoDiffSystem, world::World)
@@ -56,7 +57,7 @@ end
 function _infodiff_update_counts!(net::InfoDiffNetwork, stats::InfoDiffStats)
     stats.num_believers = count(==(1), net.states)
     stats.num_factcheckers = count(==(2), net.states)
-    stats.num_susceptibles = count(==(0), net.states)
+    return stats.num_susceptibles = count(==(0), net.states)
 end
 
 struct InfoDiffGoSystem <: System end

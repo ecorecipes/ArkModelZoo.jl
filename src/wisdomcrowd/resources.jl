@@ -17,11 +17,13 @@ mutable struct WCState
 end
 
 function WCState()
-    WCState(0,
+    return WCState(
+        0,
         Float64[], Float64[], Float64[],
         Int[], Int[], Float64[], Int[],
         Symbol[], Float64[], Bool[], Float64[], Float64[],
-        0, 0)
+        0, 0
+    )
 end
 
 mutable struct WCStats

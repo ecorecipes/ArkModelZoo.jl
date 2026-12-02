@@ -1,5 +1,5 @@
 function croprotation_world(; initial_capacity::Int = 128)
-    return World(CRDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(CRDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function croprotation_systems()

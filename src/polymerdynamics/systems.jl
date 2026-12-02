@@ -37,8 +37,8 @@ const _POLY_DY = (1, 0, -1, 0)
 const _BREAK_OFFSETS = (
     ((-1, -1), (0, -1), (1, -1)),  # N: check south row
     ((-1, -1), (-1, 0), (-1, 1)),  # E: check west column
-    ((-1,  1), (0,  1), (1,  1)),  # S: check north row
-    ((1,  -1), (1,  0), (1,  1)),  # W: check east column
+    ((-1, 1), (0, 1), (1, 1)),  # S: check north row
+    ((1, -1), (1, 0), (1, 1)),  # W: check east column
 )
 
 # Crossing-chain: positions 2 ahead that would be crossed over
@@ -71,8 +71,10 @@ function _crossing_chain(occ::Matrix{Int}, w::Int, h::Int, x::Int, y::Int, dir::
     return false
 end
 
-function _move_group!(positions::Vector{Tuple{Int,Int}}, pgrid::PolymerGrid,
-                      rng, order::Vector{Int})
+function _move_group!(
+        positions::Vector{Tuple{Int, Int}}, pgrid::PolymerGrid,
+        rng, order::Vector{Int}
+    )
     occ = pgrid.occupancy
     w = pgrid.width
     h = pgrid.height
@@ -82,7 +84,7 @@ function _move_group!(positions::Vector{Tuple{Int,Int}}, pgrid::PolymerGrid,
         dir = rand(rng, 1:4)
 
         if !_breaking_chain(occ, w, h, x, y, dir) &&
-           !_crossing_chain(occ, w, h, x, y, dir)
+                !_crossing_chain(occ, w, h, x, y, dir)
             nx = mod1(x + _POLY_DX[dir], w)
             ny = mod1(y + _POLY_DY[dir], h)
             occ[x, y] -= 1
@@ -90,6 +92,7 @@ function _move_group!(positions::Vector{Tuple{Int,Int}}, pgrid::PolymerGrid,
             positions[idx] = (nx, ny)
         end
     end
+    return
 end
 
 # --- Update ---

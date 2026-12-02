@@ -11,8 +11,8 @@ end
 
 function initialize!(::InitBombSystem, world::World)
     params = get_resource(world, BombParams)
-    rng    = get_resource(world, RNGResource).rng
-    grid   = get_resource(world, BombGrid)
+    rng = get_resource(world, RNGResource).rng
+    grid = get_resource(world, BombGrid)
 
     # Load raster and apply to grid
     raster = gis_load_asc(params.data_path)
@@ -28,7 +28,7 @@ function initialize!(::InitBombSystem, world::World)
     end
 
     # Create 5 officers on random walkable patches
-    walkable = Tuple{Int,Int}[]
+    walkable = Tuple{Int, Int}[]
     for x in 1:grid.width, y in 1:grid.height
         if grid.patch_type[x, y] > 0.0
             push!(walkable, (x, y))
@@ -49,7 +49,7 @@ struct BombSpawnSystem <: System end
 
 function update!(::BombSpawnSystem, world::World)
     tick = get_resource(world, Tick)
-    rng  = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     grid = get_resource(world, BombGrid)
 
     # NL (28, -90) → grid (75, 178)
@@ -77,12 +77,12 @@ end
 struct BombCitizenMoveSystem <: System end
 
 function update!(::BombCitizenMoveSystem, world::World)
-    rng  = get_resource(world, RNGResource).rng
+    rng = get_resource(world, RNGResource).rng
     grid = get_resource(world, BombGrid)
 
     for (_, positions, _, states) in Query(world, (BombPosition, CitizenTag, BombCitizenState))
         @inbounds for i in eachindex(positions)
-            pos   = positions[i]
+            pos = positions[i]
             state = states[i]
             state.suspiciousness += 1.0
 
@@ -118,8 +118,8 @@ end
 BombOfficerSystem() = BombOfficerSystem(Entity[])
 
 function update!(system::BombOfficerSystem, world::World)
-    grid  = get_resource(world, BombGrid)
-    rng   = get_resource(world, RNGResource).rng
+    grid = get_resource(world, BombGrid)
+    rng = get_resource(world, RNGResource).rng
     stats = get_resource(world, BombStats)
     empty!(system.to_arrest)
 
@@ -194,7 +194,7 @@ struct BombTerminationSystem <: System end
 
 function update!(::BombTerminationSystem, world::World)
     params = get_resource(world, BombParams)
-    tick   = get_resource(world, Tick)
+    tick = get_resource(world, Tick)
     if tick.tick + 1 >= params.max_ticks
         get_resource(world, Terminate).stop = true
     end

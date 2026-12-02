@@ -6,7 +6,7 @@ mutable struct SOpnGrid
 end
 
 function SOpnGrid(w::Int, h::Int)
-    SOpnGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
+    return SOpnGrid(w, h, zeros(Int, w, h), zeros(Int, w, h))
 end
 
 mutable struct SOpnStats

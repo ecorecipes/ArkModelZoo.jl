@@ -23,10 +23,18 @@ function initialize!(::InitS1GSystem, world::World)
         d2 = sqrt(Float64(dx2)^2 + Float64(dy2)^2)
         d = min(d1, d2)
         ms = 0.0
-        if d <= 20; ms = 1.0; end
-        if d <= 15; ms = 2.0; end
-        if d <= 10; ms = 3.0; end
-        if d <= 5;  ms = 4.0; end
+        if d <= 20
+            ms = 1.0
+        end
+        if d <= 15
+            ms = 2.0
+        end
+        if d <= 10
+            ms = 3.0
+        end
+        if d <= 5
+            ms = 4.0
+        end
         grid.max_psugar[x, y] = ms
         grid.psugar[x, y] = ms
     end
@@ -82,7 +90,7 @@ function update!(::S1GGoSystem, world::World)
         # NetLogo: (patch-set patch-here (patches at-points vision-points) with [not any? turtles-here])
         # The `with` filter applies to vision patches only, NOT to patch-here
         # So patch-here is ALWAYS a candidate (distance=0 makes it win ties)
-        candidates = Tuple{Int,Int}[]
+        candidates = Tuple{Int, Int}[]
         push!(candidates, (ag.x, ag.y))  # patch-here always included
         for (ddx, ddy) in ((0, 1), (0, -1), (1, 0), (-1, 0))
             for d in 1:ag.vision
@@ -144,7 +152,7 @@ function _s1g_update_stats!(world::World)
     end
     n = length(sugars)
     stats.population = n
-    if n > 0
+    return if n > 0
         stats.mean_sugar = mean(sugars)
         stats.max_sugar = maximum(sugars)
         stats.min_sugar = minimum(sugars)

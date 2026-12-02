@@ -23,12 +23,12 @@ end
 function nw_add_edge!(g::NwGraph, i::Int, j::Int)
     i == j && return
     push!(g.adj[i], j)
-    push!(g.adj[j], i)
+    return push!(g.adj[j], i)
 end
 
 function nw_remove_edge!(g::NwGraph, i::Int, j::Int)
     delete!(g.adj[i], j)
-    delete!(g.adj[j], i)
+    return delete!(g.adj[j], i)
 end
 
 nw_has_edge(g::NwGraph, i::Int, j::Int) = j in g.adj[i]
@@ -44,15 +44,15 @@ Barabási-Albert preferential attachment. Start with m+1 fully connected nodes,
 add remaining nodes each connecting to m existing nodes with probability
 proportional to degree^gamma.
 """
-function nw_generate_preferential_attachment(rng::AbstractRNG, n::Int, m::Int; gamma::Float64=1.0)
+function nw_generate_preferential_attachment(rng::AbstractRNG, n::Int, m::Int; gamma::Float64 = 1.0)
     g = NwGraph(n)
     init = min(m + 1, n)
-    for i in 1:init, j in (i+1):init
+    for i in 1:init, j in (i + 1):init
         nw_add_edge!(g, i, j)
     end
-    for i in (init+1):n
-        degrees = Float64[max(nw_degree(g, k), 1)^gamma for k in 1:(i-1)]
-        targets = _weighted_sample_without_replacement(rng, min(m, i-1), degrees)
+    for i in (init + 1):n
+        degrees = Float64[max(nw_degree(g, k), 1)^gamma for k in 1:(i - 1)]
+        targets = _weighted_sample_without_replacement(rng, min(m, i - 1), degrees)
         for t in targets
             nw_add_edge!(g, i, t)
         end
@@ -67,7 +67,7 @@ Erdős-Rényi random graph. Each pair connected with probability p.
 """
 function nw_generate_random(rng::AbstractRNG, n::Int, p::Float64)
     g = NwGraph(n)
-    for i in 1:n, j in (i+1):n
+    for i in 1:n, j in (i + 1):n
         if rand(rng) < p
             nw_add_edge!(g, i, j)
         end
@@ -110,7 +110,7 @@ Simple ring (cycle) graph.
 """
 function nw_generate_ring(n::Int)
     g = NwGraph(n)
-    for i in 1:(n-1)
+    for i in 1:(n - 1)
         nw_add_edge!(g, i, i + 1)
     end
     nw_add_edge!(g, n, 1)
@@ -122,7 +122,7 @@ end
 
 2D grid lattice. Node (r,c) has index (r-1)*cols + c.
 """
-function nw_generate_lattice2d(rows::Int, cols::Int; wrap::Bool=false)
+function nw_generate_lattice2d(rows::Int, cols::Int; wrap::Bool = false)
     n = rows * cols
     g = NwGraph(n)
     idx(r, c) = (r - 1) * cols + c
@@ -175,7 +175,7 @@ function nw_mean_path_length(g::NwGraph)
     total = 0.0; count = 0
     for i in 1:g.n
         d = nw_bfs_distances(g, i)
-        for j in (i+1):g.n
+        for j in (i + 1):g.n
             if d[j] > 0
                 total += d[j]; count += 1
             end
@@ -238,7 +238,7 @@ end
 
 Power iteration for eigenvector centrality.
 """
-function nw_eigenvector_centrality(g::NwGraph; max_iter::Int=100, tol::Float64=1e-6)
+function nw_eigenvector_centrality(g::NwGraph; max_iter::Int = 100, tol::Float64 = 1.0e-6)
     x = ones(g.n) / g.n
     for _ in 1:max_iter
         x_new = zeros(g.n)
@@ -262,7 +262,7 @@ end
 
 PageRank centrality.
 """
-function nw_page_rank(g::NwGraph; damping::Float64=0.85, max_iter::Int=100, tol::Float64=1e-6)
+function nw_page_rank(g::NwGraph; damping::Float64 = 0.85, max_iter::Int = 100, tol::Float64 = 1.0e-6)
     n = g.n
     pr = fill(1.0 / n, n)
     for _ in 1:max_iter
@@ -317,7 +317,7 @@ function nw_clustering_coefficient(g::NwGraph, i::Int)
     k = length(neighbors)
     k < 2 && return 0.0
     triangles = 0
-    for a in 1:k, b in (a+1):k
+    for a in 1:k, b in (a + 1):k
         if nw_has_edge(g, neighbors[a], neighbors[b])
             triangles += 1
         end
@@ -368,7 +368,7 @@ end
 
 Louvain community detection (greedy modularity optimization).
 """
-function nw_louvain_communities(g::NwGraph; max_iter::Int=20)
+function nw_louvain_communities(g::NwGraph; max_iter::Int = 20)
     n = g.n
     m2 = sum(nw_degree(g, i) for i in 1:n)  # 2 * num_edges
     m2 == 0 && return [[i] for i in 1:n]
@@ -377,7 +377,9 @@ function nw_louvain_communities(g::NwGraph; max_iter::Int=20)
     deg = [nw_degree(g, i) for i in 1:n]
     # Sum of degrees in each community
     sigma_tot = Dict{Int, Int}()
-    for i in 1:n; sigma_tot[i] = deg[i]; end
+    for i in 1:n
+        sigma_tot[i] = deg[i]
+    end
     for _ in 1:max_iter
         changed = false
         for i in 1:n
@@ -433,7 +435,7 @@ end
 
 Label propagation community detection. Returns community label per node.
 """
-function nw_label_propagation(g::NwGraph, rng::AbstractRNG; max_iter::Int=20)
+function nw_label_propagation(g::NwGraph, rng::AbstractRNG; max_iter::Int = 20)
     labels = collect(1:g.n)
     for _ in 1:max_iter
         changed = false
@@ -507,6 +509,7 @@ function _bron_kerbosch!(g::NwGraph, R::Vector{Int}, P::Vector{Int}, X::Vector{I
         P = filter(!=(v), P)
         push!(X, v)
     end
+    return
 end
 
 # ─── Helpers ──────────────────────────────────────────────────────────

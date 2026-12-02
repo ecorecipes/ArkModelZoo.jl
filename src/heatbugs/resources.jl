@@ -6,11 +6,11 @@ mutable struct HBGrid
 end
 
 function HBGrid(w::Int, h::Int)
-    HBGrid(w, h, fill(zero_entity, w, h), zeros(Float64, w, h))
+    return HBGrid(w, h, fill(zero_entity, w, h), zeros(Float64, w, h))
 end
 
 function hb_is_empty(grid::HBGrid, x::Int, y::Int)
-    is_zero(grid.cells[x, y])
+    return is_zero(grid.cells[x, y])
 end
 
 mutable struct HBStats

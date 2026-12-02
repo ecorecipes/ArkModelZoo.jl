@@ -1,5 +1,5 @@
 function recruitingsupporters_world(; initial_capacity::Int = 128)
-    return World(RecSupDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(RecSupDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function recruitingsupporters_systems()

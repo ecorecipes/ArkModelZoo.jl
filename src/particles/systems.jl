@@ -30,10 +30,12 @@ function initialize!(::InitParticlesSystem, world::World)
         y = rand(rng) * h - half_h
         # heading random 360: integer [0, 359]
         heading = Float64(rand(rng, 0:359))
-        new_entity!(world, (
-            ParticlePosition(x, y),
-            ParticleHeading(heading),
-        ))
+        new_entity!(
+            world, (
+                ParticlePosition(x, y),
+                ParticleHeading(heading),
+            )
+        )
     end
     return nothing
 end

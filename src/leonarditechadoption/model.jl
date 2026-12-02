@@ -1,5 +1,5 @@
 function leonarditechadoption_world(; initial_capacity::Int = 128)
-    return World(LTechDummy; initial_capacity=initial_capacity, allow_mutable=true)
+    return World(LTechDummy; initial_capacity = initial_capacity, allow_mutable = true)
 end
 
 function leonarditechadoption_systems()

@@ -1,4 +1,4 @@
-function _normalize_search_path_option(value::Union{AbstractString,Symbol})
+function _normalize_search_path_option(value::Union{AbstractString, Symbol})
     return replace(lowercase(String(value)), r"[^a-z0-9]+" => "")
 end
 
@@ -51,7 +51,7 @@ struct SearchPathSearcherMoveSystem <: System end
 
 function update!(::SearchPathSearcherMoveSystem, world::World)
     rng = get_resource(world, RNGResource).rng
-    for (_, cells) in Query(world, (SearchPathCell,); with=(SearchPathSearcher,))
+    for (_, cells) in Query(world, (SearchPathCell,); with = (SearchPathSearcher,))
         @inbounds for i in eachindex(cells)
             candidates = SEARCH_PATH_SEARCHER_NEIGHBORS[cells[i].id]
             cells[i].id = _sample_uniform_destination(rng, candidates)
@@ -64,7 +64,7 @@ struct SearchPathTargetMoveSystem <: System end
 
 function update!(::SearchPathTargetMoveSystem, world::World)
     rng = get_resource(world, RNGResource).rng
-    for (_, cells, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with=(SearchPathTarget,))
+    for (_, cells, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with = (SearchPathTarget,))
         @inbounds for i in eachindex(cells)
             statuses[i].caught && continue
             candidates = SEARCH_PATH_TARGET_NEIGHBORS[cells[i].id]
@@ -85,13 +85,13 @@ function update!(system::SearchPathCatchSystem, world::World)
     rng = get_resource(world, RNGResource).rng
 
     fill!(system.searcher_counts, 0)
-    for (_, cells) in Query(world, (SearchPathCell,); with=(SearchPathSearcher,))
+    for (_, cells) in Query(world, (SearchPathCell,); with = (SearchPathSearcher,))
         @inbounds for i in eachindex(cells)
             system.searcher_counts[cells[i].id] += 1
         end
     end
 
-    for (_, cells, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with=(SearchPathTarget,))
+    for (_, cells, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with = (SearchPathTarget,))
         @inbounds for i in eachindex(cells)
             statuses[i].caught && continue
             n_searchers = system.searcher_counts[cells[i].id]
@@ -115,7 +115,7 @@ function update!(::SearchPathStatsSystem, world::World)
     stats = get_resource(world, SearchPathStats)
 
     caught = 0
-    for (_, _, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with=(SearchPathTarget,))
+    for (_, _, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with = (SearchPathTarget,))
         @inbounds for i in eachindex(statuses)
             caught += statuses[i].caught
         end
@@ -138,8 +138,8 @@ function update!(::SearchPathTerminationSystem, world::World)
     terminate = get_resource(world, Terminate)
 
     if stats.confidence_prob > params.end_on_confidence ||
-       stats.number_caught >= params.number_of_targets ||
-       tick.tick >= _search_path_total_time(params)
+            stats.number_caught >= params.number_of_targets ||
+            tick.tick >= _search_path_total_time(params)
         terminate.stop = true
     end
 

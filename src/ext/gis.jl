@@ -30,7 +30,7 @@ mutable struct GisRasterDataset
 end
 
 function Base.show(io::IO, r::GisRasterDataset)
-    print(io, "GisRasterDataset($(r.width)×$(r.height), envelope=$(r.envelope.xmin)..$(r.envelope.xmax), $(r.envelope.ymin)..$(r.envelope.ymax))")
+    return print(io, "GisRasterDataset($(r.width)×$(r.height), envelope=$(r.envelope.xmin)..$(r.envelope.xmax), $(r.envelope.ymin)..$(r.envelope.ymax))")
 end
 
 """
@@ -82,9 +82,11 @@ function gis_load_asc(filepath::String)
     xmax = xll + ncols * cellsize_x
     ymax = yll + nrows * cellsize_y
 
-    return GisRasterDataset(data, ncols, nrows,
+    return GisRasterDataset(
+        data, ncols, nrows,
         GisEnvelope(xmin, xmax, ymin, ymax),
-        nodata, cellsize_x, cellsize_y)
+        nodata, cellsize_x, cellsize_y
+    )
 end
 
 """
@@ -115,7 +117,7 @@ end
 Set value at (col, row) — 0-indexed.
 """
 function gis_set_raster_value!(raster::GisRasterDataset, col::Int, row::Int, value::Float64)
-    raster.data[row + 1, col + 1] = value
+    return raster.data[row + 1, col + 1] = value
 end
 
 gis_width(raster::GisRasterDataset) = raster.width
@@ -166,9 +168,11 @@ function GisTransform(gis_env::GisEnvelope, nl_xmin, nl_xmax, nl_ymin, nl_ymax)
     scale_y = gis_h > 0 ? nl_h / gis_h : 1.0
     offset_x = nl_xmin - gis_env.xmin * scale_x
     offset_y = nl_ymin - gis_env.ymin * scale_y
-    return GisTransform(gis_env, Float64(nl_xmin), Float64(nl_xmax),
-                        Float64(nl_ymin), Float64(nl_ymax),
-                        scale_x, scale_y, offset_x, offset_y)
+    return GisTransform(
+        gis_env, Float64(nl_xmin), Float64(nl_xmax),
+        Float64(nl_ymin), Float64(nl_ymax),
+        scale_x, scale_y, offset_x, offset_y
+    )
 end
 
 """
@@ -237,7 +241,7 @@ end
 
 Sample raster at GIS coordinates. Methods: :nearest, :bilinear.
 """
-function gis_raster_sample(raster::GisRasterDataset, gis_x::Float64, gis_y::Float64; method::Symbol=:nearest)
+function gis_raster_sample(raster::GisRasterDataset, gis_x::Float64, gis_y::Float64; method::Symbol = :nearest)
     col_f = (gis_x - raster.envelope.xmin) / raster.cellsize_x
     row_f = (raster.envelope.ymax - gis_y) / raster.cellsize_y
 
@@ -255,7 +259,7 @@ function gis_raster_sample(raster::GisRasterDataset, gis_x::Float64, gis_y::Floa
         v00 = raster.data[r0, c0]; v01 = raster.data[r0, c1]
         v10 = raster.data[r1, c0]; v11 = raster.data[r1, c1]
         return v00 * (1 - fx) * (1 - fy) + v01 * fx * (1 - fy) +
-               v10 * (1 - fx) * fy + v11 * fx * fy
+            v10 * (1 - fx) * fy + v11 * fx * fy
     else
         error("Unknown sampling method: $method")
     end
@@ -286,8 +290,10 @@ function gis_convolve(raster::GisRasterDataset, kernel::Matrix{Float64})
         end
         result[row, col] = val
     end
-    return GisRasterDataset(result, raster.width, raster.height,
-        raster.envelope, raster.nodata, raster.cellsize_x, raster.cellsize_y)
+    return GisRasterDataset(
+        result, raster.width, raster.height,
+        raster.envelope, raster.nodata, raster.cellsize_x, raster.cellsize_y
+    )
 end
 
 # Sobel gradient kernels
@@ -381,7 +387,7 @@ function gis_load_shapefile(filepath::String)
 end
 
 function _extract_points!(pts::Vector{Tuple{Float64, Float64}}, geom)
-    if hasproperty(geom, :points)
+    return if hasproperty(geom, :points)
         for p in geom.points
             push!(pts, (Float64(p.x), Float64(p.y)))
         end
@@ -406,7 +412,7 @@ gis_centroid(f::GisVectorFeature) = f.centroid
 Convert feature centroid to NetLogo grid coordinates.
 """
 function gis_location(f::GisVectorFeature, transform::GisTransform)
-    gis_to_netlogo(transform, f.centroid[1], f.centroid[2])
+    return gis_to_netlogo(transform, f.centroid[1], f.centroid[2])
 end
 
 """

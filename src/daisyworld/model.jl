@@ -39,8 +39,10 @@ end
 
 function daisyworld_values(::DaisyworldObserver, world::World)
     stats = get_resource(world, DaisyStats)
-    return Float64[stats.global_temperature, stats.num_whites,
-                    stats.num_blacks, stats.solar_luminosity]
+    return Float64[
+        stats.global_temperature, stats.num_whites,
+        stats.num_blacks, stats.solar_luminosity,
+    ]
 end
 
 function run_daisyworld(; params::DaisyworldParams = DaisyworldParams(), observe::Bool = true)

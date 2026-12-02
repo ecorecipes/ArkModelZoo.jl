@@ -17,7 +17,7 @@ function initialize!(::InitTSPSystem, world::World)
     end
 
     # Build cost matrix (symmetric, ceiling of Euclidean distance, min 1)
-    for i in 1:n, j in (i+1):n
+    for i in 1:n, j in (i + 1):n
         dx = graph.node_x[i] - graph.node_x[j]
         dy = graph.node_y[i] - graph.node_y[j]
         c = max(1, ceil(Int, sqrt(dx^2 + dy^2)))
@@ -26,7 +26,7 @@ function initialize!(::InitTSPSystem, world::World)
     end
 
     # Initialize pheromone with small random values
-    for i in 1:n, j in (i+1):n
+    for i in 1:n, j in (i + 1):n
         p = rand(rng) * 0.1
         graph.pheromone[i, j] = p
         graph.pheromone[j, i] = p
@@ -44,7 +44,7 @@ end
 function _tsp_tour_cost(graph::TSPGraph, tour::Vector{Int})
     total = 0
     for i in 1:(length(tour) - 1)
-        total += graph.cost[tour[i], tour[i+1]]
+        total += graph.cost[tour[i], tour[i + 1]]
     end
     return total
 end
@@ -92,8 +92,10 @@ function _tsp_construct_tour(rng, graph::TSPGraph, n::Int, alpha::Float64, beta:
     return tour
 end
 
-function _tsp_choose_next(rng, graph::TSPGraph, current::Int, visited::BitVector,
-                           n::Int, alpha::Float64, beta::Float64)
+function _tsp_choose_next(
+        rng, graph::TSPGraph, current::Int, visited::BitVector,
+        n::Int, alpha::Float64, beta::Float64
+    )
     # Calculate unnormalized probabilities
     probs = Float64[]
     candidates = Int[]
@@ -135,7 +137,7 @@ function update!(::TSPPheromoneSystem, world::World)
     rho = params.as_rho
 
     # Evaporate
-    for i in 1:n, j in (i+1):n
+    for i in 1:n, j in (i + 1):n
         p = graph.pheromone[i, j] * (1.0 - rho)
         graph.pheromone[i, j] = p
         graph.pheromone[j, i] = p
@@ -165,11 +167,12 @@ function _tsp_deposit_pheromone!(rng, graph::TSPGraph, params::AntSystemParams)
         tc = _tsp_tour_cost(graph, tour)
         increment = 100.0 / tc
         for i in 1:(length(tour) - 1)
-            a, b = tour[i], tour[i+1]
+            a, b = tour[i], tour[i + 1]
             graph.pheromone[a, b] += increment
             graph.pheromone[b, a] += increment
         end
     end
+    return
 end
 
 # --- Termination ---

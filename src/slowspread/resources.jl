@@ -4,12 +4,12 @@ mutable struct SSpreadNetwork
     hardliner::Vector{Bool}
     community::Vector{Int}        # community label from Louvain detection
     adj::Vector{Set{Int}}
-    weight::Vector{Dict{Int,Int}} # edge weights: agent → neighbor → weight
+    weight::Vector{Dict{Int, Int}} # edge weights: agent → neighbor → weight
     degree::Vector{Int}
 end
 
 function SSpreadNetwork()
-    SSpreadNetwork(0, Int[], Bool[], Int[], Set{Int}[], Dict{Int,Int}[], Int[])
+    return SSpreadNetwork(0, Int[], Bool[], Int[], Set{Int}[], Dict{Int, Int}[], Int[])
 end
 
 function _sspread_add_agent!(net::SSpreadNetwork, color::Int)
@@ -17,14 +17,14 @@ function _sspread_add_agent!(net::SSpreadNetwork, color::Int)
     push!(net.hardliner, false)
     push!(net.community, 0)
     push!(net.adj, Set{Int}())
-    push!(net.weight, Dict{Int,Int}())
+    push!(net.weight, Dict{Int, Int}())
     push!(net.degree, 0)
     net.n_agents += 1
     return net.n_agents
 end
 
-function _sspread_add_edge!(net::SSpreadNetwork, i::Int, j::Int, w::Int=1)
-    if j ∉ net.adj[i]
+function _sspread_add_edge!(net::SSpreadNetwork, i::Int, j::Int, w::Int = 1)
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1
@@ -36,7 +36,7 @@ function _sspread_add_edge!(net::SSpreadNetwork, i::Int, j::Int, w::Int=1)
 end
 
 function _sspread_remove_edge!(net::SSpreadNetwork, i::Int, j::Int)
-    if j ∈ net.adj[i]
+    return if j ∈ net.adj[i]
         delete!(net.adj[i], j)
         delete!(net.adj[j], i)
         delete!(net.weight[i], j)

@@ -5,7 +5,7 @@ mutable struct SInflState
 end
 
 function SInflState()
-    SInflState(0, Int[], Set{Int}[])
+    return SInflState(0, Int[], Set{Int}[])
 end
 
 function _sinfl_add_agent!(state::SInflState, color::Int)

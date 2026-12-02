@@ -2,17 +2,21 @@
 
 struct InitEthnoSystem <: System end
 
-function _random_ethno_agent!(world::World, rng, params::EthnocentrismParams,
-                               grid::EthnoGrid, x::Int, y::Int)
+function _random_ethno_agent!(
+        world::World, rng, params::EthnocentrismParams,
+        grid::EthnoGrid, x::Int, y::Int
+    )
     color = rand(rng, 1:4)
     coop_same = rand(rng) < params.immigrant_chance_cooperate_same
     coop_diff = rand(rng) < params.immigrant_chance_cooperate_different
-    eid = new_entity!(world, (
-        EthnoPosition(x, y),
-        Strategy(coop_same, coop_diff),
-        EthnoColor(color),
-        PTR(0.0),
-    ))
+    eid = new_entity!(
+        world, (
+            EthnoPosition(x, y),
+            Strategy(coop_same, coop_diff),
+            EthnoColor(color),
+            PTR(0.0),
+        )
+    )
     grid.cells[x, y] = eid
     return eid
 end
@@ -40,7 +44,7 @@ function update!(::ImmigrationSystem, world::World)
     grid = get_resource(world, EthnoGrid)
 
     # Collect empty cells
-    empties = Tuple{Int,Int}[]
+    empties = Tuple{Int, Int}[]
     for x in 1:grid.width, y in 1:grid.height
         is_zero(grid.cells[x, y]) && push!(empties, (x, y))
     end
@@ -127,7 +131,7 @@ end
 mutable struct EthnoReproductionSystem <: System
     to_spawn::Vector{Tuple{Int, Int, Int, Bool, Bool}}  # (x, y, color, coop_same, coop_diff)
 end
-EthnoReproductionSystem() = EthnoReproductionSystem(Tuple{Int,Int,Int,Bool,Bool}[])
+EthnoReproductionSystem() = EthnoReproductionSystem(Tuple{Int, Int, Int, Bool, Bool}[])
 
 function update!(system::EthnoReproductionSystem, world::World)
     params = get_resource(world, EthnocentrismParams)
@@ -145,7 +149,7 @@ function update!(system::EthnoReproductionSystem, world::World)
 
             # Find empty neighbor
             pos = positions[i]
-            neighbors = Tuple{Int,Int}[]
+            neighbors = Tuple{Int, Int}[]
             for (dx, dy) in offsets
                 nx = mod1(pos.x + dx, w)
                 ny = mod1(pos.y + dy, h)
@@ -176,12 +180,14 @@ function update!(system::EthnoReproductionSystem, world::World)
 
     for (x, y, color, cs, cd) in system.to_spawn
         !is_zero(grid.cells[x, y]) && continue
-        eid = new_entity!(world, (
-            EthnoPosition(x, y),
-            Strategy(cs, cd),
-            EthnoColor(color),
-            PTR(0.0),
-        ))
+        eid = new_entity!(
+            world, (
+                EthnoPosition(x, y),
+                Strategy(cs, cd),
+                EthnoColor(color),
+                PTR(0.0),
+            )
+        )
         grid.cells[x, y] = eid
     end
     return nothing

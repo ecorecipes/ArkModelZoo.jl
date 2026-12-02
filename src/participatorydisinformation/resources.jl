@@ -7,7 +7,7 @@ mutable struct PDisinfoNetwork
 end
 
 function PDisinfoNetwork()
-    PDisinfoNetwork(0, Set{Int}[], Int[], Int[], BitVector[])
+    return PDisinfoNetwork(0, Set{Int}[], Int[], Int[], BitVector[])
 end
 
 function _pdisinfo_add_agent!(net::PDisinfoNetwork, max_rumors::Int)
@@ -20,7 +20,7 @@ function _pdisinfo_add_agent!(net::PDisinfoNetwork, max_rumors::Int)
 end
 
 function _pdisinfo_add_edge!(net::PDisinfoNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
         net.degree[i] += 1

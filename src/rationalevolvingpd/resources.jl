@@ -19,7 +19,7 @@ end
 
 function REPDState(w::Int, h::Int)
     n = w * h
-    REPDState(
+    return REPDState(
         w, h, n,
         fill(false, n),
         zeros(Float64, n),

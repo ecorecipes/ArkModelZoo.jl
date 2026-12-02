@@ -5,7 +5,7 @@ mutable struct SHGrid
 end
 
 function SHGrid(w::Int, h::Int)
-    SHGrid(w, h, zeros(Int, w, h))
+    return SHGrid(w, h, zeros(Int, w, h))
 end
 
 mutable struct SHStats

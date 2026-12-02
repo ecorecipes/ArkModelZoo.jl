@@ -7,7 +7,7 @@ mutable struct ThermoGrid
 end
 
 function ThermoGrid(width::Int, height::Int, min_cor::Int)
-    ThermoGrid(width, height, min_cor, zeros(Int8, width, height))
+    return ThermoGrid(width, height, min_cor, zeros(Int8, width, height))
 end
 
 mutable struct ThermoStats

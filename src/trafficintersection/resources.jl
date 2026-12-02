@@ -10,7 +10,7 @@ mutable struct TIRoad
 end
 
 function TIRoad(sz::Int)
-    TIRoad(sz, :north, fill(zero_entity, sz, sz), zeros(Int, sz, sz))
+    return TIRoad(sz, :north, fill(zero_entity, sz, sz), zeros(Int, sz, sz))
 end
 
 mutable struct TIStats

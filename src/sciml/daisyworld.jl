@@ -27,12 +27,14 @@ The model's own stopping rule (`max_ticks`) is ignored: `tspan` sets the length 
 struct DaisyworldProblem{U} <: AbstractArkProblem
     p::DaisyworldParams
     u0::U
-    tspan::Tuple{Int,Int}
+    tspan::Tuple{Int, Int}
     seed::Int
 end
 
-function DaisyworldProblem(p::DaisyworldParams = DaisyworldParams(); u0 = nothing,
-                           tspan = (0, p.max_ticks), seed::Integer = p.seed)
+function DaisyworldProblem(
+        p::DaisyworldParams = DaisyworldParams(); u0 = nothing,
+        tspan = (0, p.max_ticks), seed::Integer = p.seed
+    )
     u = _u0(u0)
     u === nothing || length(u) == 3 || throw(ArgumentError("a Daisyworld summary has 3 entries: [T, w, b]"))
     return DaisyworldProblem(deepcopy(p), u, _tspan(tspan), Int(seed))
@@ -60,8 +62,10 @@ end
 function _summary(::DaisyworldProblem, world::World)
     grid = get_resource(world, TemperatureGrid)
     cells = grid.width * grid.height
-    return [mean(grid.temperature), length(_daisies(world, WhiteDaisy)) / cells,
-            length(_daisies(world, BlackDaisy)) / cells]
+    return [
+        mean(grid.temperature), length(_daisies(world, WhiteDaisy)) / cells,
+        length(_daisies(world, BlackDaisy)) / cells,
+    ]
 end
 
 function _remove_daisies!(world::World, grid::TemperatureGrid, ids, n, rng)
@@ -70,6 +74,7 @@ function _remove_daisies!(world::World, grid::TemperatureGrid, ids, n, rng)
         grid.occupant[pos.x, pos.y] = zero_entity
         remove_entity!(world, e)
     end
+    return
 end
 
 function _plant_daisies!(world::World, grid::TemperatureGrid, params::DaisyworldParams, white::Bool, n, rng)
@@ -81,6 +86,7 @@ function _plant_daisies!(world::World, grid::TemperatureGrid, params::Daisyworld
         eid = new_entity!(world, (DaisyPosition(x, y), DaisyAge(rand(rng, 0:params.max_age)), Albedo(albedo), tag))
         grid.occupant[x, y] = eid
     end
+    return
 end
 
 function _apply_summary!(prob::DaisyworldProblem, world::World, u, rng)

@@ -62,7 +62,7 @@ function update!(::SWRewireSystem, world::World)
 
         num_rewired = 0
         # Collect all original edges
-        edges = Tuple{Int,Int}[]
+        edges = Tuple{Int, Int}[]
         for i in 1:n
             for d in 1:2
                 j = mod1(i + d, n)

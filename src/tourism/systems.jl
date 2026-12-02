@@ -13,9 +13,13 @@ function initialize!(::InitTourismSystem, world::World)
     # Pass 1: Create all visitors with revisit_interval (NetLogo: crt block)
     eids = Entity[]
     for _ in 1:params.initial_number
-        e = new_entity!(world, (TourismVisitor(
-            rand(rng, 1:9), 0, false, false
-        ),))
+        e = new_entity!(
+            world, (
+                TourismVisitor(
+                    rand(rng, 1:9), 0, false, false
+                ),
+            )
+        )
         push!(eids, e)
     end
 
@@ -24,6 +28,7 @@ function initialize!(::InitTourismSystem, world::World)
         v = get_components(world, e, (TourismVisitor,))[1]
         v.is_social = rand(rng) < 0.5
     end
+    return
 end
 
 struct TourismUpdateSystem <: System end
@@ -71,9 +76,11 @@ function update!(::TourismUpdateSystem, world::World)
 
             # Promotive: hatch new visitor
             if params.promotive && !(eid in to_kill)
-                push!(to_spawn, TourismVisitor(
-                    rand(rng, 1:9), 0, rand(rng) < 0.5, false
-                ))
+                push!(
+                    to_spawn, TourismVisitor(
+                        rand(rng, 1:9), 0, rand(rng) < 0.5, false
+                    )
+                )
             end
         else
             visitor.at_destination = false
@@ -107,6 +114,7 @@ function update!(::TourismUpdateSystem, world::World)
     for v in to_spawn
         new_entity!(world, (v,))
     end
+    return
 end
 
 function evaluate_visitor!(visitor, state, stats, params, rng, to_spawn, to_kill, eid, world, all_eids)
@@ -117,7 +125,7 @@ function evaluate_visitor!(visitor, state, stats, params, rng, to_spawn, to_kill
 
     # NetLogo uses sequential `if` (not if/elseif). Conditions can overlap at
     # boundary values, so we use separate `if` blocks with a `died` guard.
-    if visitor.is_social
+    return if visitor.is_social
         if attraction >= 250 && attendance <= 0.5 * capacity
             visitor.evaluation = 3
             stats.reputation += 2
@@ -204,7 +212,7 @@ function kill_one_of_type!(world, is_social::Bool, to_kill, all_eids, rng)
             push!(candidates, e)
         end
     end
-    if !isempty(candidates)
+    return if !isempty(candidates)
         push!(to_kill, candidates[rand(rng, 1:length(candidates))])
     end
 end
@@ -221,7 +229,7 @@ function update!(::TourismStatsSystem, world::World)
             end
         end
     end
-    stats.attendance = dest_count
+    return stats.attendance = dest_count
 end
 
 struct TourismTerminationSystem <: System end
@@ -240,7 +248,7 @@ function update!(::TourismTerminationSystem, world::World)
         return
     end
 
-    if tick.tick + 1 >= params.max_ticks
+    return if tick.tick + 1 >= params.max_ticks
         term.stop = true
     end
 end

@@ -22,9 +22,15 @@ function initialize!(::InitAIDSSystem, world::World)
         ct = _aids_random_near(rng, params.average_coupling_tendency)
         cu = _aids_random_near(rng, params.average_condom_use)
         tf = _aids_random_near(rng, params.average_test_frequency)
-        new_entity!(world, (AIDSPerson(x, y, infected, false, inf_len,
-                                        false, 0, commitment, ct, cu, tf,
-                                        is_righty, 0),))
+        new_entity!(
+            world, (
+                AIDSPerson(
+                    x, y, infected, false, inf_len,
+                    false, 0, commitment, ct, cu, tf,
+                    is_righty, 0
+                ),
+            )
+        )
     end
 
     _aids_update_stats!(world)
@@ -186,7 +192,7 @@ function _aids_update_stats!(world::World)
     stats.num_uninfected = nu
     stats.num_infected_unknown = niu
     stats.num_infected_known = nik
-    stats.pct_infected = total > 0 ? (niu + nik) / total * 100.0 : 0.0
+    return stats.pct_infected = total > 0 ? (niu + nik) / total * 100.0 : 0.0
 end
 
 struct AIDSTerminationSystem <: System end

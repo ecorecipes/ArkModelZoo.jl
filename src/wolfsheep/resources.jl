@@ -6,7 +6,7 @@ mutable struct GrassGrid
 end
 
 function GrassGrid(width::Int, height::Int)
-    GrassGrid(width, height, zeros(Int, width, height))
+    return GrassGrid(width, height, zeros(Int, width, height))
 end
 
 mutable struct WSPopulationStats

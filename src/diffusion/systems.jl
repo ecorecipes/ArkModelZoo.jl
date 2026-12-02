@@ -14,7 +14,7 @@ function initialize!(::InitDiffusionSystem, world::World)
     grid.temp[cx, cy] = 100.0
 
     # NetLogo: ask neighbors [ set temp 50 ] — 8 Moore neighbors (toroidal)
-    for (dx, dy) in ((-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1))
+    for (dx, dy) in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
         nx = mod1(cx + dx, grid.width)
         ny = mod1(cy + dy, grid.height)
         grid.temp[nx, ny] = 50.0

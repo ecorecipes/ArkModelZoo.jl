@@ -4,7 +4,7 @@ mutable struct GCNetwork
     num_edges::Int
 end
 function GCNetwork(n::Int)
-    GCNetwork(n, [Set{Int}() for _ in 1:n], 0)
+    return GCNetwork(n, [Set{Int}() for _ in 1:n], 0)
 end
 
 mutable struct GCStats

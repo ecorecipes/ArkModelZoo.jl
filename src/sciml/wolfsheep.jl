@@ -28,12 +28,14 @@ the length of a run, and the grass keeps growing after the animals are gone.
 struct WolfSheepProblem{U} <: AbstractArkProblem
     p::WolfSheepParams
     u0::U
-    tspan::Tuple{Int,Int}
+    tspan::Tuple{Int, Int}
     seed::Int
 end
 
-function WolfSheepProblem(p::WolfSheepParams = WolfSheepParams(); u0 = nothing,
-                          tspan = (0, p.max_ticks), seed::Integer = p.seed)
+function WolfSheepProblem(
+        p::WolfSheepParams = WolfSheepParams(); u0 = nothing,
+        tspan = (0, p.max_ticks), seed::Integer = p.seed
+    )
     u = _u0(u0)
     u === nothing || length(u) == 3 || throw(ArgumentError("a Wolf–Sheep summary has 3 entries: [S, W, G]"))
     return WolfSheepProblem(deepcopy(p), u, _tspan(tspan), Int(seed))
@@ -68,7 +70,7 @@ _summary(::WolfSheepProblem, world::World) =
 
 function _set_animals!(world::World, tag, n, rng)
     ids = _animals(world, tag)
-    if n < length(ids)
+    return if n < length(ids)
         for e in Iterators.take(shuffle!(rng, ids), length(ids) - n)
             remove_entity!(world, e)
         end
@@ -76,8 +78,12 @@ function _set_animals!(world::World, tag, n, rng)
         grid = get_resource(world, GrassGrid)
         w, h = grid.width, grid.height
         for _ in 1:(n - length(ids))
-            new_entity!(world, (WSPosition(rand(rng) * w, rand(rng) * h), Energy(Float64(rand(rng, 0:9))),
-                                WSHeading(Float64(rand(rng, 0:359))), tag()))
+            new_entity!(
+                world, (
+                    WSPosition(rand(rng) * w, rand(rng) * h), Energy(Float64(rand(rng, 0:9))),
+                    WSHeading(Float64(rand(rng, 0:359))), tag(),
+                )
+            )
         end
     end
 end
@@ -92,7 +98,7 @@ function _set_grass!(world::World, n, rng)
     n ≤ length(grid.countdown) || throw(ArgumentError("only $(length(grid.countdown)) grass patches"))
     green = findall(≤(0), grid.countdown)
     brown = findall(>(0), grid.countdown)
-    if n < length(green)
+    return if n < length(green)
         for i in Iterators.take(shuffle!(rng, green), length(green) - n)
             grid.countdown[i] = rand(rng, 1:params.grass_regrowth_time)
         end

@@ -5,7 +5,7 @@ mutable struct CNWNetwork
 end
 CNWNetwork() = CNWNetwork(0, Set{Int}[], Bool[])
 
-function _cnw_add_node!(net::CNWNetwork; infected::Bool=false)
+function _cnw_add_node!(net::CNWNetwork; infected::Bool = false)
     net.n += 1
     push!(net.adj, Set{Int}())
     push!(net.infected, infected)
@@ -15,7 +15,7 @@ end
 function _cnw_add_edge!(net::CNWNetwork, i::Int, j::Int)
     i == j && return
     push!(net.adj[i], j)
-    push!(net.adj[j], i)
+    return push!(net.adj[j], i)
 end
 
 function _cnw_num_links(net::CNWNetwork)

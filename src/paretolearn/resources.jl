@@ -5,7 +5,7 @@ mutable struct ParetoLearnerState
 end
 
 function ParetoLearnerState(epsilon::Float64)
-    ParetoLearnerState(
+    return ParetoLearnerState(
         [ones(Int, 2, 2), ones(Int, 2, 2)],
         [0, 0],
         epsilon,

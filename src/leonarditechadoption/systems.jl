@@ -25,6 +25,7 @@ function _ltech_set_team_radius(state::LTechState)
         all_ok && return r
         r += 1
     end
+    return
 end
 
 function _ltech_build_teams!(rng, state::LTechState)
@@ -48,7 +49,7 @@ function _ltech_build_teams!(rng, state::LTechState)
         candidates = Int[]
         for j in 1:n
             if j != leader && _ltech_distance(state, leader, j) <= team_radius &&
-               length(state.teams[j]) < 4
+                    length(state.teams[j]) < 4
                 push!(candidates, j)
             end
         end
@@ -63,6 +64,7 @@ function _ltech_build_teams!(rng, state::LTechState)
             end
         end
     end
+    return
 end
 
 function _ltech_build_connections!(state::LTechState)
@@ -76,13 +78,14 @@ function _ltech_build_connections!(state::LTechState)
             end
         end
         for a_idx in 1:length(members)
-            for b_idx in (a_idx+1):length(members)
+            for b_idx in (a_idx + 1):length(members)
                 a, b = members[a_idx], members[b_idx]
                 push!(state.adj[a], b)
                 push!(state.adj[b], a)
             end
         end
     end
+    return
 end
 
 function _ltech_find_components(state::LTechState)
@@ -118,6 +121,7 @@ function _ltech_fix_network!(rng, state::LTechState)
         push!(state.adj[a], b)
         push!(state.adj[b], a)
     end
+    return
 end
 
 function _ltech_make_small!(rng, state::LTechState)
@@ -133,19 +137,22 @@ function _ltech_make_small!(rng, state::LTechState)
         push!(state.adj[i], j)
         push!(state.adj[j], i)
     end
+    return
 end
 
 function _ltech_build_network!(rng, state::LTechState)
     _ltech_build_teams!(rng, state)
     _ltech_build_connections!(state)
     _ltech_fix_network!(rng, state)
-    _ltech_make_small!(rng, state)
+    return _ltech_make_small!(rng, state)
 end
 
 # ─── Interaction helpers ──────────────────────────────────────────────────────
 
-function _ltech_learn_from!(rng, understanding::Dict{String,Float64},
-                            source::Dict, chance::Float64, influence::Float64)
+function _ltech_learn_from!(
+        rng, understanding::Dict{String, Float64},
+        source::Dict, chance::Float64, influence::Float64
+    )
     isempty(source) && return
     rand(rng) >= chance && return
     keys_src = collect(keys(source))
@@ -156,7 +163,7 @@ function _ltech_learn_from!(rng, understanding::Dict{String,Float64},
     src_val = Float64(source[insight])
     direction = src_val >= 0 ? 1.0 : -1.0
     understanding[insight] = understanding[insight] + influence * direction
-    if abs(understanding[insight]) > 1.0
+    return if abs(understanding[insight]) > 1.0
         understanding[insight] = direction
     end
 end
@@ -164,9 +171,11 @@ end
 function _ltech_use_technology!(rng, state::LTechState, params::LTechParams, i::Int)
     # Unexpected learning
     if params.can_learn_unexpectedly && rand(rng) < 0.05
-        aff_dict = Dict{String,Float64}(k => Float64(v) for (k, v) in state.affordances)
-        _ltech_learn_from!(rng, state.understanding[i], aff_dict,
-                           params.tech_transparency, 1.0)
+        aff_dict = Dict{String, Float64}(k => Float64(v) for (k, v) in state.affordances)
+        _ltech_learn_from!(
+            rng, state.understanding[i], aff_dict,
+            params.tech_transparency, 1.0
+        )
     end
 
     # Find features with positive expectation (equivalent to out-hold-neighbors with strength > 0)
@@ -181,7 +190,7 @@ function _ltech_use_technology!(rng, state::LTechState, params::LTechParams, i::
     use_feat = positive_features[rand(rng, 1:length(positive_features))]
     chance_works = params.use_can_fail ? 0.95 : 1.0
 
-    if haskey(state.affordances, use_feat) && rand(rng) < chance_works
+    return if haskey(state.affordances, use_feat) && rand(rng) < chance_works
         state.understanding[i][use_feat] = 1.0
         if !(use_feat in state.usage[i])
             push!(state.usage[i], use_feat)
@@ -213,18 +222,22 @@ function _ltech_interact!(rng, state::LTechState, params::LTechParams, i::Int)
 
     inf = state.influencer[i]
 
-    if inf > 0
+    return if inf > 0
         # Social influence: learn from neighbor's understanding
-        _ltech_learn_from!(rng, state.understanding[i],
-                           state.understanding[inf], 1.0, 0.2)
+        _ltech_learn_from!(
+            rng, state.understanding[i],
+            state.understanding[inf], 1.0, 0.2
+        )
     elseif inf == -1
         # Material influence: interact with technology
         if !isempty(state.understanding[i])
             _ltech_use_technology!(rng, state, params, i)
         else
-            aff_dict = Dict{String,Float64}(k => Float64(v) for (k, v) in state.affordances)
-            _ltech_learn_from!(rng, state.understanding[i], aff_dict,
-                               params.tech_transparency, 1.0)
+            aff_dict = Dict{String, Float64}(k => Float64(v) for (k, v) in state.affordances)
+            _ltech_learn_from!(
+                rng, state.understanding[i], aff_dict,
+                params.tech_transparency, 1.0
+            )
         end
         state.persistence[i] -= 1
     end
@@ -244,7 +257,7 @@ function _ltech_update_influences!(state::LTechState, stats::LTechStats)
             end
         end
     end
-    if n_active > 0
+    return if n_active > 0
         push!(stats.social_influence, n_social / n_active)
         push!(stats.material_influence, n_material / n_active)
     end
@@ -252,7 +265,7 @@ end
 
 function _ltech_tally!(state::LTechState, stats::LTechStats)
     stats.n_users = count(i -> !isempty(state.usage[i]), 1:state.n_agents)
-    stats.n_active = count(i -> state.persistence[i] > 0, 1:state.n_agents)
+    return stats.n_active = count(i -> state.persistence[i] > 0, 1:state.n_agents)
 end
 
 # ─── Systems ──────────────────────────────────────────────────────────────────

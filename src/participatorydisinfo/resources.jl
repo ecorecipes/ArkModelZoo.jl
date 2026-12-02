@@ -6,7 +6,7 @@ mutable struct PDisNetwork
 end
 
 function PDisNetwork()
-    PDisNetwork(0, Set{Int}[], Int[], BitVector[])
+    return PDisNetwork(0, Set{Int}[], Int[], BitVector[])
 end
 
 function _pdis_add_agent!(net::PDisNetwork, max_rumors::Int)
@@ -18,7 +18,7 @@ function _pdis_add_agent!(net::PDisNetwork, max_rumors::Int)
 end
 
 function _pdis_add_edge!(net::PDisNetwork, i::Int, j::Int)
-    if j ∉ net.adj[i]
+    return if j ∉ net.adj[i]
         push!(net.adj[i], j)
         push!(net.adj[j], i)
     end
