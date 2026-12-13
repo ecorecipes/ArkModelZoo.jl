@@ -15,6 +15,9 @@ function initialize!(::InitBombSystem, world::World)
     grid = get_resource(world, BombGrid)
 
     # Load raster and apply to grid
+    if isempty(params.data_path) || !isfile(params.data_path)
+        throw(ArgumentError("BombScenario requires an ESRI ASCII (.asc) raster file: pass BombParams(data_path = \"/path/to/raster.asc\") (got $(repr(params.data_path)))."))
+    end
     raster = gis_load_asc(params.data_path)
     env = gis_envelope(raster)
     transform = gis_set_world_envelope(env, -46.0, 46.0, -267.0, 267.0)

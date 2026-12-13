@@ -988,6 +988,32 @@ end
         println("  GIS HillClimber: $(length(trajectory) - 1) ticks, mean_elev=$(round(stats.mean_elevation, digits = 1)), n_peak=$(stats.n_at_peak)")
     end
 
+    @testset "Hiking Elevation & Bomb Scenario synthetic raster & argument checks" begin
+        @test_throws ArgumentError run_hikingelevation()
+        @test_throws ArgumentError run_bombscenario()
+        mktempdir() do tmp
+            hike_asc = joinpath(tmp, "hike.asc")
+            open(hike_asc, "w") do io
+                println(io, "ncols 262\nnrows 184\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999")
+                for r in 1:184
+                    println(io, join([round(100.0 + 0.5 * r + 0.2 * c; digits = 1) for c in 1:262], " "))
+                end
+            end
+            _, hike_traj = run_hikingelevation(params = HikeParams(max_ticks = 10, seed = 42, data_path = hike_asc))
+            @test length(hike_traj) > 1
+
+            bomb_asc = joinpath(tmp, "bomb.asc")
+            open(bomb_asc, "w") do io
+                println(io, "ncols 10\nnrows 20\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999")
+                for r in 1:20
+                    println(io, join(fill(1.0, 10), " "))
+                end
+            end
+            _, bomb_traj = run_bombscenario(params = BombParams(max_ticks = 10, seed = 42, data_path = bomb_asc))
+            @test length(bomb_traj) > 1
+        end
+    end
+
     if (hike_path = _classmodels_path("OtherClasses", "HikingElevation", "Clipped-Grayson.asc")) !== nothing
         @testset "Hiking Elevation" begin
             scheduler, trajectory = run_hikingelevation(params = HikeParams(max_ticks = 200, seed = 42, data_path = hike_path))

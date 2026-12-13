@@ -24,15 +24,23 @@ This vignette demonstrates the **BombScenario** model implemented in [ArkModelZo
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `max_ticks` | `Int` | `50` | max ticks |
-| `data_path` | `String` | `""` | data path |
+| `data_path` | `String` | `""` | **Required.** Path to an ESRI ASCII (`.asc`) floor-plan raster (`> 0` walkable, `0` or nodata = wall) |
 
 ## Source Code
 
-The Julia code to run this model:
+`run_bombscenario` requires an ESRI ASCII (`.asc`) raster passed via `BombParams(data_path=...)` (the original NetLogo ClassModels fixture is `lenfant_new_clipped3.asc`). To run a self-contained example with a synthetic walkable floor plan:
 
 ```julia
 using ArkModelZoo
-_, trajectory = run_bombscenario()
+
+asc_path = tempname() * ".asc"
+open(asc_path, "w") do io
+    println(io, "ncols 10\nnrows 20\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999")
+    for r in 1:20
+        println(io, join(fill(1.0, 10), " "))
+    end
+end
+_, trajectory = run_bombscenario(params = BombParams(max_ticks = 50, data_path = asc_path))
 ```
 
 

@@ -8,6 +8,9 @@ function initialize!(::InitHikeSystem, world::World)
     params = get_resource(world, HikeParams)
     grid = get_resource(world, HikeGrid)
 
+    if isempty(params.data_path) || !isfile(params.data_path)
+        throw(ArgumentError("HikingElevation requires a 262×184 ESRI ASCII (.asc) elevation raster: pass HikeParams(data_path = \"/path/to/elevation.asc\") (got $(repr(params.data_path)))."))
+    end
     raster = gis_load_asc(params.data_path)
     grid.elevation = gis_apply_raster_simple(raster)
     grid.min_elev = gis_minimum(raster)
