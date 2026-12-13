@@ -1321,6 +1321,9 @@ end
         _, traj = run_babysittingcoop(; params = params, observe = true)
         @test length(traj) >= 2
         @test length(traj[1]) == 3
+        # ArkModelZoo-026: default run conserves scrip and keeps members going out / sitting
+        @test all(isapprox(row[1], params.co_op_size * params.initial_scrip; atol = 1.0e-8) for row in traj[2:end])
+        @test any(row[2] > 0 && row[3] > 0 for row in traj[2:end])
         println("  Babysitting Coop: $(length(traj) - 1) ticks, total_scrip=$(round(traj[end][1], digits = 1)), going_out=$(traj[end][2]), sitting=$(traj[end][3])")
     end
 
