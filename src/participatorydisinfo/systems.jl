@@ -66,10 +66,10 @@ function update!(::PDisGoSystem, world::World)
     for i in order
         # 1. Adopt from elite (uniform: always full elite_influence)
         if rand(rng) < params.elite_influence
+            stats.times_heard_from_elites += 1
             new_rumors = _pdis_adopt_rumor(net.rumors[i], net.rumors[elite_id], rng)
             if new_rumors != net.rumors[i]
                 net.rumors[i] = new_rumors
-                stats.times_heard_from_elites += 1
             end
         end
 
@@ -80,11 +80,11 @@ function update!(::PDisGoSystem, world::World)
             adopted_nbrs = [j for j in neighbors if any(net.rumors[j])]
             frac = length(adopted_nbrs) / total_nbrs
             if frac > 0.0 && rand(rng) < params.social_influence * frac
+                stats.times_heard_from_social += 1
                 source = adopted_nbrs[rand(rng, 1:length(adopted_nbrs))]
                 new_rumors = _pdis_adopt_rumor(net.rumors[i], net.rumors[source], rng)
                 if new_rumors != net.rumors[i]
                     net.rumors[i] = new_rumors
-                    stats.times_heard_from_social += 1
                 end
             end
         end

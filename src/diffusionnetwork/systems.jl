@@ -4,12 +4,15 @@
 struct InitDiffusionNetworkSystem <: System end
 
 function _dn_build_directed_ba!(net::DNNetwork, rng, n::Int, m::Int)
-    # Build directed BA: nw:generate-preferential-attachment group influences members 1
+    # Build directed BA matching NetLogo nw:generate-preferential-attachment:
+    # single seed link (2 -> 1), then each new node i attaches to m targets t
+    # with weight proportional to degree[t] + 1 and directed link i -> t (new -> old).
     net.n = n
     resize!(net.in_links, n)
     resize!(net.p, n)
     resize!(net.oldsum, n)
     resize!(net.utility, n)
+    empty!(net.weights)
     for i in 1:n
         net.in_links[i] = Int[]
         net.p[i] = 0
@@ -17,30 +20,24 @@ function _dn_build_directed_ba!(net::DNNetwork, rng, n::Int, m::Int)
         net.utility[i] = 0.0
     end
 
-    # Start with m+1 fully connected nodes (directed: both directions)
-    init = min(m + 1, n)
-    for i in 1:init, j in 1:init
-        i == j && continue
-        push!(net.in_links[j], i)
-        net.weights[(i, j)] = round(rand(rng) * 1000) / 1000
+    degree = zeros(Int, n)
+    if n >= 2
+        push!(net.in_links[1], 2)
+        net.weights[(2, 1)] = round(rand(rng) * 1000) / 1000
+        degree[1] = 1
+        degree[2] = 1
     end
 
-    # Add remaining nodes with preferential attachment
-    degree = zeros(Int, n)
-    for j in 1:init
-        degree[j] = length(net.in_links[j])
-    end
-    for i in (init + 1):n
-        total_degree = sum(degree[1:(i - 1)])
-        total_degree == 0 && continue
+    for i in 3:n
+        total_weight = sum(degree[j] + 1 for j in 1:(i - 1))
         targets = Set{Int}()
         attempts = 0
         while length(targets) < min(m, i - 1) && attempts < 10000
             attempts += 1
-            r = rand(rng) * total_degree
+            r = rand(rng) * total_weight
             cumulative = 0.0
             for j in 1:(i - 1)
-                cumulative += degree[j]
+                cumulative += degree[j] + 1
                 if cumulative >= r
                     push!(targets, j)
                     break
@@ -48,9 +45,9 @@ function _dn_build_directed_ba!(net::DNNetwork, rng, n::Int, m::Int)
             end
         end
         for t in targets
-            # Directed: t influences i
-            push!(net.in_links[i], t)
-            net.weights[(t, i)] = round(rand(rng) * 1000) / 1000
+            # Directed: new node i influences older target t
+            push!(net.in_links[t], i)
+            net.weights[(i, t)] = round(rand(rng) * 1000) / 1000
             degree[t] += 1
             degree[i] += 1
         end

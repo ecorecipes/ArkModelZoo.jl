@@ -89,18 +89,16 @@ function update!(sys::FNFlockSystem, world::World)
         end
 
         # NetLogo: heading + coupling * (coherence*(avg_pos - heading) + separation*(180+avg_neg-heading) + alignment*(0.5*(avg_neg+avg_pos)-heading))
-        new_h = h + coupling * (
-            coherence * (avg_head_pos - h) +
-                separation * (180.0 + avg_head_neg - h) +
-                alignment * (0.5 * (avg_head_neg + avg_head_pos) - h)
+        # NetLogo always wraps headings modulo 360.
+        new_h = mod(
+            h + coupling * (
+                coherence * (avg_head_pos - h) +
+                    separation * (180.0 + avg_head_neg - h) +
+                    alignment * (0.5 * (avg_head_neg + avg_head_pos) - h)
+            ),
+            360.0
         )
 
-        # Update heading in ECS
-        for (_, _, headings) in Query(world, (FNPosition, FNHeading); with = (FNTag,))
-            @inbounds for i in eachindex(headings)
-                # Find matching entity by comparing stored data
-            end
-        end
         # Store updated heading back
         sys.positions[idx] = (eid, x, y, new_h)
     end

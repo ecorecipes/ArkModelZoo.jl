@@ -117,20 +117,16 @@ end
 
 function _update_rad_stats!(grid::RadGrid, state::RadState, world::World)
     stats = get_resource(world, RadStats)
-    w, h = grid.width, grid.height
-    total = w * h
-    rad_count = 0
-    total_rad = 0.0
-
-    for x in 1:w, y in 1:h
-        if grid.radicalized[x, y]
-            rad_count += 1
-            total_rad += grid.spread_ability[x, y]
-        end
+    alive_clusters = [tc for tc in state.terrorist_clusters if tc.alive]
+    n_alive = length(alive_clusters)
+    if n_alive > 0
+        n_rad = count(tc -> tc.radicalism > 0.7, alive_clusters)
+        stats.percent_radicals = 100.0 * n_rad / n_alive
+        stats.total_radicalism = 100.0 * sum(tc -> clamp(tc.radicalism, 0.0, 1.0), alive_clusters) / n_alive
+    else
+        stats.percent_radicals = 0.0
+        stats.total_radicalism = 0.0
     end
-
-    stats.percent_radicals = total > 0 ? 100.0 * rad_count / total : 0.0
-    stats.total_radicalism = total_rad
 
     n_town = length(state.townships)
     n_over = count(t -> t.overtaken, state.townships)
@@ -236,15 +232,21 @@ function update!(::RadNetworkSystem, world::World)
         end
     end
 
-    # Influence spreads via network
-    new_rad = [tc.radicalism for tc in state.terrorist_clusters]
+    # Influence spreads via network (bounded convex combination with probability 0.15)
+    new_rad = [clamp(tc.radicalism, 0.0, 1.0) for tc in state.terrorist_clusters]
     for i in 1:n
         !state.terrorist_clusters[i].alive && continue
+        rand(rng) < 0.15 || continue
+        nbr_vals = Float64[]
         for j in nw_neighbors(state.network, i)
             j > n && continue
             !state.terrorist_clusters[j].alive && continue
-            new_rad[i] += 0.01 * state.terrorist_clusters[j].radicalism
+            push!(nbr_vals, clamp(state.terrorist_clusters[j].radicalism, 0.0, 1.0))
         end
+        isempty(nbr_vals) && continue
+        mean_nbr = sum(nbr_vals) / length(nbr_vals)
+        influence = 0.5
+        new_rad[i] = clamp(mean_nbr * (1.0 - influence) + new_rad[i] * influence, 0.0, 1.0)
     end
     for i in 1:n
         state.terrorist_clusters[i].radicalism = new_rad[i]

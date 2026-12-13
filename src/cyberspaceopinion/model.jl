@@ -12,6 +12,18 @@ function cyber_systems()
     )
 end
 
+"""
+    cyber_model(params::CyberParams = CyberParams())
+
+Cyberspace anti-vaccine opinion and epidemic model.
+
+Note on deliberate deviations from the NetLogo `cyberspace_opinion` script: this
+implementation fixes two bugs in the original NetLogo source (where `ask turtles` inside
+`foreach extremists` made all 2,601 agents extremists and left nobody vaccinated, and where
+the scale-free network builder stopped after one node exceeded degree 1). Only the top
+highest-degree hubs and their high-sentiment neighbors become extremists here, so epidemic
+counts intentionally differ from the unpatched NetLogo script.
+"""
 function cyber_model(params::CyberParams = CyberParams())
     world = cyber_world()
     _add_standard_resources!(world, params)

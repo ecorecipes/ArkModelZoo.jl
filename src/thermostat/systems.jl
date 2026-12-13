@@ -20,7 +20,7 @@ function _thermo_ptype(grid::ThermoGrid, x::Float64, y::Float64)
     px = _thermo_patch(x)
     py = _thermo_patch(y)
     if !_thermo_in_bounds(px, py, grid.min_cor, grid.min_cor + grid.width - 1)
-        return THERMO_WALL  # out of bounds treated as wall
+        return THERMO_INTERIOR  # out-of-bounds particles are removed by can-move? 1 check
     end
     ix = _thermo_idx(px, grid.min_cor)
     iy = _thermo_idx(py, grid.min_cor)
@@ -43,11 +43,12 @@ function initialize!(::InitThermoSystem, world::World)
     # Wall boundary at ±(max_cor - 7) = ±28
     wall_bound = max_c - 7  # 28
 
-    # Set up grid patch types
+    # Set up grid patch types (single 1-patch ring at |px| == wall_bound or |py| == wall_bound)
     for px in min_c:max_c, py in min_c:max_c
         ix = _thermo_idx(px, min_c)
         iy = _thermo_idx(py, min_c)
-        if abs(px) >= wall_bound || abs(py) >= wall_bound
+        if (abs(px) == wall_bound && abs(py) <= wall_bound) ||
+                (abs(py) == wall_bound && abs(px) <= wall_bound)
             grid.cells[ix, iy] = THERMO_WALL
         elseif abs(px) < 5 && py > (max_c - 25) && py < (max_c - 15)
             # Thermometer: |x|<5 and 10<y<20 → py in 11..19

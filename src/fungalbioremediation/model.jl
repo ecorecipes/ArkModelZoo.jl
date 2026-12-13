@@ -14,6 +14,13 @@ function fungalbioremediation_systems()
     )
 end
 
+"""
+    fungalbioremediation_model(params::FBRParams = FBRParams())
+
+Independent stylized fungal bioremediation model implemented in ArkModelZoo (not a verbatim
+port of the NetLogo `fungal_bioremediation` model; uses simplified diffusion, metabolism,
+mortality age scaling, reproduction, and enzyme complex kinetics).
+"""
 function fungalbioremediation_model(params::FBRParams = FBRParams())
     world = fungalbioremediation_world()
     sp = get(

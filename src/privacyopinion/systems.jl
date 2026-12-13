@@ -1,35 +1,56 @@
-# --- Small-world graph generation (Watts–Strogatz) ---
+# --- Small-world graph generation (Kleinberg 2D lattice + long-range shortcut) ---
+# Matches NetLogo nw:generate-small-world turtles employeelinks rows cols clustering_exponent false.
 
-function _prv_build_small_world!(net::PrvNetwork, rng, k::Int, p::Float64)
-    n = net.n
-    # Ring lattice: connect each node to k neighbors on each side
+function _prv_build_small_world!(net::PrvNetwork, rng, rows::Int, cols::Int, clustering_exponent::Float64)
+    n = rows * cols
     for i in 1:n
-        for j in 1:k
-            nb = mod1(i + j, n)
-            push!(net.adjacency[i], nb)
-            push!(net.adjacency[nb], i)
+        empty!(net.adjacency[i])
+    end
+    idx(r, c) = (r - 1) * cols + c
+
+    # 1. Non-toroidal 4-neighbor grid lattice
+    for r in 1:rows, c in 1:cols
+        u = idx(r, c)
+        if c < cols
+            v = idx(r, c + 1)
+            push!(net.adjacency[u], v)
+            push!(net.adjacency[v], u)
+        end
+        if r < rows
+            v = idx(r + 1, c)
+            push!(net.adjacency[u], v)
+            push!(net.adjacency[v], u)
         end
     end
-    # Rewire edges with probability p
-    for i in 1:n
-        for j in 1:k
-            nb = mod1(i + j, n)
-            if rand(rng) < p
-                # Pick random new target (not self, not already neighbor)
-                attempts = 0
-                while attempts < 100
-                    new_nb = rand(rng, 1:n)
-                    if new_nb != i && !(new_nb in net.adjacency[i])
-                        delete!(net.adjacency[i], nb)
-                        delete!(net.adjacency[nb], i)
-                        push!(net.adjacency[i], new_nb)
-                        push!(net.adjacency[new_nb], i)
-                        break
-                    end
-                    attempts += 1
-                end
+
+    # 2. One long-range link per node with probability proportional to (Manhattan distance)^(-q)
+    for r1 in 1:rows, c1 in 1:cols
+        u = idx(r1, c1)
+        candidates = Int[]
+        weights = Float64[]
+        w_sum = 0.0
+        for r2 in 1:rows, c2 in 1:cols
+            v = idx(r2, c2)
+            (v == u || (v in net.adjacency[u])) && continue
+            d = abs(r1 - r2) + abs(c1 - c2)
+            w = Float64(d)^(-clustering_exponent)
+            push!(candidates, v)
+            push!(weights, w)
+            w_sum += w
+        end
+        isempty(candidates) && continue
+        draw = rand(rng) * w_sum
+        acc = 0.0
+        chosen = candidates[end]
+        for (v, w) in zip(candidates, weights)
+            acc += w
+            if acc >= draw
+                chosen = v
+                break
             end
         end
+        push!(net.adjacency[u], chosen)
+        push!(net.adjacency[chosen], u)
     end
     return
 end
@@ -45,7 +66,7 @@ function initialize!(::InitPrvSystem, world::World)
     counters = get_resource(world, PrvCounters)
     stats = get_resource(world, PrvStats)
 
-    _prv_build_small_world!(net, rng, params.k_neighbors, params.rewire_prob)
+    _prv_build_small_world!(net, rng, params.rows, params.cols, params.clustering_exponent)
 
     adopters = 0
     for i in 1:net.n

@@ -1719,6 +1719,7 @@ end
         end
     end
 
+    include("test_phase3_fixes.jl")
     include("test_sciml.jl")
     include("test_aqua.jl")
     include("test_jet.jl")

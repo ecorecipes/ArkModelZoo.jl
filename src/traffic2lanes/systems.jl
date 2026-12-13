@@ -18,7 +18,7 @@ function initialize!(::InitT2LSystem, world::World)
         patience = max_pat - rand(rng, 0:9)
         target_lane = lane
 
-        car = T2LCar(0, pycor, lane, speed, speed_limit, patience, max_pat, target_lane, false)
+        car = T2LCar(0.0, pycor, lane, speed, speed_limit, patience, max_pat, target_lane, false)
 
         # Place on empty spot — NetLogo: move-to one-of patches with [...not any? turtles-here]
         # then loop { if other turtles-here fd 1 else stop }
@@ -29,7 +29,7 @@ function initialize!(::InitT2LSystem, world::World)
         for offset in 0:(len - 1)
             x = mod1(start_x + offset, len)
             if is_zero(road.occ[x, row])
-                car.x = x
+                car.x = Float64(x - 1) + 0.5
                 eid = new_entity!(world, (car,))
                 road.occ[x, row] = eid
                 placed = true
@@ -47,7 +47,7 @@ function initialize!(::InitT2LSystem, world::World)
             for offset in 0:(len - 1)
                 x = mod1(start_x + offset, len)
                 if is_zero(road.occ[x, other_row])
-                    car.x = x
+                    car.x = Float64(x - 1) + 0.5
                     eid = new_entity!(world, (car,))
                     road.occ[x, other_row] = eid
                     placed = true
@@ -72,13 +72,16 @@ end
 
 struct T2LGoSystem <: System end
 
+@inline _t2l_cell(x::Float64, len::Int) = mod1(floor(Int, mod(x, Float64(len))) + 1, len)
+
 # Helper: get entity at (pxcor+dx, pycor+dy) with x-wrapping, no y-wrapping
-@inline function turtles_at(road::T2LRoad, x::Int, py::Int, dx::Int, dy::Int)
+@inline function turtles_at(road::T2LRoad, x::Float64, py::Int, dx::Int, dy::Int)
     new_py = py + dy
     if new_py < -2 || new_py > 2
         return zero_entity
     end
-    new_x = mod1(x + dx, road.length)
+    cx = _t2l_cell(x, road.length)
+    new_x = mod1(cx + dx, road.length)
     return road.occ[new_x, pycor_to_row(new_py)]
 end
 
@@ -189,20 +192,26 @@ function update!(::T2LGoSystem, world::World)
                     next_row = pycor_to_row(next_py)
                     cur_row = pycor_to_row(car.pycor)
                     # turtles-at 0 dy
-                    up_eid = road.occ[car.x, next_row]
+                    cur_cx = _t2l_cell(car.x, len)
+                    up_eid = road.occ[cur_cx, next_row]
                     if is_zero(up_eid) || up_eid == eid
                         # Move up/down
-                        road.occ[car.x, cur_row] = zero_entity
+                        if road.occ[cur_cx, cur_row] == eid
+                            road.occ[cur_cx, cur_row] = zero_entity
+                        end
                         car.pycor = next_py
-                        road.occ[car.x, next_row] = eid
+                        road.occ[cur_cx, next_row] = eid
                     else
                         # Blocked vertically — try forward: turtles-at 1 0
                         fwd_eid = turtles_at(road, car.x, car.pycor, 1, 0)
                         if is_zero(fwd_eid) || fwd_eid == eid
-                            old_x = car.x
-                            car.x = mod1(car.x + 1, len)
-                            road.occ[old_x, cur_row] = zero_entity
-                            road.occ[car.x, cur_row] = eid
+                            old_cx = cur_cx
+                            car.x = mod(car.x + 1.0, Float64(len))
+                            new_cx = _t2l_cell(car.x, len)
+                            if road.occ[old_cx, cur_row] == eid
+                                road.occ[old_cx, cur_row] = zero_entity
+                            end
+                            road.occ[new_cx, cur_row] = eid
                         else
                             # Blocked both ways — decelerate
                             car.speed -= decel
@@ -230,18 +239,25 @@ function update!(::T2LGoSystem, world::World)
                 # Car at +2, speed > 1: match speed, fd 1
                 ahead2_car = get_components(world, ahead2_eid, (T2LCar,))[1]
                 car.speed = ahead2_car.speed
-                old_x = car.x
-                car.x = mod1(car.x + 1, len)
-                road.occ[old_x, cur_row] = zero_entity
-                road.occ[car.x, cur_row] = eid
+                old_cx = _t2l_cell(car.x, len)
+                car.x = mod(car.x + 1.0, Float64(len))
+                new_cx = _t2l_cell(car.x, len)
+                if new_cx != old_cx
+                    if road.occ[old_cx, cur_row] == eid
+                        road.occ[old_cx, cur_row] = zero_entity
+                    end
+                    road.occ[new_cx, cur_row] = eid
+                end
             else
-                # jump speed — teleport forward by speed patches
-                steps = round(Int, car.speed)
-                if steps > 0
-                    old_x = car.x
-                    car.x = mod1(car.x + steps, len)
-                    road.occ[old_x, cur_row] = zero_entity
-                    road.occ[car.x, cur_row] = eid
+                # jump speed — advance continuous position by speed
+                old_cx = _t2l_cell(car.x, len)
+                car.x = mod(car.x + car.speed, Float64(len))
+                new_cx = _t2l_cell(car.x, len)
+                if new_cx != old_cx
+                    if road.occ[old_cx, cur_row] == eid
+                        road.occ[old_cx, cur_row] = zero_entity
+                    end
+                    road.occ[new_cx, cur_row] = eid
                 end
             end
         end

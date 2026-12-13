@@ -22,6 +22,22 @@ end
     return candidates[rand(rng, 1:length(candidates))]
 end
 
+@inline function _sample_weighted_destination(rng::AbstractRNG, transitions::Vector{Tuple{Int, Float64}})
+    total = 0.0
+    for (_, w) in transitions
+        total += w
+    end
+    r = rand(rng) * total
+    acc = 0.0
+    for (dest, w) in transitions
+        acc += w
+        if r <= acc
+            return dest
+        end
+    end
+    return transitions[end][1]
+end
+
 struct InitSearchPathSystem <: System end
 
 function initialize!(::InitSearchPathSystem, world::World)
@@ -67,8 +83,8 @@ function update!(::SearchPathTargetMoveSystem, world::World)
     for (_, cells, statuses) in Query(world, (SearchPathCell, SearchPathStatus); with = (SearchPathTarget,))
         @inbounds for i in eachindex(cells)
             statuses[i].caught && continue
-            candidates = SEARCH_PATH_TARGET_NEIGHBORS[cells[i].id]
-            cells[i].id = _sample_uniform_destination(rng, candidates)
+            transitions = SEARCH_PATH_GANGSTER3_TRANSITIONS[cells[i].id]
+            cells[i].id = _sample_weighted_destination(rng, transitions)
         end
     end
     return nothing

@@ -1,6 +1,7 @@
 Base.@kwdef mutable struct PrvParams
     rows::Int = 5
     cols::Int = 10
+    clustering_exponent::Float64 = 2.0
     rewire_prob::Float64 = 1.0
     k_neighbors::Int = 2
     adoption_threshold::Float64 = 0.75

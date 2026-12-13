@@ -18,7 +18,7 @@ function initialize!(::InitREBSystem, world::World)
     for _ in 1:n_cops
         x, y = all_cells[idx]; idx += 1
         eid = new_entity!(world, (REBCop(x, y),))
-        grid.cells[x, y] = eid
+        grid.cop_cells[x, y] = eid
     end
 
     for _ in 1:n_agents
@@ -66,23 +66,24 @@ function update!(::REBGoSystem, world::World)
 
     for (kind, idx) in all_turtles
         if kind == :agent
-            _, ag = agents_list[idx]
+            eid_ag, ag = agents_list[idx]
             # Move (if not jailed)
             if ag.jail_term == 0
-                _reb_move!(rng, ag, grid, params, world)
+                _reb_move!(rng, eid_ag, ag, grid, params, world)
             end
             # Determine behavior
             if ag.jail_term == 0
                 grievance = ag.perceived_hardship * (1.0 - params.government_legitimacy)
-                # Count cops and active agents in neighborhood
+                # Count cops and active agents in neighborhood (and cop on same cell if any)
                 nb = grid.neighborhoods[ag.x, ag.y]
-                n_cops = 0; n_active = 0
+                n_cops = is_zero(grid.cop_cells[ag.x, ag.y]) ? 0 : 1
+                n_active = 0
                 for (nx, ny) in nb
-                    neid = grid.cells[nx, ny]
-                    is_zero(neid) && continue
-                    if has_components(world, neid, (REBCop,))
+                    if !is_zero(grid.cop_cells[nx, ny])
                         n_cops += 1
-                    elseif has_components(world, neid, (REBAgent,))
+                    end
+                    neid = grid.cells[nx, ny]
+                    if !is_zero(neid) && has_components(world, neid, (REBAgent,))
                         nag = get_components(world, neid, (REBAgent,))[1]
                         if nag.active
                             n_active += 1
@@ -94,15 +95,15 @@ function update!(::REBGoSystem, world::World)
                 ag.active = (grievance - ag.risk_aversion * arrest_prob > params.threshold)
             end
         else  # cop
-            _, cop = cops_list[idx]
-            _reb_cop_move!(rng, cop, grid, params, world)
+            eid_cop, cop = cops_list[idx]
+            _reb_cop_move!(rng, eid_cop, cop, grid, params, world)
             # Enforce: arrest a random active agent in vision
             nb = grid.neighborhoods[cop.x, cop.y]
             active_in_vision = Tuple{Int, Int}[]
             for (nx, ny) in nb
                 neid = grid.cells[nx, ny]
                 is_zero(neid) && continue
-                if has_components(world, neid, (REBAgent,))
+                if has_components(world, neid, (REBAgent,)) && is_zero(grid.cop_cells[nx, ny])
                     nag = get_components(world, neid, (REBAgent,))[1]
                     if nag.active
                         push!(active_in_vision, (nx, ny))
@@ -115,10 +116,10 @@ function update!(::REBGoSystem, world::World)
                 suspect = get_components(world, seid, (REBAgent,))[1]
                 suspect.active = false
                 suspect.jail_term = rand(rng, 0:max(params.max_jail_term - 1, 0))
-                # Cop moves to suspect's patch
-                grid.cells[cop.x, cop.y] = zero_entity
+                # Cop moves to suspect's patch in the cop layer; suspect stays intact in agent layer
+                grid.cop_cells[cop.x, cop.y] = zero_entity
+                grid.cop_cells[sx, sy] = eid_cop
                 cop.x = sx; cop.y = sy
-                # Suspect stays but is jailed (they share cell briefly)
             end
         end
     end
@@ -134,11 +135,30 @@ function update!(::REBGoSystem, world::World)
     return nothing
 end
 
-function _reb_move!(rng, ag::REBAgent, grid::REBGrid, params::REBParams, world::World)
+function _reb_move!(rng, eid_ag::Entity, ag::REBAgent, grid::REBGrid, params::REBParams, world::World)
     params.movement || return
     nb = grid.neighborhoods[ag.x, ag.y]
     targets = Tuple{Int, Int}[]
     for (nx, ny) in nb
+        is_zero(grid.cop_cells[nx, ny]) || continue
+        eid = grid.cells[nx, ny]
+        if is_zero(eid)
+            push!(targets, (nx, ny))
+        end
+    end
+    isempty(targets) && return
+    tx, ty = targets[rand(rng, 1:length(targets))]
+    grid.cells[ag.x, ag.y] = zero_entity
+    grid.cells[tx, ty] = eid_ag
+    ag.x = tx; ag.y = ty
+    return nothing
+end
+
+function _reb_cop_move!(rng, eid_cop::Entity, cop::REBCop, grid::REBGrid, params::REBParams, world::World)
+    nb = grid.neighborhoods[cop.x, cop.y]
+    targets = Tuple{Int, Int}[]
+    for (nx, ny) in nb
+        is_zero(grid.cop_cells[nx, ny]) || continue
         eid = grid.cells[nx, ny]
         if is_zero(eid)
             push!(targets, (nx, ny))
@@ -151,28 +171,8 @@ function _reb_move!(rng, ag::REBAgent, grid::REBGrid, params::REBParams, world::
     end
     isempty(targets) && return
     tx, ty = targets[rand(rng, 1:length(targets))]
-    # Only move to truly empty cells (not just jailed — simplification for grid)
-    return if is_zero(grid.cells[tx, ty])
-        grid.cells[ag.x, ag.y] = zero_entity
-        grid.cells[tx, ty] = _reb_find_entity(world, ag)
-        ag.x = tx; ag.y = ty
-    end
-end
-
-function _reb_cop_move!(rng, cop::REBCop, grid::REBGrid, params::REBParams, world::World)
-    nb = grid.neighborhoods[cop.x, cop.y]
-    targets = Tuple{Int, Int}[]
-    for (nx, ny) in nb
-        eid = grid.cells[nx, ny]
-        if is_zero(eid)
-            push!(targets, (nx, ny))
-        end
-    end
-    isempty(targets) && return
-    tx, ty = targets[rand(rng, 1:length(targets))]
-    eid_cop = grid.cells[cop.x, cop.y]
-    grid.cells[cop.x, cop.y] = zero_entity
-    grid.cells[tx, ty] = eid_cop
+    grid.cop_cells[cop.x, cop.y] = zero_entity
+    grid.cop_cells[tx, ty] = eid_cop
     cop.x = tx
     return cop.y = ty
 end

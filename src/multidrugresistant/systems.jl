@@ -219,6 +219,7 @@ end
 MDRPatientSystem() = MDRPatientSystem(Entity[])
 
 function update!(system::MDRPatientSystem, world::World)
+    params = get_resource(world, MDRParams)
     rng = get_resource(world, RNGResource).rng
     stats = get_resource(world, MDRStats)
     empty!(system.to_remove)
@@ -228,7 +229,7 @@ function update!(system::MDRPatientSystem, world::World)
             if infections[i].infected
                 infections[i].energy -= 1.0
                 if infections[i].energy < 0.0
-                    if rand(rng) < 0.44
+                    if rand(rng) * 100.0 < params.death_rate
                         stats.dead_patients += 1
                     else
                         stats.recovered_patients += 1

@@ -71,12 +71,12 @@ function update!(::PDisinfoGoSystem, world::World)
     for i in order
         # 1. Adopt from elite
         if rand(rng) < params.elite_influence
+            stats.times_heard_from_elites += 1
             novel = net.rumors[elite_id] .& .!net.rumors[i]
             if any(novel)
                 novel_idx = findall(novel)
                 chosen = novel_idx[rand(rng, 1:length(novel_idx))]
                 net.rumors[i][chosen] = true
-                stats.times_heard_from_elites += 1
             end
         end
 
@@ -92,13 +92,13 @@ function update!(::PDisinfoGoSystem, world::World)
             end
             frac = length(adopted_nbrs) / total_neighbors
             if frac > 0.0 && rand(rng) < params.social_influence * frac
+                stats.times_heard_from_social += 1
                 source = adopted_nbrs[rand(rng, 1:length(adopted_nbrs))]
                 novel = net.rumors[source] .& .!net.rumors[i]
                 if any(novel)
                     novel_idx = findall(novel)
                     chosen = novel_idx[rand(rng, 1:length(novel_idx))]
                     net.rumors[i][chosen] = true
-                    stats.times_heard_from_social += 1
                 end
             end
         end
@@ -112,11 +112,10 @@ function update!(::PDisinfoGoSystem, world::World)
             end
         end
 
-        # 4. Forget rumor
-        if rand(rng) < params.dissipation_rate
-            my_true = findall(net.rumors[i])
-            if !isempty(my_true)
-                idx = my_true[rand(rng, 1:length(my_true))]
+        # 4. Forget rumor (NetLogo: when only-one-forgets, only if random num-people = who; clears a random slot)
+        if !params.only_one_forgets || rand(rng, 0:(params.num_people - 1)) == i - 1
+            if rand(rng) < params.dissipation_rate
+                idx = rand(rng, 1:params.max_rumors)
                 net.rumors[i][idx] = false
             end
         end

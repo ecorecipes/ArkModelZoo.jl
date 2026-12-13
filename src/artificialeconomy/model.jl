@@ -48,7 +48,6 @@ function artificialeconomy_systems()
         AEconPriceSystem(),
         AEconTradeSystem(),
         AEconFinanceSystem(),
-        AEconSwitchSystem(),
         AEconStatsSystem(),
         AEconTerminationSystem(),
     )

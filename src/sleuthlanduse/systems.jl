@@ -54,17 +54,20 @@ function initialize!(::InitSleuthSystem, world::World)
         # Urban raster: 2 = urbanized, 1 = rural, -9999 = nodata
         uval = grid.urban[x, y]
         is_urban = uval != nodata && uval >= 2.0
+        is_rural = uval != nodata && round(Int, uval) == 1
         # Excluded raster: 1 = excluded, -9999 = nodata
         eval_v = grid.excluded[x, y]
         is_excluded = eval_v != nodata && eval_v >= 1.0
         in_valid_county = cid > 0 && cid < 57
 
-        grid.available[x, y] = in_valid_county && !is_excluded && !is_urban
+        grid.available[x, y] = in_valid_county && !is_excluded && is_rural
 
         if in_valid_county && cid in SLEUTH_COUNTY_IDS
-            grid.county_total[cid] = get(grid.county_total, cid, 0) + 1
             if is_urban
                 grid.county_urban[cid] = get(grid.county_urban, cid, 0) + 1
+                grid.county_total[cid] = get(grid.county_total, cid, 0) + 1
+            elseif grid.available[x, y]
+                grid.county_total[cid] = get(grid.county_total, cid, 0) + 1
             end
         end
     end
@@ -89,16 +92,21 @@ function _update_sleuth_stats!(grid::SleuthGrid, stats::SleuthStats)
         cval = grid.county[x, y]
         cid = (cval == nodata || cval < 0) ? 0 : round(Int, cval)
         if cid > 0 && cid < 57
-            total_patches += 1
             uval = grid.urban[x, y]
             is_urban = uval != nodata && uval >= 2.0
+            is_avail_rural = grid.available[x, y]
             if is_urban
                 total_urban += 1
+                total_patches += 1
+            elseif is_avail_rural
+                total_patches += 1
             end
             if cid in SLEUTH_COUNTY_IDS
-                grid.county_total[cid] = get(grid.county_total, cid, 0) + 1
                 if is_urban
                     grid.county_urban[cid] = get(grid.county_urban, cid, 0) + 1
+                    grid.county_total[cid] = get(grid.county_total, cid, 0) + 1
+                elseif is_avail_rural
+                    grid.county_total[cid] = get(grid.county_total, cid, 0) + 1
                 end
             end
         end
@@ -107,7 +115,8 @@ function _update_sleuth_stats!(grid::SleuthGrid, stats::SleuthStats)
     stats.urbantotal = total_urban
     stats.purbantotal = total_patches > 0 ? total_urban / total_patches : 0.0
 
-    # Herfindahl concentration index
+    # Herfindahl concentration index (deliberately squares every county share, fixing
+    # the NetLogo source's missing ^2 on county 32).
     hhi = 0.0
     for cid in SLEUTH_COUNTY_IDS
         cu = get(grid.county_urban, cid, 0)
@@ -145,13 +154,13 @@ function update!(::SleuthGrowthSystem, world::World)
     grid = get_resource(world, SleuthGrid)
     w, h = grid.width, grid.height
 
-    # Spontaneous growth
-    for _ in 1:params.rounds
-        x = rand(rng, 1:w)
-        y = rand(rng, 1:h)
-        if !grid.available[x, y]
-            continue
-        end
+    # Snapshot previous tick's urban grid so edge growth uses lagged neighbor counts
+    urban_prev = copy(grid.urban)
+
+    # Spontaneous growth: one random patch draw per tick (rounds is total ticks, not draws/tick)
+    x = rand(rng, 1:w)
+    y = rand(rng, 1:h)
+    if grid.available[x, y]
         tax = _get_tax(grid, x, y, params.lobby)
         threshold = params.dispersion * 5.3 * (100.0 - tax) / 100.0
         if rand(rng) * 100.0 < threshold
@@ -159,13 +168,14 @@ function update!(::SleuthGrowthSystem, world::World)
             grid.urban[x, y] = 2.0
             grid.available[x, y] = false
 
-            # Spread to up to 2 neighbors
+            # Spread to available Moore neighbors in shuffled order (each visited once, cap 2)
+            nbr_offsets = Tuple{Int, Int}[
+                (-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1),
+            ]
+            Random.shuffle!(rng, nbr_offsets)
             spread_count = 0
-            for _ in 1:8
+            for (dx, dy) in nbr_offsets
                 spread_count >= 2 && break
-                dx = rand(rng, -1:1)
-                dy = rand(rng, -1:1)
-                (dx == 0 && dy == 0) && continue
                 nx = _wrap(x + dx, 1, w)
                 ny = _wrap(y + dy, 1, h)
                 if grid.available[nx, ny]
@@ -180,7 +190,7 @@ function update!(::SleuthGrowthSystem, world::World)
         end
     end
 
-    # Edge growth: available patches with >= 3 urban neighbors urbanize
+    # Edge growth: available patches with >= 3 lagged urban neighbors urbanize
     to_urbanize = Tuple{Int, Int}[]
     for x in 1:w, y in 1:h
         if !grid.available[x, y]
@@ -191,7 +201,7 @@ function update!(::SleuthGrowthSystem, world::World)
             (dx == 0 && dy == 0) && continue
             nx = _wrap(x + dx, 1, w)
             ny = _wrap(y + dy, 1, h)
-            if grid.urban[nx, ny] >= 2.0
+            if urban_prev[nx, ny] >= 2.0
                 urban_neighbors += 1
             end
         end

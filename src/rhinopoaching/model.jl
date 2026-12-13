@@ -100,6 +100,13 @@ function rhinopoaching_systems()
     )
 end
 
+"""
+    rhinopoaching_model(params::RhinoParams = RhinoParams())
+
+Independent stylized toy rhino-poaching model implemented in ArkModelZoo (not a verbatim
+port of the NetLogo `rhino_poaching` model; includes rhino reproduction, logistic resource
+regrowth, multiplicative activity decay, and simplified detection/movement weights).
+"""
 function rhinopoaching_model(params::RhinoParams = RhinoParams())
     world = rhinopoaching_world()
     rng_resource = RNGResource(Xoshiro(params.seed))

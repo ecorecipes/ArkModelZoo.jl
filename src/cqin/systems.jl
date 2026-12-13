@@ -42,9 +42,7 @@ function initialize!(::InitCQINSystem, world::World)
 
     _cqin_build_pa!(net, rng, params.number_of_nodes, params.node_degree)
     net.signal = params.signal_base
-
-    # Run initial cycle
-    _cqin_cycle!(net, rng, params)
+    net.iteration_count = 0
     _cqin_update_counts!(net, stats)
     return nothing
 end
@@ -97,13 +95,28 @@ function _cqin_schema_check!(net::CQINNetwork, rng, params::CQINParams, i::Int, 
     end
 end
 
-# Phase 1: spread-signal (updated nodes spread to susceptible neighbors)
+# Helper: advance timers for all non-resistant nodes and run schema checks on eligible nodes
+function _cqin_advance_and_check!(net::CQINNetwork, rng, params::CQINParams, check_state::Int, next_state::Int)
+    for i in 1:net.n_nodes
+        net.states[i] == CQIN_RESISTANT && continue
+        net.schema_check_timer[i] += 1
+    end
+    order2 = shuffle!(rng, collect(1:net.n_nodes))
+    for i in order2
+        net.states[i] == check_state || continue
+        if net.schema_check_timer[i] > 0 && mod(net.schema_check_timer[i], params.schema_check_frequency) == 0
+            _cqin_schema_check!(net, rng, params, i, check_state, next_state)
+        end
+    end
+    return nothing
+end
+
+# Phase 1: spread-signal (updated nodes spread to susceptible neighbors; schema check keeps updated or resists)
 function _cqin_phase1!(net::CQINNetwork, rng, params::CQINParams)
     effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
         net.states[i] == CQIN_UPDATED || continue
-        net.schema_check_timer[i] += 1
         neighbors = shuffle!(rng, collect(net.adj[i]))
         for j in neighbors
             if net.states[j] == CQIN_SUSCEPTIBLE
@@ -113,26 +126,18 @@ function _cqin_phase1!(net::CQINNetwork, rng, params::CQINParams)
             end
         end
     end
-    # Schema checks for updated nodes
-    order2 = shuffle!(rng, collect(1:net.n_nodes))
-    for i in order2
-        net.states[i] == CQIN_UPDATED || continue
-        if net.schema_check_timer[i] > 0 && mod(net.schema_check_timer[i], params.schema_check_frequency) == 0
-            _cqin_schema_check!(net, rng, params, i, CQIN_UPDATED, CQIN_AGREED)
-        end
-    end
+    _cqin_advance_and_check!(net, rng, params, CQIN_UPDATED, CQIN_UPDATED)
     return
 end
 
-# Phase 2: problem-solve (updated → agreed spread)
+# Phase 2: problem-solve (updated nodes convert updated neighbors → agreed; schema check promotes updated → agreed)
 function _cqin_phase2!(net::CQINNetwork, rng, params::CQINParams)
     effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     ps_factor = (params.problem_solving_effectiveness * params.learning_gain^net.iteration_count) / params.problem_space_complexity
     prob = effectiveness * ps_factor
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
-        net.states[i] == CQIN_AGREED || continue
-        net.schema_check_timer[i] += 1
+        net.states[i] == CQIN_UPDATED || continue
         neighbors = shuffle!(rng, collect(net.adj[i]))
         for j in neighbors
             if net.states[j] == CQIN_UPDATED
@@ -142,18 +147,11 @@ function _cqin_phase2!(net::CQINNetwork, rng, params::CQINParams)
             end
         end
     end
-    # Schema checks for agreed nodes
-    order2 = shuffle!(rng, collect(1:net.n_nodes))
-    for i in order2
-        net.states[i] == CQIN_AGREED || continue
-        if net.schema_check_timer[i] > 0 && mod(net.schema_check_timer[i], params.schema_check_frequency) == 0
-            _cqin_schema_check!(net, rng, params, i, CQIN_AGREED, CQIN_IMPLEMENTED)
-        end
-    end
+    _cqin_advance_and_check!(net, rng, params, CQIN_UPDATED, CQIN_AGREED)
     return
 end
 
-# Phase 3: implement (agreed → implemented spread)
+# Phase 3: implement (agreed nodes convert agreed neighbors → implemented; schema check promotes agreed → implemented)
 function _cqin_phase3!(net::CQINNetwork, rng, params::CQINParams)
     effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     ps_factor = (params.problem_solving_effectiveness * params.learning_gain^net.iteration_count) / params.problem_space_complexity
@@ -161,8 +159,7 @@ function _cqin_phase3!(net::CQINNetwork, rng, params::CQINParams)
     prob = effectiveness * ps_factor * coev_factor
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
-        net.states[i] == CQIN_IMPLEMENTED || continue
-        net.schema_check_timer[i] += 1
+        net.states[i] == CQIN_AGREED || continue
         neighbors = shuffle!(rng, collect(net.adj[i]))
         for j in neighbors
             if net.states[j] == CQIN_AGREED
@@ -172,24 +169,16 @@ function _cqin_phase3!(net::CQINNetwork, rng, params::CQINParams)
             end
         end
     end
-    # Schema checks for implemented nodes
-    order2 = shuffle!(rng, collect(1:net.n_nodes))
-    for i in order2
-        net.states[i] == CQIN_IMPLEMENTED || continue
-        if net.schema_check_timer[i] > 0 && mod(net.schema_check_timer[i], params.schema_check_frequency) == 0
-            _cqin_schema_check!(net, rng, params, i, CQIN_IMPLEMENTED, CQIN_REVIEWED)
-        end
-    end
+    _cqin_advance_and_check!(net, rng, params, CQIN_AGREED, CQIN_IMPLEMENTED)
     return
 end
 
-# Phase 4: review (implemented → reviewed spread)
+# Phase 4: review (implemented nodes convert implemented neighbors → reviewed; schema check promotes implemented → reviewed)
 function _cqin_phase4!(net::CQINNetwork, rng, params::CQINParams)
     effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
-        net.states[i] == CQIN_REVIEWED || continue
-        net.schema_check_timer[i] += 1
+        net.states[i] == CQIN_IMPLEMENTED || continue
         neighbors = shuffle!(rng, collect(net.adj[i]))
         for j in neighbors
             if net.states[j] == CQIN_IMPLEMENTED
@@ -199,18 +188,11 @@ function _cqin_phase4!(net::CQINNetwork, rng, params::CQINParams)
             end
         end
     end
-    # Schema checks for reviewed nodes
-    order2 = shuffle!(rng, collect(1:net.n_nodes))
-    for i in order2
-        net.states[i] == CQIN_REVIEWED || continue
-        if net.schema_check_timer[i] > 0 && mod(net.schema_check_timer[i], params.schema_check_frequency) == 0
-            _cqin_schema_check!(net, rng, params, i, CQIN_REVIEWED, CQIN_ADJUSTED)
-        end
-    end
+    _cqin_advance_and_check!(net, rng, params, CQIN_IMPLEMENTED, CQIN_REVIEWED)
     return
 end
 
-# Phase 5: adjust (reviewed → adjusted spread, update signal)
+# Phase 5: adjust (reviewed nodes convert reviewed neighbors → adjusted; schema check promotes reviewed → adjusted)
 function _cqin_phase5!(net::CQINNetwork, rng, params::CQINParams)
     effectiveness = params.schema_share_effectiveness * params.learning_gain^net.iteration_count
     ps_factor = (params.problem_solving_effectiveness * params.learning_gain^net.iteration_count) / params.problem_space_complexity
@@ -218,8 +200,7 @@ function _cqin_phase5!(net::CQINNetwork, rng, params::CQINParams)
     prob = effectiveness * ps_factor * coev_factor
     order = shuffle!(rng, collect(1:net.n_nodes))
     for i in order
-        net.states[i] == CQIN_ADJUSTED || continue
-        net.schema_check_timer[i] += 1
+        net.states[i] == CQIN_REVIEWED || continue
         neighbors = shuffle!(rng, collect(net.adj[i]))
         for j in neighbors
             if net.states[j] == CQIN_REVIEWED
@@ -229,18 +210,7 @@ function _cqin_phase5!(net::CQINNetwork, rng, params::CQINParams)
             end
         end
     end
-    # Schema checks for adjusted nodes — also update signal
-    order2 = shuffle!(rng, collect(1:net.n_nodes))
-    for i in order2
-        net.states[i] == CQIN_ADJUSTED || continue
-        if net.schema_check_timer[i] > 0 && mod(net.schema_check_timer[i], params.schema_check_frequency) == 0
-            _cqin_schema_check!(net, rng, params, i, CQIN_ADJUSTED, CQIN_ADJUSTED)
-            # Signal update after schema check in phase 5
-            if net.states[i] == CQIN_ADJUSTED
-                net.signal = min(net.signal + params.signal_increment, params.signal_target)
-            end
-        end
-    end
+    _cqin_advance_and_check!(net, rng, params, CQIN_REVIEWED, CQIN_ADJUSTED)
     return
 end
 
@@ -283,6 +253,11 @@ function update!(::CQINGoSystem, world::World)
     for _ in 1:5
         _cqin_should_stop(net, params, CQIN_ADJUSTED) && break
         _cqin_phase5!(net, rng, params)
+    end
+
+    # Signal updates once per cycle at end of phase 5 if resistance is below cap
+    if count(==(CQIN_RESISTANT), net.states) < net.n_nodes * params.max_non_cooperating
+        net.signal = params.signal_base + params.signal_increment * net.iteration_count
     end
 
     _cqin_update_counts!(net, stats)
