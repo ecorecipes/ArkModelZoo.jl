@@ -1,5 +1,5 @@
 ---
-title: "Baby Sitting Coop"
+title: "Babysitting Coop"
 format:
   html:
     code-fold: true
@@ -17,27 +17,38 @@ format:
 
 ## Overview
 
-This vignette demonstrates the **Baby Sitting Coop** model implemented in [ArkModelZoo.jl](https://github.com/sdwfrost/ArkModelZoo.jl) using the Ark.jl ECS framework.
+**How does the money supply (scrip per household) govern nightly trading activity in a Capitol Hill–style babysitting cooperative?**
+
+Inspired by Sweeney & Sweeney's classic Capitol Hill Babysitting Co-op macroeconomic parable, this model simulates `co_op_size` households that exchange babysitting hours using internal scrip tokens, each starting with `initial_scrip`. On each simulated night (up to `max_ticks` = 365 × `years`), households decide whether they want to go out (`want_to_go_out_probability`, optionally modulated seasonally by `cycle_amplitude`) or volunteer to babysit (`want_to_sit_probability`), draw an outing duration around `mean_hours_out` from `hours_out_distribution`, and are randomly matched.
+
+Sittees pay sitters one scrip unit per hour watched; with `monthly_dues = 0.0` (the default), total scrip is strictly conserved at `co_op_size * initial_scrip` and households continue trading actively when scrip is adequate, whereas too little scrip triggers a liquidity crunch where families hoard tokens and stop going out.
+
+**Tracked outputs:**
+
+- **`total_scrip`**: sum of scrip balances across all cooperative households (conserved at 2,500 when `monthly_dues = 0.0`).
+- **`going_out_count`**: number of households successfully matched to go out on the current night.
+- **`sitting_count`**: number of households actively babysitting on the current night.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `co_op_size` | `Int` | `100` | co op size |
-| `initial_scrip` | `Float64` | `25.0` | initial scrip |
-| `mean_hours_out` | `Int` | `4` | mean hours out |
-| `want_to_go_out_probability` | `Float64` | `0.5` | want to go out probability |
-| `want_to_sit_probability` | `Float64` | `0.5` | want to sit probability |
-| `monthly_dues` | `Float64` | `0.6` | monthly dues |
-| `desired_times_out_reserve` | `Float64` | `0.0` | desired times out reserve |
-| `willing_to_sit_prob` | `Float64` | `0.0` | willing to sit prob |
-| `years` | `Int` | `10` | years |
-| `cycle_amplitude` | `Float64` | `0.0` | cycle amplitude |
-| `multiple_sitees` | `Bool` | `true` | multiple sitees |
-| `clear_sitter_market` | `Bool` | `false` | clear sitter market |
-| `auto_adjust` | `Bool` | `false` | auto adjust |
-| `hours_out_distribution` | `String` | `"uniform"` | hours out distribution |
-| `max_ticks` | `Int` | `3650` | 365 * years |
+| `co_op_size` | `Int` | `100` | Number of member households participating in the babysitting cooperative (households) |
+| `initial_scrip` | `Float64` | `25.0` | Starting babysitting scrip balance given to each cooperative member (scrip units) |
+| `mean_hours_out` | `Int` | `4` | Mean duration of a babysitting outing in hours (hours) |
+| `want_to_go_out_probability` | `Float64` | `0.5` | Baseline nightly probability that a co-op household wants to go out (0–1) |
+| `want_to_sit_probability` | `Float64` | `0.5` | Baseline nightly probability that a co-op household volunteers to babysit (0–1) |
+| `monthly_dues` | `Float64` | `0.0` | Scrip tax deducted from every co-op member each month (0.0 conserves total scrip; scrip/month) |
+| `desired_times_out_reserve` | `Float64` | `0.0` | Target scrip reserve measured in multiples of average evening outing cost (outings) |
+| `willing_to_sit_prob` | `Float64` | `0.0` | Additional probability of volunteering to sit when scrip falls below target reserve (0–1) |
+| `years` | `Int` | `10` | Duration of the babysitting co-op simulation in years (years) |
+| `cycle_amplitude` | `Float64` | `0.0` | Seasonal oscillation amplitude modulating going-out demand over the 365-day year (0–1) |
+| `multiple_sitees` | `Bool` | `true` | Whether a single sitter can watch multiple households' children in one evening (boolean) |
+| `clear_sitter_market` | `Bool` | `false` | Whether excess unmatched sitters and sittees undergo an additional market-clearing pass (boolean) |
+| `auto_adjust` | `Bool` | `false` | Whether the babysitting co-op dynamically adjusts willingness rules (boolean) |
+| `hours_out_distribution` | `String` | `"uniform"` | Probability distribution for evening outing length (`"uniform"` or `"poisson"`) |
+| `max_ticks` | `Int` | `3650` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -48,22 +59,24 @@ using ArkModelZoo
 _, trajectory = run_babysittingcoop()
 ```
 
+
 ## Time Series
 
-![Baby Sitting Coop time series](plot_timeseries.png){width=100%}
+![Babysitting Coop time series of total_scrip, going_out_count, sitting_count](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `total_scrip`, `going_out_count`, `sitting_count` for Babysitting Coop, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Babysitting Coop ensemble mean and SD of going_out_count](plot_ensemble.png){width=100%}
 
-![Baby Sitting Coop ensemble](plot_ensemble.png){width=100%}
+*Figure 2: Mean ± 1 SD of `going_out_count` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped at `>= 0` and any early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `co_op_size`.
+![Babysitting Coop sensitivity of going_out_count to initial_scrip](plot_sensitivity.png){width=100%}
 
-![Baby Sitting Coop sensitivity](plot_sensitivity.png){width=100%}
-
+*Figure 3: Effect of varying `initial_scrip` over `10.0`, `25.0`, `50.0` on `going_out_count` (mean across 5 random seeds per setting), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 
@@ -86,7 +99,7 @@ Base.@kwdef mutable struct BSitParams
     mean_hours_out::Int = 4
     want_to_go_out_probability::Float64 = 0.5
     want_to_sit_probability::Float64 = 0.5
-    monthly_dues::Float64 = 0.6
+    monthly_dues::Float64 = 0.0
     desired_times_out_reserve::Float64 = 0.0
     willing_to_sit_prob::Float64 = 0.0
     years::Int = 10

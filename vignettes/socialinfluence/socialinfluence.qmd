@@ -17,99 +17,22 @@ format:
 
 ## Overview
 
-### WHAT IS IT?
+**How does a growing social network evolve when every newcomer attaches to a uniformly chosen existing member and copies their trait?**
 
-In some networks, a few "hubs" have lots of connections, while everybody else only has a few. New network members prefer to make a connection to the more popular existing members.
+This minimal growing-network model (`src/socialinfluence/`) simulates social influence purely through uniform random attachment and trait copying. Its only configurable parameters are `max_ticks` and `seed`; every attachment decision selects an existing node uniformly at random.
 
-Such networks can be found in a surprisingly large range of real world situations, ranging from the connections between websites to the collaborations between actors.
+Initialization creates node 1 with a random binary color (1 = yellow or 2 = green), then adds node 2 linked to node 1 and copying node 1's color. On each subsequent tick up to `max_ticks`, one new agent is created, selects an existing `partner` uniformly at random from all current nodes, adds an undirected link to that partner, and adopts the partner's color. Because every newcomer copies an existing node's color starting from a monochromatic pair, the entire growing random recursive tree shares the initial color while tracking total influence events.
 
-In some other networks, actors prefer to connect to similar actors to onself.
+**Tracked output:**
 
-Such networks can be found in a surprisingly large range of real world situations as well, ranging from the connections between friends, collaborations, to hyperlink networks.
-
-This model generates these networks by a process of "preferential attachment" and "homophily" at the same time, testing whether preferential attachment and homophily mechanism work more dominant.
-
-### HOW IT WORKS
-
-The model starts with two nodes connected by an edge.
-
-At each step, a new node is added.  A new node picks an existing node to connect to.
-
-More specifically, a node's chance of being selected is directly proportional to the number of connections it already has, or its "degree." This is the mechanism which is called "preferential attachment."
-
-Alternatively, there is a homophily mechanism.That is, a new node picks an existing node to connect to, which has the same color with the new node.
-
-Depending on the probability whether preferential attachment is higher or homophily is higher, each links picks different new nodes from different mechanisms. If the probability of preferential attachment is higher, the actor has a higher probability to pick an existing popular node with high degrees, and the link between us is green. If the probability of homophily is higher, the actor has a higher probability to pick an existing similar node with the same color, then the link is set to be yellow
-
-### THINGS TO NOTICE
-
-The networks that result from running this model are often called "scale-free" or "power law" networks. These are networks in which the distribution of the number of connections of each node is not a normal distribution --- instead it follows what is a called a power law distribution.  Power law distributions are different from normal distributions in that they do not have a peak at the average, and they are more likely to contain extreme values (see Albert & Barabási 2002 for a further description of the frequency and significance of scale-free networks).  Barabási and Albert originally described this mechanism for creating networks, but there are other mechanisms of creating scale-free networks and so the networks created by the mechanism implemented in this model are referred to as Barabási scale-free networks.
-
-You can see the degree distribution of the network in this model by looking at the plots. The top plot is a histogram of the degree of each node.  The bottom plot shows the same data, but both axes are on a logarithmic scale.  When degree distribution follows a power law, it appears as a straight line on the log-log plot.  One simple way to think about power laws is that if there is one node with a degree distribution of 1000, then there will be ten nodes with a degree distribution of 100, and 100 nodes with a degree distribution of 10.
-
-### THINGS TO TRY
-
-Let the model run a little while.  How many nodes are "hubs", that is, have many connections?  How many have only a few?  Does some low degree node ever become a hub?  How often?
-
-Turn off the LAYOUT? switch and freeze the view to speed up the model, then allow a large network to form.  What is the shape of the histogram in the top plot?  What do you see in log-log plot? Notice that the log-log plot is only a straight line for a limited range of values.  Why is this?  Does the degree to which the log-log plot resembles a straight line grow as you add more nodes to the network?
-
-### EXTENDING THE MODEL
-
-Assign an additional attribute to each node.  Make the probability of attachment depend on this new attribute as well as on degree.  (A bias slider could control how much the attribute influences the decision.)
-
-Can the layout algorithm be improved?  Perhaps nodes from different hubs could repel each other more strongly than nodes from the same hub, in order to encourage the hubs to be physically separate in the layout.
-
-### NETLOGO FEATURES
-
-Nodes are turtle agents and edges are link agents. The model uses the ONE-OF primitive to chose a random link and the BOTH-ENDS primitive to select the two nodes attached to that link.
-
-The `layout-spring` primitive places the nodes, as if the edges are springs and the nodes are repelling each other.
-
-Though it is not used in this model, there exists a network extension for NetLogo that comes bundled with NetLogo, that has many more network primitives.
-
-### RELATED MODELS
-
-See other models in the Networks section of the Models Library, such as Giant Component.
-
-See also Network Example, in the Code Examples section.
-
-### CREDITS AND REFERENCES
-
-This model is based on:  
-Albert-László Barabási. Linked: The New Science of Networks, Perseus Publishing, Cambridge, Massachusetts, pages 79-92.
-
-For a more technical treatment, see:  
-Albert-László Barabási & Reka Albert. Emergence of Scaling in Random Networks, Science, Vol 286, Issue 5439, 15 October 1999, pages 509-512.
-
-Barabási's webpage has additional information at: http://www.nd.edu/~alb/
-
-The layout algorithm is based on the Fruchterman-Reingold layout algorithm.  More information about this algorithm can be obtained at: http://citeseer.ist.psu.edu/fruchterman91graph.html.
-
-For a model similar to the one described in the first suggested extension, please consult:  
-W. Brian Arthur, "Urban Systems and Historical Path-Dependence", Chapt. 4 in Urban systems and Infrastructure, J. Ausubel and R. Herman (eds.), National Academy of Sciences, Washington, D.C., 1988.
-
-### HOW TO CITE
-
-If you mention this model in a publication, we ask that you include these citations for the model itself and for the NetLogo software:
-
-* Wilensky, U. (2005).  NetLogo Preferential Attachment model.  http://ccl.northwestern.edu/netlogo/models/PreferentialAttachment.  Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-* Wilensky, U. (1999). NetLogo. http://ccl.northwestern.edu/netlogo/. Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-### COPYRIGHT AND LICENSE
-
-Copyright 2005 Uri Wilensky.
-
-![CC BY-NC-SA 3.0](http://i.creativecommons.org/l/by-nc-sa/3.0/88x31.png)
-
-This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 License.  To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/3.0/ or send a letter to Creative Commons, 559 Nathan Abbott Way, Stanford, California 94305, USA.
-
-Commercial licenses are also available. To inquire about commercial licenses, please contact Uri Wilensky at uri@northwestern.edu.
+- **`NumberInfluence`**: cumulative count of agents that have entered the network and been influenced (equals `2 + tick`).
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `max_ticks` | `Int` | `200` | max ticks |
+| `max_ticks` | `Int` | `200` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -120,16 +43,18 @@ using ArkModelZoo
 _, trajectory = run_socialinfluence()
 ```
 
+
 ## Time Series
 
-![Social Influence time series](plot_timeseries.png){width=100%}
+![Social Influence time series of NumberInfluence](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `NumberInfluence` for Social Influence, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Social Influence ensemble mean and SD of NumberInfluence](plot_ensemble.png){width=100%}
 
-![Social Influence ensemble](plot_ensemble.png){width=100%}
-
+*Figure 2: Mean ± 1 SD of `NumberInfluence` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped at `>= 0` and any early-terminating runs held at their final absorbing value.*
 
 ## Appendix: Source Code
 
@@ -143,7 +68,7 @@ This model is implemented in the [Ark.jl](https://github.com/sdwfrost/Ark.jl) En
 
 ### Parameters (`parameters.jl`)
 
-The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults match the original NetLogo model's slider settings.
+The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults correspond to the ArkModelZoo.jl implementation described in the Overview above.
 
 ```julia
 Base.@kwdef mutable struct SInflParams

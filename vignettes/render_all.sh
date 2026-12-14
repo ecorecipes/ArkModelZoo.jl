@@ -2,7 +2,7 @@
 # Render all ArkModelZoo.jl vignettes to HTML, PDF, and GFM Markdown.
 # Each model is rendered as a standalone document; outputs go next to the QMD.
 #
-# Prerequisites: run `julia --project=.. prerender.jl` first to generate plot PNGs.
+# Prerequisites: run `julia --project=vignettes vignettes/prerender.jl` from the repo root first to generate plot PNGs.
 #
 # Usage:
 #   ./render_all.sh                  # render all models, all formats

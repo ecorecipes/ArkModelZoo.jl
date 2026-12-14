@@ -1,4 +1,4 @@
-# Disinfobitstringnw
+# Disinformation Bitstring Network
 
 
 - [Overview](#overview)
@@ -16,27 +16,60 @@
 
 ## Overview
 
-This vignette demonstrates the **Disinfobitstringnw** model implemented
-in [ArkModelZoo.jl](https://github.com/sdwfrost/ArkModelZoo.jl) using
-the Ark.jl ECS framework.
+**How do elite broadcasts, peer-to-peer network sharing, influencer
+“trade-ups”, and rumor forgetting combine to circulate competing
+disinformation narratives?**
+
+This full bitstring disinformation model simulates `num_people` citizens
+(a fraction `frac_influencers` designated as influencers) connected on a
+`network_type` graph (`"preferential"`, `"small-world"`, or `"random"`)
+alongside a single elite broadcaster and a spatial receptivity map
+(`variant`, `initial_green_pct`). Each agent carries a binary bitstring
+of length `max_rumors` recording which rumors it currently knows.
+
+Every `model_rate_1_nth` ticks, non-elite agents act in shuffled order:
+adopting a novel rumor from the elite (`elite_influence`), adopting a
+rumor from informed network neighbors (`social_influence`), optionally
+creating a new rumor (`rumor_generation`), and forgetting known rumors
+(`dissipation_rate`). Influencers can also absorb rumors from regular
+neighbors (`trade_up_influence`) and feed them upward.
+
+**Tracked outputs:**
+
+- **`EliteHeard`**: cumulative number of novel rumor adoptions directly
+  from the elite broadcaster.
+- **`SocialHeard`**: cumulative number of novel rumor adoptions from
+  peer network neighbors.
+- **`TradedUp`**: cumulative number of times an influencer adopted a
+  rumor from a regular citizen.
+- **`Created`**: cumulative number of newly generated rumors.
 
 ## Parameters
 
-| Parameter            | Type      | Default          | Description        |
-|----------------------|-----------|------------------|--------------------|
-| `num_people`         | `Int`     | `100`            | num people         |
-| `frac_influencers`   | `Float64` | `0.1`            | frac influencers   |
-| `network_type`       | `String`  | `"preferential"` | network type       |
-| `network_density`    | `Float64` | `0.1`            | network density    |
-| `min_size`           | `Int`     | `1`              | min size           |
-| `neighborhood_size`  | `Int`     | `4`              | neighborhood size  |
-| `max_rumors`         | `Int`     | `10`             | max rumors         |
-| `elite_influence`    | `Float64` | `0.6`            | elite influence    |
-| `social_influence`   | `Float64` | `0.1`            | social influence   |
-| `trade_up_influence` | `Float64` | `0.1`            | trade up influence |
-| `rumor_generation`   | `Float64` | `0.05`           | rumor generation   |
-| `initial_green_pct`  | `Int`     | `50`             | initial green pct  |
-| `variant`            | `String`  | `"irregular"`    | variant            |
+| Parameter | Type | Default | Description |
+|----|----|----|----|
+| `num_people` | `Int` | `100` | Number of regular citizens in the disinformation network (agents) |
+| `frac_influencers` | `Float64` | `0.1` | Fraction of regular agents designated as high-influence hub nodes (0–1) |
+| `network_type` | `String` | `"preferential"` | Social graph topology (`"preferential"`, `"small-world"`, or `"random"`) |
+| `network_density` | `Float64` | `0.1` | Edge connection probability used when `network_type` is random (0–1) |
+| `min_size` | `Int` | `1` | Minimum degree parameter for preferential-attachment network generation (edges/node) |
+| `neighborhood_size` | `Int` | `4` | Initial ring degree used when `network_type` is small-world (neighbors) |
+| `max_rumors` | `Int` | `10` | Length of the binary rumor bitstring (maximum distinct rumors tracked; rumors) |
+| `elite_influence` | `Float64` | `0.6` | Per-tick probability that a citizen adopts a rumor broadcast by the elite source (0–1) |
+| `social_influence` | `Float64` | `0.1` | Per-tick probability multiplier governing rumor adoption from informed network neighbors (0–1) |
+| `trade_up_influence` | `Float64` | `0.1` | Probability that an influencer adopts a rumor from a regular neighbor (0–1) |
+| `rumor_generation` | `Float64` | `0.05` | Per-tick probability that an eligible agent creates a novel rumor (0–1) |
+| `initial_green_pct` | `Int` | `50` | Initial percentage of spatial patches initialized to the receptive elite-adoption state (%) |
+| `variant` | `String` | `"irregular"` | Spatial elite-receptivity map variant (`"irregular"`, `"homogenous"`, or `"uniform"`) |
+| `ticks_to_end` | `Int` | `3000` | Upper tick guard from the original NetLogo disinformation model (ticks) |
+| `model_rate_1_nth` | `Int` | `1` | Tick stride controlling how often rumor-update steps execute (every Nth tick; ticks) |
+| `heard_rumors_to_generate` | `Bool` | `true` | Whether an agent must have heard at least one rumor before generating a new one (boolean) |
+| `influencers_generate_rumors` | `Bool` | `false` | Whether designated influencer nodes are allowed to originate new rumors (boolean) |
+| `only_one_generates` | `Bool` | `true` | Whether at most one randomly chosen agent may originate a new rumor per tick (boolean) |
+| `only_one_forgets` | `Bool` | `false` | Whether at most one randomly chosen agent forgets a rumor per tick (boolean) |
+| `dissipation_rate` | `Float64` | `0.1` | Per-tick probability that an agent forgets a previously heard rumor (0–1) |
+| `max_ticks` | `Int` | `200` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -50,22 +83,29 @@ _, trajectory = run_disinfobitstringnw()
 ## Time Series
 
 <img src="plot_timeseries.png" style="width:100.0%"
-alt="Disinfobitstringnw time series" />
+alt="Disinformation Bitstring Network time series of EliteHeard, SocialHeard, TradedUp, Created" />
+
+*Figure 1: Default-parameter trajectory of `EliteHeard`, `SocialHeard`,
+`TradedUp`, `Created` for Disinformation Bitstring Network, generated by
+`vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard
-deviation.
-
 <img src="plot_ensemble.png" style="width:100.0%"
-alt="Disinfobitstringnw ensemble" />
+alt="Disinformation Bitstring Network ensemble mean and SD of EliteHeard" />
+
+*Figure 2: Mean ± 1 SD of `EliteHeard` across 10 stochastic replicates
+(seeds `1:10`), with error ribbons clamped at `>= 0` and any
+early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `num_people`.
-
 <img src="plot_sensitivity.png" style="width:100.0%"
-alt="Disinfobitstringnw sensitivity" />
+alt="Disinformation Bitstring Network sensitivity of EliteHeard to elite_influence" />
+
+*Figure 3: Effect of varying `elite_influence` over `0.2`, `0.6`, `0.9`
+on `EliteHeard` (mean across 5 random seeds per setting), generated by
+`vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 

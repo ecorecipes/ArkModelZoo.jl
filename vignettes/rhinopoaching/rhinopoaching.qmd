@@ -17,87 +17,41 @@ format:
 
 ## Overview
 
-### WHAT IS IT?
+**How do ranger patrols, poaching pressure, and patchy rough terrain affect rhino persistence in a stylized wildlife reserve?**
 
-This model explores the dynamic interaction between three agents involved in rhino poaching: rhinos, poachers, and rangers. The agents make decisions based on their environment and are also influenced by other agents. A population of rhino agents live inside a protected area and are moving around. Poachers try to find these rhino’s in order to kill them. Rangers try to find the poachers in order to capture them and ultimately prevent the rhino population from going extinct. The model can be used to identify optimal ranger strategies under varying environmental conditions, but also for studying various strategies that poachers may use to avoid detection or for successfully finding rhinos.
+This vignette documents ArkModelZoo.jl's independent stylized rhino-poaching model (`src/rhinopoaching/`), which simulates `num_rhinos` rhinos, `num_poachers` poachers, and `num_rangers` rangers on a `width` × `height` grid. At initialization, each cell receives random forage resources and binary terrain roughness (`roughness = 1.0` with probability `max_roughness`, otherwise `0.0`); the landscape is represented solely by forage abundance, binary roughness (0 or 1), and rhino activity traces.
 
-### HOW IT WORKS
+Each tick, forage regrows logistically on smooth cells at rate `resource_regrow_rate`, and rhino activity trails decay multiplicatively by `activity_decay`. Living rhinos leave activity traces, forage toward smooth cells within `rhino_forage_radius` weighted by `resource_weight` and home-range fidelity (`home_weight`), and reproduce with probability `rhino_reproduce_prob` up to `max_rhinos`. Poachers enter from reserve borders, track rhino signs within `poacher_detect_range`, and kill rhinos within `poacher_kill_range`. Rangers patrol from interior quadrants and arrest poachers within `ranger_detect_range`.
 
-**The world**
-The world is created by the "SETUP-PARK" button.
-The patches at the border of the world are colored black and represent the area outside the reserve. All other patches represent the protected area where a population of rhinos live. These patches contain a varying amount of resources (ranged from 0-1), roughness (ranged from 1-5), home range information (to which rhino does this patch belongs to) and finally signs of recent rhino, poacher and ranger activity. Resources can represent food, water or other features that are relevant to your species of interest. These resources are diffused to create more natural and realistic gradients. All patches have a resource regrowth rate. Some patches do not contain any resources, here called 'sandy areas'. The slider "SANDY-AREAS" gives you control over the percentage of patches with no resources. Roughness is also an umbrella term for features that may make an area less desirable or more difficult to move through (for example, mountains or dense vegetation). Agents moving through rough areas results the agent waiting an extra tick (slowing them down).By default all patches are equally “easy” to traverse with a roughness value of 1. Adding rough areas with the "ROUGH-AREAS" slider creates the specified amount of rough patches with the maximum value of 5 and a radius around it to smooth out the effect. All this information was combined into one variable named "patch attractiveness". This value is used to direct each agent's movement and described in more detail for each agent.
+**Tracked outputs:**
 
-There are several visualization options available from the "VISUALIZATION" drop-menu.
-The option RESOURCE_COLOURS visualizes the amount of resources available in each patch, colored by a shade of green. The higher the amount of resources, the more darker the shade of green. The patches with a resources value of 0 (the sandy patches) are colored brown.
-The option ROUGHNESS_COLORS visualizes all patches with a roughness value larger than 1 along a shade of red. Patches with a roughness value equal to 1 are visualized based on their resources.
-The option RHINO_HOME-RANGES shows how the rhino territories are distributed. The color of the patch is the same as the color of the rhino it belongs to. Please note that the rhino colors are randomly distributed so it may occur that two rhinos have the same color. The next section describes how home ranges are formed.
-
-**Rhinos**
-The rhino agents are created and put in place by the "SETUP-RHINOS" button.
-The number of rhino agents is determined by the NUM-RHINOS slider. Rhinos are randomly placed in the world. If another agent is within a radius of 10 patches, the rhino is moved to a random different patch without any agents within that radius. If none of the patches can for-fill that condition, the rhino will be placed on a random patch that is has not been taken yet. Each 1.5 patch in the rhino’s radius is added to its home range, and it expands when the rhino is moving. If a rhino was killed by poachers, all of its home range patches become unoccupied.
-The rhinos move by making a weighted decisions by based on the variables of its neighboring patches. The variables involved are the amount of resources, the roughness, and the distance to other rhinos. Each of these variables were scaled from 0 to 1 with 1 indicating the high preference. The variables are then summed and the divided by the sum of weights. The weights for the rhinos are "RESOURCE-WEIGHT", "ROUGHNESS-WEIGHT", "RHINO-AVOID-WEIGHT", and "GOAL-WEIGHT", and are adjustable in the interface. This information was stored in the variable ‘patch attractiveness’ that describes the overall attractiveness and hence the likelihood that the rhino will go to that patch. This was done by using the rnd:weighted-one-of function. To reduce the likelihood that rhinos will enter territories of other rhinos, the patch attractiveness of neighbors that belong to one of the other rhinos, are divided by 10. Once the rhino moved to one of the neighboring cells, it will consume 1% of the available resources.
-After moving to a new patch, the rhino will consume 1% of the resources (specified by the FORAGE-AMOUNT slider), add the patch to its territory and a 50% chance of leaving signs in that patch. The rhino will also remember and avoid the last 3 visited patches.
-
-**Poachers**
-Poachers are added by the SETUP-HUMANS procedure and placed at a random patch on one of the black border patches. The number of poachers in the world can be changed by using the "NUM-POACHERS" slider. The time available for hunting is specified by the "POACHER-TIME" slider. When time has run out, they will leave the park. The variables involved in poacher movement are signs of recent rhino activity, signs of ranger activity, roughness, resources, and distance to goal. The weights for poacher decision-making are "RANGER-AVOID-WEIGHT", "HUNT-RHINO-WEIGHT", "ROUGHNESS-WEIGHT", "RESOURCE-WEIGHT", and "GOAL-WEIGHT". Poachers check if there are rhinos within the "POACHER-VISION" radius. If so, the poacher will kill it, remove it from the world and move towards the nearest border patch. Poachers will lay low after successfully escaping the reserve (regardless if a rhino was killed or not). The lay low time was defined as twice the "POACHER-TIME" plus random 100. Poachers also have a 50% chance of leaving signs, whereas killing a rhino will leave permanent signs. Poachers remember patches where they killed rhinos as success sites, patches with recent-rhino-activity as good-sites, and patches with ranger activity as failure sites. The success and failure sites are used to plan new poaching trips and to determine where the poacher will enter the park next.
-
-**Rangers**
-The SETUP-HUMANS procedure also builds ranger camps and create rangers. The number of camps and rangers can be specified with the "NUM-CAMPS" and "NUM-RANGERS" slider respectively. Camps are put either randomly, at fixed locations or manually. This can be set from the "CAMP-PLACEMENT" drop-down menu (where "WE-DECIDE" is the manual option). Rangers sprout from camps and start their first patrol there. Rangers use movement rules similar to poachers, only their aim is to find poachers. Their movement is directed by goal distance and weight, rhino signs, poacher signs and roughness. This again accumulates into a patch attractiveness, allowing rangers to pick the highest relative attractiveness with a degree of randomness. The duration of each patrol is specified by the "PATROL-LENGTH" slider. When a ranger detects a poacher within the "RANGER-RADIUS" slider, the poacher was caught and removed from the world. Patches with poacher signs are remembered as risky areas whereas non-poaching sites are remembered as safe-areas. This information is used in the planning of the next patrols. Rangers also have a 50% chance of leaving signs. When the patrol-time ends, rangers move to the nearest camp or border patch and wait a number of ticks before going out again. Ranger agents have two strategies that can be specified from the "PATROL-TYPE" drop-down-menu. The "STANDARD-PATROL" is the weighted decision-making as described above. The "FENCE-PATROL" lets the ranger team moves along the border of the reserve and do not make weighted decisions. If the ranger enters a patch with poacher signs, the PATROL-LENGTH will be reset to 0, and from here makes weighted decisions similar to the STANDARD-PATROL strategy. This represents a so-called 'response time' that will take over when an illegal entry was detected.
-
-The signs of rhinos, poachers, and rangers will decrease in value over time. When it reaches 0, the signs are not visible for the agents.
-
-### THINGS TO NOTICE
-
-This is an abstract representation of a protected area. The units (patches and ticks) are an arbitrary measurement and don't map directly to real world time or space. This can only be done when this model is applied to a specific context or setting where one can define what one tick or patch means in the real world.
-
-### THINGS TO TRY
-
-The aim is to find ranger strategies that match the existing or realistic anti-poaching strategies, in order to keep as many rhinos alive as possible. It is important to make these ranger strategies realistic and practically feasible.
-How does adding more teams, longer patrols, influence the number of surviving rhinos? Is one strategy more effective than the other? What will happen if the rangers or poachers know better the whereabouts of the rhinos?
-
-### EXTENDING THE MODEL
-
-The strength of this general model and the behavioral rules is that they can be applied to any park or reserve and that one can make additional assumptions to better fit their specific setting. The model should be regarded as a first step to understand the wildlife crime and would only benefit from further improvements and extensions.
-Additional ranger strategies can be developed, added and tested in this model. This model focuses on active poaching (searching and shooting an animal), but passive poaching such as traps and snares can also be implemented and subsequently test which anti-poaching strategies work best for this poaching activity. 
-Also rangers and poachers may start learning more from one another (communication can lead to success and failure sites being shared), or the effect of corruption. 
-One may also try to change the environment to better represent a real-life national park or reserve by, for example, creating rivers or different types of habits.
-
-### NETLOGO FEATURES
-
-To allow for the random weighted decision rules for agent movement use: extensions [rnd]
-Allowing the use of: rnd:weighted-one-of
-
-### RELATED MODELS
-
-The wolf-sheep predation model and the mammoths model are similar as they look the dynamic interactions between two types of agents.
-Tuskless elephants is another model related to poaching.
-
-### CREDITS AND REFERENCES
-
-We would like to thank Michael Mäs and Andrew Lemieux for their support and help in building the model.
+- **`Rhinos`**: number of living rhinos remaining in the reserve.
+- **`Poachers`**: number of active (uncaught) poachers currently in the reserve.
+- **`TotalKilled`**: cumulative count of rhinos killed by poachers.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `width` | `Int` | `101` | width |
-| `height` | `Int` | `101` | height |
-| `num_rhinos` | `Int` | `20` | num rhinos |
-| `num_poachers` | `Int` | `10` | num poachers |
-| `num_rangers` | `Int` | `4` | num rangers |
-| `max_roughness` | `Float64` | `0.6` | fraction of rough terrain |
-| `sprout_delay_time` | `Int` | `500` | ticks before resource sprouts in rough cells |
-| `resource_regrow_rate` | `Float64` | `0.01` | logistic regrowth rate |
-| `rhino_reproduce_prob` | `Float64` | `0.01` | per-tick reproduction probability |
-| `poacher_detect_range` | `Float64` | `5.0` | poacher search radius for rhino signs |
-| `ranger_detect_range` | `Float64` | `3.0` | ranger detection radius for poachers |
-| `poacher_kill_range` | `Float64` | `2.0` | poacher kill radius for rhinos |
-| `rhino_forage_radius` | `Int` | `3` | neighbourhood search for foraging |
-| `activity_decay` | `Float64` | `0.99` | per-tick decay of rhino activity signs |
-| `home_weight` | `Float64` | `0.3` | weight of home-range fidelity |
-| `resource_weight` | `Float64` | `0.7` | weight of resource attraction |
-| `max_rhinos` | `Int` | `100` | pre-allocated capacity |
-| `max_ticks` | `Int` | `200` | max ticks |
+| `width` | `Int` | `101` | Horizontal width of the 2D landscape grid (patches) |
+| `height` | `Int` | `101` | Vertical height of the 2D landscape grid (patches) |
+| `num_rhinos` | `Int` | `70` | Initial number of rhinos foraging in the reserve (agents) |
+| `num_poachers` | `Int` | `4` | Number of poachers entering from the reserve boundary to hunt rhinos (agents) |
+| `num_rangers` | `Int` | `4` | Number of rangers patrolling the reserve interior to intercept poachers (agents) |
+| `max_roughness` | `Float64` | `0.6` | Fraction of landscape cells initialized as impassable rough terrain (roughness = 1; 0–1) |
+| `sprout_delay_time` | `Int` | `500` | Configured delay parameter for rough-terrain regrowth (ticks; reserved/unused in current systems) |
+| `resource_regrow_rate` | `Float64` | `0.01` | Logistic per-tick regrowth rate of forage resources on smooth patches (1/tick) |
+| `rhino_reproduce_prob` | `Float64` | `0.01` | Per-tick probability that an adult rhino produces an offspring up to `max_rhinos` (0–1) |
+| `poacher_detect_range` | `Float64` | `5.0` | Radius within which a poacher detects rhino activity signs on the grid (patches) |
+| `ranger_detect_range` | `Float64` | `3.0` | Radius within which a patrolling ranger detects and intercepts a poacher (patches) |
+| `poacher_kill_range` | `Float64` | `2.0` | Radius within which a hunting poacher can kill a rhino (patches) |
+| `rhino_forage_radius` | `Int` | `3` | Neighborhood search radius inspected by a foraging rhino each tick (patches) |
+| `activity_decay` | `Float64` | `0.99` | Multiplicative per-tick retention factor for rhino activity traces on the grid (0–1) |
+| `home_weight` | `Float64` | `0.3` | Relative weight of home-range fidelity in rhino foraging patch selection (dimensionless) |
+| `resource_weight` | `Float64` | `0.7` | Relative weight of local forage abundance in rhino movement selection (dimensionless) |
+| `max_rhinos` | `Int` | `100` | Pre-allocated population capacity cap for rhino births (rhinos) |
+| `max_ticks` | `Int` | `200` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -108,22 +62,24 @@ using ArkModelZoo
 _, trajectory = run_rhinopoaching()
 ```
 
+
 ## Time Series
 
-![Rhino Poaching time series](plot_timeseries.png){width=100%}
+![Rhino Poaching time series of Rhinos, Poachers, TotalKilled](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `Rhinos`, `Poachers`, `TotalKilled` for Rhino Poaching, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Rhino Poaching ensemble mean and SD of Rhinos](plot_ensemble.png){width=100%}
 
-![Rhino Poaching ensemble](plot_ensemble.png){width=100%}
+*Figure 2: Mean ± 1 SD of `Rhinos` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped at `>= 0` and any early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `width`.
+![Rhino Poaching sensitivity of Rhinos to num_poachers](plot_sensitivity.png){width=100%}
 
-![Rhino Poaching sensitivity](plot_sensitivity.png){width=100%}
-
+*Figure 3: Effect of varying `num_poachers` over `2`, `4`, `8` on `Rhinos` (mean across 5 random seeds per setting), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 
@@ -137,14 +93,14 @@ This model is implemented in the [Ark.jl](https://github.com/sdwfrost/Ark.jl) En
 
 ### Parameters (`parameters.jl`)
 
-The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults match the original NetLogo model's slider settings.
+The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults correspond to the ArkModelZoo.jl implementation described in the Overview above.
 
 ```julia
 Base.@kwdef mutable struct RhinoParams
     width::Int = 101
     height::Int = 101
-    num_rhinos::Int = 20
-    num_poachers::Int = 10
+    num_rhinos::Int = 70
+    num_poachers::Int = 4
     num_rangers::Int = 4
     max_roughness::Float64 = 0.6             # fraction of rough terrain
     sprout_delay_time::Int = 500             # ticks before resource sprouts in rough cells

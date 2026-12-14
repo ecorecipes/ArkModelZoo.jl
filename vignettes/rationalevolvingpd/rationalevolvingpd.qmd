@@ -1,5 +1,5 @@
 ---
-title: "Rational Evolving PD"
+title: "Rational Evolving Prisoner's Dilemma"
 format:
   html:
     code-fold: true
@@ -17,32 +17,42 @@ format:
 
 ## Overview
 
-This vignette demonstrates the **Rational Evolving PD** model implemented in [ArkModelZoo.jl](https://github.com/sdwfrost/ArkModelZoo.jl) using the Ark.jl ECS framework.
+**Can agents equipped with simple evolvable emotional payoff matrices and 4-neuron reinforcement memories evolve cooperation in a spatial Prisoner's Dilemma?**
+
+This evolutionary-learning model seeds `num_initial_people` agents onto a `grid_size` × `grid_size` toroidal lattice. Each agent carries four event neurons (`CC`, `CD`, `DC`, `DD`) initialized with imprint `1.0`, an internal emotional valuation matrix (`emo_CC`, `emo_CD`, `emo_DC`, `emo_DD`), and an energy reserve.
+
+Each tick, alive agents pair randomly with an adjacent Moore neighbor, decide whether to cooperate by weighting neuron imprints against their emotional valuations, collect objective energy payoffs (`payoff_CC..DD`), update neuron imprints with decay `forgetfulness`, and pay metabolic costs (`energy_cost_per_person`, `energy_cost_per_neuron`). Agents running out of energy die, while those reaching `people_birth_threshold` reproduce with mutated emotional traits (`relative_genetic_variation`).
+
+**Tracked outputs:**
+
+- **`NAlive`**: number of living agents currently on the lattice.
+- **`NNeurons`**: total number of active decision neurons summed across all living agents.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `grid_size` | `Int` | `51` | grid size |
-| `num_initial_people` | `Int` | `2000` | num initial people |
-| `people_birth_energy` | `Float64` | `12.0` | people birth energy |
-| `energy_cost_per_person` | `Float64` | `0.6` | energy cost per person |
-| `people_birth_threshold` | `Float64` | `36.0` | people birth threshold |
-| `relative_genetic_variation` | `Float64` | `50.0` | relative genetic variation |
-| `max_brain_size` | `Int` | `4` | max brain size |
-| `resource_competition` | `Float64` | `0.0` | resource competition |
-| `best_competition` | `Int` | `2` | best competition |
-| `forgetfulness` | `Float64` | `0.25` | forgetfulness |
-| `energy_cost_per_neuron` | `Float64` | `0.0` | energy cost per neuron |
-| `payoff_CC` | `Float64` | `3.0` | payoff CC |
-| `payoff_CD` | `Float64` | `0.0` | payoff CD |
-| `payoff_DC` | `Float64` | `5.0` | payoff DC |
-| `payoff_DD` | `Float64` | `1.0` | payoff DD |
-| `emo_CC` | `Float64` | `3.0` | emo CC |
-| `emo_CD` | `Float64` | `0.0` | emo CD |
-| `emo_DC` | `Float64` | `5.0` | emo DC |
-| `emo_DD` | `Float64` | `1.0` | emo DD |
-| `max_ticks` | `Int` | `100` | max ticks |
+| `grid_size` | `Int` | `51` | Side length of the square 2D simulation grid (patches) |
+| `num_initial_people` | `Int` | `2000` | Initial number of agents seeded onto the 51×51 Prisoner's Dilemma lattice (agents) |
+| `people_birth_energy` | `Float64` | `12.0` | Initial energy granted to a newborn agent upon reproduction (energy units) |
+| `energy_cost_per_person` | `Float64` | `0.6` | Baseline metabolic energy deducted per alive agent each tick (energy/tick) |
+| `people_birth_threshold` | `Float64` | `36.0` | Minimum energy required for an agent to reproduce onto an empty neighbor patch (energy units) |
+| `relative_genetic_variation` | `Float64` | `50.0` | Percentage mutation scale applied to offspring emotional payoff weights (%) |
+| `max_brain_size` | `Int` | `4` | Maximum number of decision neurons an agent can carry (neurons) |
+| `resource_competition` | `Float64` | `0.0` | Competition intensity factor scaling energy pressure among crowded agents (dimensionless) |
+| `best_competition` | `Int` | `2` | Number of top-performing neighbors considered during local reproduction (agents) |
+| `forgetfulness` | `Float64` | `0.25` | Exponential decay factor attenuating older neural imprints each tick (0–1) |
+| `energy_cost_per_neuron` | `Float64` | `0.0` | Metabolic energy deducted per tick for each active decision neuron (energy/tick) |
+| `payoff_CC` | `Float64` | `3.0` | Energy payoff earned by each player upon mutual cooperation (energy units) |
+| `payoff_CD` | `Float64` | `0.0` | Energy payoff earned by a cooperator paired with a defector (energy units) |
+| `payoff_DC` | `Float64` | `5.0` | Energy payoff earned by a defector paired with a cooperator (energy units) |
+| `payoff_DD` | `Float64` | `1.0` | Energy payoff earned by each player upon mutual defection (energy units) |
+| `emo_CC` | `Float64` | `3.0` | Internal emotional weight assigned to mutual cooperation (C, C) outcomes (emotion units) |
+| `emo_CD` | `Float64` | `0.0` | Internal emotional weight assigned to sucker (C, D) outcomes (emotion units) |
+| `emo_DC` | `Float64` | `5.0` | Internal emotional weight assigned to temptation (D, C) outcomes (emotion units) |
+| `emo_DD` | `Float64` | `1.0` | Internal emotional weight assigned to mutual defection (D, D) outcomes (emotion units) |
+| `max_ticks` | `Int` | `100` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -53,22 +63,24 @@ using ArkModelZoo
 _, trajectory = run_rationalevolvingpd()
 ```
 
+
 ## Time Series
 
-![Rational Evolving PD time series](plot_timeseries.png){width=100%}
+![Rational Evolving Prisoner's Dilemma time series of NAlive, NNeurons](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `NAlive`, `NNeurons` for Rational Evolving Prisoner's Dilemma, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Rational Evolving Prisoner's Dilemma ensemble mean and SD of NAlive](plot_ensemble.png){width=100%}
 
-![Rational Evolving PD ensemble](plot_ensemble.png){width=100%}
+*Figure 2: Mean ± 1 SD of `NAlive` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped at `>= 0` and any early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `num_initial_people`.
+![Rational Evolving Prisoner's Dilemma sensitivity of NAlive to energy_cost_per_person](plot_sensitivity.png){width=100%}
 
-![Rational Evolving PD sensitivity](plot_sensitivity.png){width=100%}
-
+*Figure 3: Effect of varying `energy_cost_per_person` over `0.3`, `0.6`, `1.0` on `NAlive` (mean across 5 random seeds per setting), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 

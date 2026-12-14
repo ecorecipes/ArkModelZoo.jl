@@ -2,13 +2,6 @@
 
 
 - [Overview](#overview)
-  - [WHAT IS IT?](#what-is-it)
-  - [HOW IT WORKS](#how-it-works)
-  - [THINGS TO NOTICE](#things-to-notice)
-  - [EXTENDING THE MODEL](#extending-the-model)
-  - [NETLOGO FEATURES](#netlogo-features)
-  - [HOW TO CITE](#how-to-cite)
-  - [COPYRIGHT AND LICENSE](#copyright-and-license)
 - [Parameters](#parameters)
 - [Source Code](#source-code)
 - [Time Series](#time-series)
@@ -23,135 +16,45 @@
 
 ## Overview
 
-### WHAT IS IT?
+**How can a colony of simple agents find short tours for the Travelling
+Salesman Problem (TSP) using only local pheromone trails and distance
+heuristics?**
 
-In this project, a colony of ants forages for food. Though each ant
-follows a set of simple rules, the colony as a whole acts in a
-sophisticated way.
+This model implements Marco Dorigo’s Ant System metaheuristic for the
+Travelling Salesman Problem, finding short closed routes through a set
+of cities. At initialization, `num_nodes` cities are placed at random
+integer coordinates in `1..coord_max` × `1..coord_max`, and pairwise
+edge costs are computed as the ceiling of Euclidean distance (at least
+1). Each edge begins with a small random pheromone level.
 
-### HOW IT WORKS
+Every tick, `num_ants` artificial ants each construct a complete
+Hamiltonian tour starting from a random city. At each step, an ant
+selects its next unvisited city $j$ from current city $i$ with
+probability proportional to
+$\tau_{ij}^{\alpha} \cdot (1 / c_{ij})^{\beta}$, where $\tau_{ij}$ is
+edge pheromone, $c_{ij}$ is edge cost, `as_alpha` ($\alpha$) weights
+pheromone trail intensity, and `as_beta` ($\beta$) weights the
+inverse-distance heuristic. After tour construction, global pheromone
+evaporates at rate `as_rho` ($\tau \leftarrow (1 - \rho)\tau$) and new
+pheromone inversely proportional to tour cost is deposited along edges.
 
-When an ant finds a piece of food, it carries the food back to the nest,
-dropping a chemical as it moves. When other ants “sniff” the chemical,
-they follow the chemical toward the food. As more ants carry food to the
-nest, they reinforce the chemical trail.
+**Tracked output:**
 
-### THINGS TO NOTICE
-
-The ant colony generally exploits the food source in order, starting
-with the food closest to the nest, and finishing with the food most
-distant from the nest. It is more difficult for the ants to form a
-stable trail to the more distant food, since the chemical trail has more
-time to evaporate and diffuse before being reinforced.
-
-Once the colony finishes collecting the closest food, the chemical trail
-to that food naturally disappears, freeing up ants to help collect the
-other food sources. The more distant food sources require a larger
-“critical number” of ants to form a stable trail.
-
-The consumption of the food is shown in a plot. The line colors in the
-plot match the colors of the food piles.
-
-### EXTENDING THE MODEL
-
-Try different placements for the food sources. What happens if two food
-sources are equidistant from the nest? When that happens in the real
-world, ant colonies typically exploit one source then the other (not at
-the same time).
-
-In this project, the ants use a “trick” to find their way back to the
-nest: they follow the “nest scent.” Real ants use a variety of different
-approaches to find their way back to the nest. Try to implement some
-alternative strategies.
-
-The ants only respond to chemical levels between 0.05 and 2. The lower
-limit is used so the ants aren’t infinitely sensitive. Try removing the
-upper limit. What happens? Why?
-
-In the `uphill-chemical` procedure, the ant “follows the gradient” of
-the chemical. That is, it “sniffs” in three directions, then turns in
-the direction where the chemical is strongest. You might want to try
-variants of the `uphill-chemical` procedure, changing the number and
-placement of “ant sniffs.”
-
-### NETLOGO FEATURES
-
-The built-in `diffuse` primitive lets us diffuse the chemical easily
-without complicated code.
-
-The primitive `patch-right-and-ahead` is used to make the ants smell in
-different directions without actually turning.
-
-### HOW TO CITE
-
-If you mention this model or the NetLogo software in a publication, we
-ask that you include the citations below.
-
-For the model itself:
-
-- Wilensky, U. (1997). NetLogo Ants model.
-  http://ccl.northwestern.edu/netlogo/models/Ants. Center for Connected
-  Learning and Computer-Based Modeling, Northwestern University,
-  Evanston, IL.
-
-Please cite the NetLogo software as:
-
-- Wilensky, U. (1999). NetLogo. http://ccl.northwestern.edu/netlogo/.
-  Center for Connected Learning and Computer-Based Modeling,
-  Northwestern University, Evanston, IL.
-
-### COPYRIGHT AND LICENSE
-
-Copyright 1997 Uri Wilensky.
-
-![CC BY-NC-SA
-3.0](http://ccl.northwestern.edu/images/creativecommons/byncsa.png)
-
-This model is licensed under the Creative Commons
-Attribution-NonCommercial-ShareAlike 3.0 License. To view a copy of this
-license, visit https://creativecommons.org/licenses/by-nc-sa/3.0/ or
-send a letter to Creative Commons, 559 Nathan Abbott Way, Stanford,
-California 94305, USA.
-
-NetLogo itself is free software for non-commercial use under the terms
-of the GNU General Public License ([see full license information
-here](https://ccl.northwestern.edu/netlogo/docs/copyright.html)).
-
-To inquire about commercial licenses for either NetLogo or specific
-models from the models library, please contact
-netlogo-commercial-admin@ccl.northwestern.edu.
-
-This model was created as part of the project: CONNECTED MATHEMATICS:
-MAKING SENSE OF COMPLEX PHENOMENA THROUGH BUILDING OBJECT-BASED PARALLEL
-MODELS (OBPML). The project gratefully acknowledges the support of the
-National Science Foundation (Applications of Advanced Technologies
-Program) – grant numbers RED \#9552950 and REC \#9632612.
-
-This model was developed at the MIT Media Lab using CM StarLogo. See
-Resnick, M. (1994) “Turtles, Termites and Traffic Jams: Explorations in
-Massively Parallel Microworlds.” Cambridge, MA: MIT Press. Adapted to
-StarLogoT, 1997, as part of the Connected Mathematics Project.
-
-This model was converted to NetLogo as part of the projects:
-PARTICIPATORY SIMULATIONS: NETWORK-BASED DESIGN FOR SYSTEMS LEARNING IN
-CLASSROOMS and/or INTEGRATED SIMULATION AND MODELING ENVIRONMENT. The
-project gratefully acknowledges the support of the National Science
-Foundation (REPP & ROLE programs) – grant numbers REC \#9814682 and
-REC-0126227. Converted from StarLogoT to NetLogo, 1998.
-
-<!-- 1997 1998 MIT -->
+- **`BestTourCost`**: the shortest total closed-tour length discovered
+  across all ants up to the current tick (non-increasing over time).
 
 ## Parameters
 
-| Parameter   | Type      | Default | Description |
-|-------------|-----------|---------|-------------|
-| `num_nodes` | `Int`     | `10`    | num nodes   |
-| `num_ants`  | `Int`     | `15`    | num ants    |
-| `as_alpha`  | `Float64` | `1.0`   | as alpha    |
-| `as_beta`   | `Float64` | `5.0`   | as beta     |
-| `as_rho`    | `Float64` | `0.5`   | as rho      |
-| `coord_max` | `Int`     | `8`     | coord max   |
-| `max_ticks` | `Int`     | `100`   | max ticks   |
+| Parameter | Type | Default | Description |
+|----|----|----|----|
+| `num_nodes` | `Int` | `10` | Number of cities (vertices) in the Travelling Salesman graph (nodes) |
+| `num_ants` | `Int` | `15` | Number of artificial ants constructing complete TSP tours each iteration (ants) |
+| `as_alpha` | `Float64` | `1.0` | Exponent weighting pheromone trail intensity in ant transition probabilities (dimensionless) |
+| `as_beta` | `Float64` | `5.0` | Exponent weighting inverse-distance heuristic desirability in ant transition probabilities (dimensionless) |
+| `as_rho` | `Float64` | `0.5` | Pheromone evaporation rate applied to all edges each iteration (0–1) |
+| `coord_max` | `Int` | `8` | Maximum integer coordinate value for placing TSP cities on a 1..coord_max square (grid units) |
+| `max_ticks` | `Int` | `100` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -165,22 +68,28 @@ _, trajectory = run_antsystem()
 ## Time Series
 
 <img src="plot_timeseries.png" style="width:100.0%"
-alt="Ant System TSP time series" />
+alt="Ant System TSP time series of BestTourCost" />
+
+*Figure 1: Default-parameter trajectory of `BestTourCost` for Ant System
+TSP, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard
-deviation.
-
 <img src="plot_ensemble.png" style="width:100.0%"
-alt="Ant System TSP ensemble" />
+alt="Ant System TSP ensemble mean and SD of BestTourCost" />
+
+*Figure 2: Mean ± 1 SD of `BestTourCost` across 10 stochastic replicates
+(seeds `1:10`), with error ribbons clamped at `>= 0` and any
+early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `num_nodes`.
-
 <img src="plot_sensitivity.png" style="width:100.0%"
-alt="Ant System TSP sensitivity" />
+alt="Ant System TSP sensitivity of BestTourCost to as_beta" />
+
+*Figure 3: Effect of varying `as_beta` over `1.0`, `5.0`, `10.0` on
+`BestTourCost` (mean across 5 random seeds per setting), generated by
+`vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 
@@ -201,8 +110,8 @@ role:
 ### Parameters (`parameters.jl`)
 
 The parameter struct uses `@kwdef` so that every field has a default
-value and can be overridden by keyword. These defaults match the
-original NetLogo model’s slider settings.
+value and can be overridden by keyword. These defaults correspond to the
+ArkModelZoo.jl implementation described in the Overview above.
 
 ``` julia
 Base.@kwdef mutable struct AntSystemParams

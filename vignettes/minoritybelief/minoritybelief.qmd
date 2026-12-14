@@ -1,5 +1,5 @@
 ---
-title: "Minority Belief Spread"
+title: "Minority Belief"
 format:
   html:
     code-fold: true
@@ -17,67 +17,26 @@ format:
 
 ## Overview
 
-### WHAT IS IT?
+**How large a committed minority is needed to tip a Barabási–Albert social network into adopting a new belief?**
 
-This model tries to explore the spread of a belief from a minority to the majority, through a social network. It is inspired by the article "Minority Rules: Scientists Discover Tipping Point for the Spread of Ideas" at https://news.rpi.edu/luwakkey/2902. 
+This model explores minority-driven opinion tipping on a scale-free social network. At setup, `number_turtles` agents are connected by an undirected Barabási–Albert preferential-attachment graph (`_mbelief_build_ba_network!` in `src/minoritybelief/systems.jl`), where each newly added node links to an existing node with probability proportional to degree. A fraction `percentage_of_believers` of nodes are initialized as committed ("constant") minority believers holding belief `2` (magenta); the remaining open-minded agents begin at belief `0` (cyan).
 
-Mainly, it tries to identify the tipping point reprensented by a critical percentage of initial believers, who are people with a new unshakable belief. This percentage have to be around 10% according to the article.
+Each tick, agents speak to and listen from their network neighbors. Committed believers nudge open-minded neighbors upward in belief (`0 → 1` yellow, `1 → 2` magenta) with probability `0.1` per link, while open-minded listeners occasionally sample neighbors' beliefs (probability `0.04`) and shift incrementally toward `0` or `2`. Because hubs in a Barabási–Albert network have many links, converting or seeding well-connected nodes strongly accelerates consensus.
 
-### HOW IT WORKS
+**Tracked outputs:**
 
-Every agent holds a belief, some of them have a constant new belief and the others are open to change their opinion. Then each time step (tick), agents will SPEAK and LISTEN to their neighbors, trying to exchange their opinions.
-
-For this, we have the turtles-own property BELIEF to represent their opinion. 
-
-- BELIEF = 0 -> means old opinion -> color WHITE
--  BELIEF = 1 -> means both of the two points of view -> color YELLOW
--  BELIEF = 2 -> means new opinion -> color MAGENTA
-
-Each time step, agents will randomely SPEAK and LISTEN to their neighbors.
-
-There are two kinds of agents : 
-
--  CONSTANTS : are those who holds the minority fixed opinion
--  OPENS : are those who are able to change their opinion
-
-Interactions are : 
-
-- SPEAK : the current turtle will try to convince their neighbors (if they are OPENS), to to adopt its opinion, either by incrementing or by decrementing the value of BELIEF.
-
-- LISTEN : the current turtle (if it is OPEN) will try the change its own opinion according to its neighbors belief.
-
-The envirnment is a social network, and some of its parameters as the number of nodes and its type are set by the user.
-
-### THINGS TO NOTICE
-
-The model can show two types of behavior depending on the initial parameters : 
-
-- the minority belief can spread to the majority within a reasonnable time 
-- the minority will not reach the majority in limited period of time
-
-Also the Small-world network illustrates a tipping point around 10%.
-
-### THINGS TO TRY
-
-Try to explore the model with a total number of turtles equal to 200, for percentage like 5% and 14%, using the small-world network.
-
-### EXTENDING THE MODEL
-
-The model can be extended to model the co-existence of two types of constant believers, who will try to convince the rest of the population.
-
-### CREDITS AND REFERENCES
-
-By Thouraya BCHIR / tbchir@gmail.com 
-
-Main ideas are from the article @  https://news.rpi.edu/luwakkey/2902
+- **`n_magenta`**: number of agents currently holding belief `2` (committed and converted minority-belief holders).
+- **`n_yellow`**: number of open-minded agents in the intermediate undecided belief state (`1`).
+- **`n_cyan`**: number of open-minded agents holding the initial majority belief (`0`).
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `number_turtles` | `Int` | `200` | number turtles |
-| `percentage_of_believers` | `Float64` | `0.14` | percentage of believers |
-| `max_ticks` | `Int` | `500` | max ticks |
+| `number_turtles` | `Int` | `200` | Total number of nodes in the Barabási–Albert belief network (agents) |
+| `percentage_of_believers` | `Float64` | `0.14` | Fraction of network nodes initialized as committed (constant) minority believers (0–1) |
+| `max_ticks` | `Int` | `500` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -88,22 +47,24 @@ using ArkModelZoo
 _, trajectory = run_minoritybelief()
 ```
 
+
 ## Time Series
 
-![Minority Belief Spread time series](plot_timeseries.png){width=100%}
+![Minority Belief time series of n_magenta, n_yellow, n_cyan](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `n_magenta`, `n_yellow`, `n_cyan` for Minority Belief, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Minority Belief ensemble mean and SD of n_magenta](plot_ensemble.png){width=100%}
 
-![Minority Belief Spread ensemble](plot_ensemble.png){width=100%}
+*Figure 2: Mean ± 1 SD of `n_magenta` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped at `>= 0` and any early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `number_turtles`.
+![Minority Belief sensitivity of n_magenta to percentage_of_believers](plot_sensitivity.png){width=100%}
 
-![Minority Belief Spread sensitivity](plot_sensitivity.png){width=100%}
-
+*Figure 3: Effect of varying `percentage_of_believers` over `0.05`, `0.14`, `0.25` on `n_magenta` (mean across 5 random seeds per setting), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 
