@@ -18,31 +18,44 @@ end
 
 function _bullwhip_predict_linear(demand_log::Vector{Float64})
     n = length(demand_log)
-    if n == 0
-        return 0.0
-    elseif n == 1
-        return demand_log[1]
-    else
-        # Simple linear extrapolation from last two values
-        return demand_log[end] + (demand_log[end] - demand_log[end - 1])
+    n == 0 && return 0.0
+    n == 1 && return demand_log[1]
+    # OLS linear regression over full demand log (matching NetLogo matrix:forecast-linear-growth)
+    t_mean = 0.5 * (n + 1)
+    y_mean = sum(demand_log) / n
+    num = 0.0
+    den = 0.0
+    for t in 1:n
+        dt = t - t_mean
+        num += dt * (demand_log[t] - y_mean)
+        den += dt * dt
     end
+    slope = den > 0 ? num / den : 0.0
+    intercept = y_mean - slope * t_mean
+    return intercept + slope * (n + 1)
 end
 
 function _bullwhip_predict_continuous(demand_log::Vector{Float64})
     n = length(demand_log)
-    if n == 0
-        return 0.0
-    elseif n == 1
-        return demand_log[1]
-    else
-        # Exponential growth extrapolation from last two values
-        if demand_log[end - 1] > 0 && demand_log[end] > 0
-            ratio = demand_log[end] / demand_log[end - 1]
-            return demand_log[end] * ratio
-        else
-            return demand_log[end] + (demand_log[end] - demand_log[end - 1])
+    n == 0 && return 0.0
+    n == 1 && return demand_log[1]
+    # OLS log-linear regression over positive demand log (matching matrix:forecast-continuous-growth)
+    if all(>(0.0), demand_log)
+        t_mean = 0.5 * (n + 1)
+        ly = [log(v) for v in demand_log]
+        ly_mean = sum(ly) / n
+        num = 0.0
+        den = 0.0
+        for t in 1:n
+            dt = t - t_mean
+            num += dt * (ly[t] - ly_mean)
+            den += dt * dt
         end
+        slope = den > 0 ? num / den : 0.0
+        intercept = ly_mean - slope * t_mean
+        return exp(clamp(intercept + slope * (n + 1), -50.0, 50.0))
     end
+    return _bullwhip_predict_linear(demand_log)
 end
 
 # --- Systems ---
@@ -62,9 +75,9 @@ function initialize!(::InitBullwhipSystem, world::World)
     state.order_to_retailer = [_bullwhip_order_chooser(rng, params.max_purchase) for _ in 1:nc]
     state.lucky_number = zeros(Int, nc)
 
-    # Compute initial stocks and buffers
-    stocks = nc * (rand(rng) * params.max_purchase * 0.5 + 1)
-    buffers = nc * rand(rng) * params.max_purchase * 0.5
+    # NetLogo setup never calls setup-globals, so STOCKS and BUFFERS start at 0
+    stocks = 0.0
+    buffers = 0.0
 
     # Retailer 1 (continuous growth)
     state.r1_stock = stocks
@@ -84,9 +97,9 @@ function initialize!(::InitBullwhipSystem, world::World)
     state.r2_prediction_log = Float64[]
     state.r2_order_to_wholesaler = 0.0
 
-    # Wholesaler
-    state.w_stock = stocks * 2
-    state.w_buffer = buffers * 2
+    # Wholesaler (1x stocks, matching STOCKS * count retailers / count wholesalers = 1x)
+    state.w_stock = stocks
+    state.w_buffer = buffers
     state.w_backorder = 0.0
     state.w_demand_log = Float64[]
     state.w_prediction = 0.0
@@ -152,15 +165,17 @@ function update!(::BullwhipStepSystem, world::World)
     push!(state.r1_demand_log, demand)
     push!(state.r2_demand_log, demand)
 
-    # --- Retailer predictions ---
-    state.r1_prediction = _bullwhip_predict_continuous(state.r1_demand_log)
-    push!(state.r1_prediction_log, state.r1_prediction)
+    # --- Retailer predictions (only updated when ticks mod 3 == 0) ---
+    tick_now = get_resource(world, Tick).tick
+    if tick_now % 3 == 0
+        state.r1_prediction = _bullwhip_predict_continuous(state.r1_demand_log)
+        push!(state.r1_prediction_log, state.r1_prediction)
 
-    state.r2_prediction = _bullwhip_predict_linear(state.r2_demand_log)
-    push!(state.r2_prediction_log, state.r2_prediction)
+        state.r2_prediction = _bullwhip_predict_linear(state.r2_demand_log)
+        push!(state.r2_prediction_log, state.r2_prediction)
+    end
 
-    # --- Update retailer 1 inventory ---
-    state.r1_order_to_wholesaler = 0.0
+    # --- Update retailer 1 inventory (keep previous order_to_wholesaler if no branch sets it) ---
     d1 = state.r1_demand_log[end]
     if (d1 + state.r1_backorder) > state.r1_stock
         state.r1_backorder = d1 - state.r1_stock
@@ -183,8 +198,7 @@ function update!(::BullwhipStepSystem, world::World)
         state.r1_stock += state.r1_order_to_wholesaler + extra
     end
 
-    # --- Update retailer 2 inventory ---
-    state.r2_order_to_wholesaler = 0.0
+    # --- Update retailer 2 inventory (keep previous order_to_wholesaler if no branch sets it) ---
     d2 = state.r2_demand_log[end]
     if (d2 + state.r2_backorder) > state.r2_stock
         state.r2_backorder = d2 - state.r2_stock
@@ -207,16 +221,17 @@ function update!(::BullwhipStepSystem, world::World)
         state.r2_stock += state.r2_order_to_wholesaler + extra
     end
 
-    # --- Update wholesaler demand log ---
-    w_demand = state.r1_order_to_wholesaler + state.r2_order_to_wholesaler
+    # --- Update wholesaler demand log (NetLogo: sum [order_to_wholesaler] of retailers only) ---
+    w_demand = state.r1_order_to_wholesaler
     push!(state.w_demand_log, w_demand)
 
-    # --- Wholesaler prediction ---
-    state.w_prediction = _bullwhip_predict_linear(state.w_demand_log)
-    push!(state.w_prediction_log, state.w_prediction)
+    # --- Wholesaler prediction (only updated when ticks mod 3 == 0) ---
+    if tick_now % 3 == 0
+        state.w_prediction = _bullwhip_predict_linear(state.w_demand_log)
+        push!(state.w_prediction_log, state.w_prediction)
+    end
 
-    # --- Update wholesaler inventory ---
-    state.w_order_to_distributor = 0.0
+    # --- Update wholesaler inventory (keep previous order_to_distributor if no branch sets it) ---
     wd = state.w_demand_log[end]
     if (wd + state.w_backorder) > state.w_stock
         state.w_backorder = wd - state.w_stock
@@ -239,17 +254,12 @@ function update!(::BullwhipStepSystem, world::World)
         state.w_stock += state.w_order_to_distributor + extra
     end
 
-    # --- Update distributor demand log ---
+    # --- Update distributor demand log (distributor never forecasts in source; keeps 0.0) ---
     push!(state.d_demand_log, state.w_order_to_distributor)
 
-    # --- Distributor prediction ---
-    state.d_prediction = _bullwhip_predict_linear(state.d_demand_log)
-    push!(state.d_prediction_log, state.d_prediction)
-
-    # --- Customers update frequency and orders ---
+    # --- Customers update frequency only (order_to_retailer stays fixed from setup) ---
     for i in 1:nc
         state.frequency[i] = _bullwhip_frequency_chooser(rng)
-        state.order_to_retailer[i] = _bullwhip_order_chooser(rng, params.max_purchase)
     end
     return
 end

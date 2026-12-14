@@ -4,7 +4,7 @@ Base.@kwdef mutable struct BSitParams
     mean_hours_out::Int = 4
     want_to_go_out_probability::Float64 = 0.5
     want_to_sit_probability::Float64 = 0.5
-    monthly_dues::Float64 = 0.6
+    monthly_dues::Float64 = 0.0
     desired_times_out_reserve::Float64 = 0.0
     willing_to_sit_prob::Float64 = 0.0
     years::Int = 10

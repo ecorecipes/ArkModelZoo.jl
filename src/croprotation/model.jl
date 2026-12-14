@@ -11,6 +11,13 @@ function croprotation_systems()
     )
 end
 
+"""
+    croprotation_model(params::CRParams = CRParams())
+
+Independent stylized crop-rotation variant implemented in ArkModelZoo (not a verbatim port
+of the NetLogo `crop_rotation` model; uses its own crop parameter table, nitrogen fixation
+accounting, immediate replanting, and simplified rule set).
+"""
 function croprotation_model(params::CRParams = CRParams())
     world = croprotation_world()
     _add_standard_resources!(world, params)

@@ -55,21 +55,25 @@ function initialize!(::InitPMktSystem, world::World)
 end
 
 # --- Adoption helper ---
-# NetLogo random-float(N): N<0 → uniform in (N,0); N>0 → uniform in [0,N)
+# NetLogo random-float(N): N<0 → uniform in (N,0]; N>0 → uniform in [0,N)
 function _pmkt_try_adopt!(
         rng, net::PMktNetwork, i::Int,
         frac::Float64, valore::Float64, is_apple::Bool
     )
-    frac <= 0.0 && return
+    frac <= 0.0 && return false
     prob = frac * 0.5
     rn = rand(rng) * valore          # negative when valore < 0
-    return if rn < prob
+    if rn < prob
         if is_apple
             net.buy_apple[i] = true
+            net.buy_samsung[i] = false
         else
             net.buy_samsung[i] = true
+            net.buy_apple[i] = false
         end
+        return true
     end
+    return false
 end
 
 # --- Main go procedure ---
@@ -95,16 +99,18 @@ function update!(::PMktGoSystem, world::World)
     for i in order
         r = rand(rng)
         if r < 0.02
-            # Random adoption (2 %): coin-flip product
+            # Random adoption (2 %): coin-flip product, clearing the other brand
             if rand(rng) < 0.5
                 net.buy_apple[i] = true
+                net.buy_samsung[i] = false
             else
                 net.buy_samsung[i] = true
+                net.buy_apple[i] = false
             end
             continue
         end
 
-        # Neighbour influence (98 %)
+        # Neighbour influence (98 %): try second brand only if the first attempt fails
         neighbors = net.adj[i]
         total_neighbors = length(neighbors)
         total_neighbors == 0 && continue
@@ -116,18 +122,18 @@ function update!(::PMktGoSystem, world::World)
         samsung_frac = samsung_nbrs / total_neighbors
 
         if apple_frac > samsung_frac
-            _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true)
-            _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false)
+            _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true) ||
+                _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false)
         elseif samsung_frac > apple_frac
-            _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false)
-            _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true)
+            _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false) ||
+                _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true)
         else
             if rand(rng) < 0.5
-                _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true)
-                _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false)
+                _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true) ||
+                    _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false)
             else
-                _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false)
-                _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true)
+                _pmkt_try_adopt!(rng, net, i, samsung_frac, valore_samsung, false) ||
+                    _pmkt_try_adopt!(rng, net, i, apple_frac, valore_apple, true)
             end
         end
     end

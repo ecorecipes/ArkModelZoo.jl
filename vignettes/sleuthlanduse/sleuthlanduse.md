@@ -1,9 +1,12 @@
-# Sleuth LandUse
+# Sleuth Land Use
 
 
 - [Overview](#overview)
 - [Parameters](#parameters)
 - [Source Code](#source-code)
+- [Time Series](#time-series)
+- [Ensemble Runs](#ensemble-runs)
+- [Parameter Sensitivity](#parameter-sensitivity)
 - [Appendix: Source Code](#appendix-source-code)
   - [Parameters (`parameters.jl`)](#parameters-parametersjl)
   - [Components (`components.jl`)](#components-componentsjl)
@@ -13,32 +16,110 @@
 
 ## Overview
 
-This vignette demonstrates the **Sleuth LandUse** model implemented in
-[ArkModelZoo.jl](https://github.com/sdwfrost/ArkModelZoo.jl) using the
-Ark.jl ECS framework.
+**How do political lobbying, spontaneous dispersion, and edge spread
+govern urban sprawl across a multi-county GIS landscape?**
+
+This agent-based land-use port of SLEUTH loads four ESRI ASCII (`.asc`)
+rasters (`urbandclr3.asc`, `countyls.asc`, `excludedlr.asc`,
+`rasterroad.asc`) from `data_dir` and resamples them onto a `grid_width`
+× `grid_height` grid tracking urban/rural status, county IDs, protected
+excluded zones, and road corridors.
+
+Each tick (up to `max_ticks` / `rounds`), the model attempts spontaneous
+urbanization governed by `dispersion` and spreads newly urbanized seeds
+to available Moore neighbors governed by `newspread`, followed by
+edge-growth urbanization on available patches bordering at least three
+already-urbanized neighbors governed by `spread`—with local anti-sprawl
+tax resistance modulated by `lobby`.
+
+**Tracked outputs:**
+
+- **`UrbanTotal`**: total count of urbanized grid patches across all
+  counties.
+- **`PctUrban`**: fraction of total non-excluded land area currently
+  urbanized (0 to 1).
+- **`Concentration`**: Herfindahl–Hirschman spatial concentration index
+  of urban shares across counties (0 to 1).
 
 ## Parameters
 
-| Parameter     | Type      | Default | Description |
-|---------------|-----------|---------|-------------|
-| `data_dir`    | `String`  | `"."`   | data dir    |
-| `lobby`       | `Float64` | `1.0`   | lobby       |
-| `dispersion`  | `Float64` | `52.0`  | dispersion  |
-| `newspread`   | `Float64` | `55.0`  | newspread   |
-| `spread`      | `Float64` | `26.0`  | spread      |
-| `rounds`      | `Int`     | `50`    | rounds      |
-| `grid_width`  | `Int`     | `753`   | grid width  |
-| `grid_height` | `Int`     | `753`   | grid height |
-| `max_ticks`   | `Int`     | `50`    | max ticks   |
+| Parameter | Type | Default | Description |
+|----|----|----|----|
+| `data_dir` | `String` | `"."` | Directory path containing the model’s required ESRI ASCII (.asc) raster layers (filesystem path) |
+| `lobby` | `Float64` | `1.0` | Political lobbying strength reducing anti-sprawl land-use tax barriers (dimensionless) |
+| `dispersion` | `Float64` | `52.0` | SLEUTH spontaneous-growth dispersion coefficient governing random urbanization (0–100 scale) |
+| `newspread` | `Float64` | `55.0` | SLEUTH new-spreading-center probability for urbanizing neighbors of a spontaneous seed (0–100 scale) |
+| `spread` | `Float64` | `26.0` | SLEUTH edge-growth coefficient controlling urbanization next to existing urban patches (0–100 scale) |
+| `rounds` | `Int` | `50` | Configured urban-growth horizon for SLEUTH simulation steps (ticks) |
+| `grid_width` | `Int` | `753` | Horizontal width of the 2D simulation grid (patches) |
+| `grid_height` | `Int` | `753` | Vertical height of the 2D simulation grid (patches) |
+| `max_ticks` | `Int` | `50` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
-The Julia code to run this model:
+This model requires a directory (`data_dir`) containing four ESRI ASCII
+(`.asc`) raster layers: `urbandclr3.asc` (`2` = urban, `1` = rural),
+`countyls.asc` (county IDs), `excludedlr.asc` (`1` = protected), and
+`rasterroad.asc` (`1` = road). The snippet below builds a small
+synthetic dataset in a temporary directory and runs the model directly:
 
 ``` julia
 using ArkModelZoo
-_, trajectory = run_sleuthlanduse()
+
+function write_asc(path, mat)
+    nr, nc = size(mat)
+    open(path, "w") do io
+        println(io, "ncols \$nc\nnrows \$nr\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999")
+        for r in 1:nr
+            println(io, join(mat[r, :], " "))
+        end
+    end
+end
+
+data_dir = mktempdir()
+urban = fill(1, 60, 60); urban[26:34, 26:34] .= 2
+county = fill(43, 60, 60); county[1:30, 1:30] .= 35; county[31:60, 31:60] .= 53
+excluded = fill(-9999, 60, 60); excluded[1:4, :] .= 1
+road = fill(-9999, 60, 60); road[30, :] .= 1; road[:, 30] .= 1
+write_asc(joinpath(data_dir, "urbandclr3.asc"), urban)
+write_asc(joinpath(data_dir, "countyls.asc"), county)
+write_asc(joinpath(data_dir, "excludedlr.asc"), excluded)
+write_asc(joinpath(data_dir, "rasterroad.asc"), road)
+
+_, trajectory = run_sleuthlanduse(
+    params = SleuthParams(data_dir = data_dir, grid_width = 61, grid_height = 61)
+)
 ```
+
+## Time Series
+
+<img src="plot_timeseries.png" style="width:100.0%"
+alt="Sleuth Land Use time series of UrbanTotal, PctUrban, Concentration" />
+
+*Figure 1: Default-parameter trajectory of `UrbanTotal`, `PctUrban`,
+`Concentration` for Sleuth Land Use using a synthetic ESRI ASCII
+(`.asc`) raster fixture, generated by `vignettes/prerender.jl`.*
+
+## Ensemble Runs
+
+<img src="plot_ensemble.png" style="width:100.0%"
+alt="Sleuth Land Use ensemble mean and SD of PctUrban" />
+
+*Figure 2: Mean ± 1 SD of `PctUrban` across 10 stochastic replicates
+(seeds `1:10`) using a synthetic ESRI ASCII (`.asc`) raster fixture,
+with error ribbons clamped to `[0, 1]` and any early-terminating runs
+held at their final absorbing value.*
+
+## Parameter Sensitivity
+
+<img src="plot_sensitivity.png" style="width:100.0%"
+alt="Sleuth Land Use sensitivity of PctUrban to spread" />
+
+*Figure 3: Effect of varying `spread` over `15.0`, `26.0`, `50.0` on
+`PctUrban` (mean across 5 random seeds per setting) using a synthetic
+ESRI ASCII (`.asc`) raster fixture, generated by
+`vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 

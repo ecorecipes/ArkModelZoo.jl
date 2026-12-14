@@ -1,5 +1,5 @@
 ---
-title: "Virus on Network"
+title: "Virus (Spatial Contact Network SIRS)"
 format:
   html:
     code-fold: true
@@ -17,95 +17,33 @@ format:
 
 ## Overview
 
-### WHAT IS IT?
+**How does an SIRS epidemic propagate across a static spatial contact network when recovery confers only temporary resistance?**
 
-This model simulates the transmission and perpetuation of a virus in a human population.
+This model simulates Susceptible–Infected–Resistant–Susceptible (SIRS) transmission on a static proximity graph over a fixed population of stationary individuals. At setup, `number_people` individuals are placed at random coordinates in a `world_width` × `world_height` torus, undirected contact links are created between every pair of individuals within Euclidean distance `link_radius` (default 3.0), and `initial_infected` people (default 3) are randomly infected.
 
-Ecological biologists have suggested a number of factors which may influence the survival of a directly transmitted virus within a population. (Yorke, et al. "Seasonality and the requirements for perpetuation and eradication of viruses in populations." Journal of Epidemiology, volume 109, pages 103-123)
+Each tick, every currently infected individual attempts to infect each susceptible contact-network neighbor with probability `virus_spread_chance`, and increments its infection timer. Once the timer exceeds `virus_check_freq` ticks, the individual recovers—becoming temporarily resistant with probability `recovery_chance` or immediately returning to susceptible otherwise. Resistant individuals lose immunity and return to susceptible with per-tick probability `lose_immunity_chance`, allowing recurrent waves.
 
-### HOW IT WORKS
+**Tracked outputs:**
 
-The model is initialized with 150 people, of which 10 are infected.  People move randomly about the world in one of three states: healthy but susceptible to infection (green), sick and infectious (red), and healthy and immune (gray). People may die of infection or old age.  When the population dips below the environment's "carrying capacity" (set at 300 in this model) healthy people may produce healthy (but susceptible) offspring.
-
-Some of these factors are summarized below with an explanation of how each one is treated in this model.
-
-### THINGS TO NOTICE
-
-The factors controlled by the three sliders interact to influence how likely the virus is to thrive in this population.  Notice that in all cases, these factors must create a balance in which an adequate number of potential hosts remain available to the virus and in which the virus can adequately access those hosts.
-
-Often there will initially be an explosion of infection since no one in the population is immune.  This approximates the initial "outbreak" of a viral infection in a population, one that often has devastating consequences for the humans concerned. Soon, however, the virus becomes less common as the population dynamics change.  What ultimately happens to the virus is determined by the factors controlled by the sliders.
-
-Notice that viruses that are too successful at first (infecting almost everyone) may not survive in the long term.  Since everyone infected generally dies or becomes immune as a result, the potential number of hosts is often limited.  The exception to the above is when the DURATION slider is set so high that population turnover (reproduction) can keep up and provide new hosts.
-
-### THINGS TO TRY
-
-Think about how different slider values might approximate the dynamics of real-life viruses.  The famous Ebola virus in central Africa has a very short duration, a very high infectiousness value, and an extremely low recovery rate. For all the fear this virus has raised, how successful is it?  Set the sliders appropriately and watch what happens.
-
-The HIV virus, which causes AIDS, has an extremely long duration, an extremely low recovery rate, but an extremely low infectiousness value.  How does a virus with these slider values fare in this model?
-
-### EXTENDING THE MODEL
-
-Add additional sliders controlling the carrying capacity of the world (how many people can be in the world at one time), the average lifespan of the people and their birth-rate.
-
-Build a similar model simulating viral infection of a non-human host with very different reproductive rates, lifespans, and population densities.
-
-Add a slider controlling how long immunity lasts. You could also make immunity imperfect, so that immune turtles still have a small chance of getting infected. This chance could get higher over time.
-
-### RELATED MODELS
-
-* HIV
-* Virus on a Network
-
-### CREDITS AND REFERENCES
-
-This model can show an alternate visualization of the Virus model using circles to represent the people. It uses visualization techniques as recommended in the paper:
-
-Kornhauser, D., Wilensky, U., & Rand, W. (2009). Design guidelines for agent based model visualization. Journal of Artificial Societies and Social Simulation, JASSS, 12(2), 1.
-
-### HOW TO CITE
-
-If you mention this model or the NetLogo software in a publication, we ask that you include the citations below.
-
-For the model itself:
-
-* Wilensky, U. (1998).  NetLogo Virus model.  http://ccl.northwestern.edu/netlogo/models/Virus.  Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-Please cite the NetLogo software as:
-
-* Wilensky, U. (1999). NetLogo. http://ccl.northwestern.edu/netlogo/. Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-### COPYRIGHT AND LICENSE
-
-Copyright 1998 Uri Wilensky.
-
-![CC BY-NC-SA 3.0](http://ccl.northwestern.edu/images/creativecommons/byncsa.png)
-
-This model is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 License.  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/3.0/ or send a letter to Creative Commons, 559 Nathan Abbott Way, Stanford, California 94305, USA.
-
-NetLogo itself is free software for non-commercial use under the terms of the GNU General Public License ([see full license information here](https://ccl.northwestern.edu/netlogo/docs/copyright.html)).
-
-To inquire about commercial licenses for either NetLogo or specific models from the models library, please contact netlogo-commercial-admin@ccl.northwestern.edu.
-
-This model was created as part of the project: CONNECTED MATHEMATICS: MAKING SENSE OF COMPLEX PHENOMENA THROUGH BUILDING OBJECT-BASED PARALLEL MODELS (OBPML).  The project gratefully acknowledges the support of the National Science Foundation (Applications of Advanced Technologies Program) -- grant numbers RED #9552950 and REC #9632612.
-
-This model was converted to NetLogo as part of the projects: PARTICIPATORY SIMULATIONS: NETWORK-BASED DESIGN FOR SYSTEMS LEARNING IN CLASSROOMS and/or INTEGRATED SIMULATION AND MODELING ENVIRONMENT. The project gratefully acknowledges the support of the National Science Foundation (REPP & ROLE programs) -- grant numbers REC #9814682 and REC-0126227. Converted from StarLogoT to NetLogo, 2001.
-
-<!-- 1998 2001 -->
+- **`NumSusceptible`**: number of people currently susceptible to infection.
+- **`NumInfected`**: number of people currently infected and infectious.
+- **`NumResistant`**: number of people currently carrying temporary immunity.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `number_people` | `Int` | `150` | number people |
-| `initial_infected` | `Int` | `3` | initial infected |
-| `virus_spread_chance` | `Float64` | `0.10` | virus spread chance |
-| `virus_check_freq` | `Int` | `10` | virus check freq |
-| `recovery_chance` | `Float64` | `0.25` | recovery chance |
-| `lose_immunity_chance` | `Float64` | `0.01` | lose immunity chance |
-| `link_radius` | `Float64` | `3.0` | link radius |
-| `world_width` | `Int` | `33` | NetLogo default: -16 to 16 |
-| `world_height` | `Int` | `33` | world height |
-| `max_ticks` | `Int` | `150` | max ticks |
+| `number_people` | `Int` | `150` | Total number of people placed on the toroidal spatial contact network (agents) |
+| `initial_infected` | `Int` | `3` | Number of people randomly initialized as infected at tick 0 (agents) |
+| `virus_spread_chance` | `Float64` | `0.1` | Per-tick probability that an infected person transmits to each susceptible contact-network neighbor (0–1) |
+| `virus_check_freq` | `Int` | `10` | Number of ticks an infected person remains sick before checking for recovery or resistance (ticks) |
+| `recovery_chance` | `Float64` | `0.25` | Probability that an infected agent gains temporary resistance when its infection timer expires (0–1) |
+| `lose_immunity_chance` | `Float64` | `0.01` | Per-tick probability that a resistant individual loses immunity and becomes susceptible again (0–1) |
+| `link_radius` | `Float64` | `3.0` | Euclidean cutoff radius within which pairs of people are joined by a static contact link (patches) |
+| `world_width` | `Int` | `33` | Horizontal width of the toroidal spatial world for contact network layout (patches) |
+| `world_height` | `Int` | `33` | Vertical height of the 2D simulation world (patches) |
+| `max_ticks` | `Int` | `150` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -116,22 +54,24 @@ using ArkModelZoo
 _, trajectory = run_virus()
 ```
 
+
 ## Time Series
 
-![Virus on Network time series](plot_timeseries.png){width=100%}
+![Virus (Spatial Contact Network SIRS) time series of NumSusceptible, NumInfected, NumResistant](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `NumSusceptible`, `NumInfected`, `NumResistant` for Virus (Spatial Contact Network SIRS), generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Virus (Spatial Contact Network SIRS) ensemble mean and SD of NumInfected](plot_ensemble.png){width=100%}
 
-![Virus on Network ensemble](plot_ensemble.png){width=100%}
+*Figure 2: Mean ± 1 SD of `NumInfected` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped at `>= 0` and any early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `number_people`.
+![Virus (Spatial Contact Network SIRS) sensitivity of NumInfected to virus_spread_chance](plot_sensitivity.png){width=100%}
 
-![Virus on Network sensitivity](plot_sensitivity.png){width=100%}
-
+*Figure 3: Effect of varying `virus_spread_chance` over `0.05`, `0.1`, `0.2` on `NumInfected` (mean across 5 random seeds per setting), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 
@@ -145,7 +85,7 @@ This model is implemented in the [Ark.jl](https://github.com/sdwfrost/Ark.jl) En
 
 ### Parameters (`parameters.jl`)
 
-The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults match the original NetLogo model's slider settings.
+The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults correspond to the ArkModelZoo.jl implementation described in the Overview above.
 
 ```julia
 # Parameters defined in resources.jl (VirusParams).

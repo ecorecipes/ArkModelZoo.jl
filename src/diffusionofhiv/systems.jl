@@ -110,8 +110,8 @@ function update!(::HIVAgingSystem, world::World)
         a = st.agents[i]
         a.age += 1
         if a.age >= 6
-            # Reproduce: new agent at same position
-            child_inf = a.infected && rand(rng) < 0.01
+            # Reproduce: new agent at same position; 1% baseline infection independent of parent (NetLogo: random 100 = 1)
+            child_inf = rand(rng, 0:99) == 1
             push!(
                 new_agents, HIVAgent(
                     a.x, a.y, a.home_state, child_inf,

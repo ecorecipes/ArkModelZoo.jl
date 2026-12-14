@@ -1,5 +1,5 @@
 ---
-title: "LassaVirus"
+title: "Lassa Virus"
 format:
   html:
     code-fold: true
@@ -17,100 +17,39 @@ format:
 
 ## Overview
 
-### WHAT IS IT?
+**How do spillover from multimammate rats (*Mastomys*), human-to-human contact, and human behavior interact to shape a Lassa fever outbreak and its case-fatality burden?**
 
-This model simulates the transmission and perpetuation of a virus in a human population.
+This agent-based epidemiological model simulates Lassa virus transmission between two mobile populations on a toroidal landscape (`world_min..world_max`): `Human_Population` human hosts and `Multimammate_Rat_Population` reservoir rats. At setup, `Initial_Number_Of_Cases` humans are seeded with active Lassa fever, divided into mild and severe cases according to `pct_Severe_Cases`.
 
-Ecological biologists have suggested a number of factors which may influence the survival of a directly transmitted virus within a population. (Yorke, et al. "Seasonality and the requirements for perpetuation and eradication of viruses in populations." Journal of Epidemiology, volume 109, pages 103-123)
+Each tick, humans and rats move randomly across continuous space at speeds scaled by `Human_Behaviour_Factor`. Susceptible humans can acquire infection from nearby infected rats with probability `pct_Infectiousness_R2H` (zoonotic spillover) or from nearby infectious humans with probability `pct_Infectiousness_H2H`. Newly infected humans pass through an `Incubation_Period`, progress to mild or severe symptomatic disease lasting `Sick_Days`, and face severity-dependent mortality governed by `CFR_Mild_Case` and `CFR_Severe_Case`. Survivors gain immunity while remaining infectious for `Infectious_Days_After_Recovery`.
 
-### HOW IT WORKS
+**Tracked outputs:**
 
-The model is initialized with 150 people, of which 10 are infected.  People move randomly about the world in one of three states: healthy but susceptible to infection (green), sick and infectious (red), and healthy and immune (gray). People may die of infection or old age.  When the population dips below the environment's "carrying capacity" (set at 300 in this model) healthy people may produce healthy (but susceptible) offspring.
-
-Some of these factors are summarized below with an explanation of how each one is treated in this model.
-
-### THINGS TO NOTICE
-
-The factors controlled by the three sliders interact to influence how likely the virus is to thrive in this population.  Notice that in all cases, these factors must create a balance in which an adequate number of potential hosts remain available to the virus and in which the virus can adequately access those hosts.
-
-Often there will initially be an explosion of infection since no one in the population is immune.  This approximates the initial "outbreak" of a viral infection in a population, one that often has devastating consequences for the humans concerned. Soon, however, the virus becomes less common as the population dynamics change.  What ultimately happens to the virus is determined by the factors controlled by the sliders.
-
-Notice that viruses that are too successful at first (infecting almost everyone) may not survive in the long term.  Since everyone infected generally dies or becomes immune as a result, the potential number of hosts is often limited.  The exception to the above is when the DURATION slider is set so high that population turnover (reproduction) can keep up and provide new hosts.
-
-### THINGS TO TRY
-
-Think about how different slider values might approximate the dynamics of real-life viruses.  The famous Ebola virus in central Africa has a very short duration, a very high infectiousness value, and an extremely low recovery rate. For all the fear this virus has raised, how successful is it?  Set the sliders appropriately and watch what happens.
-
-The HIV virus, which causes AIDS, has an extremely long duration, an extremely low recovery rate, but an extremely low infectiousness value.  How does a virus with these slider values fare in this model?
-
-### EXTENDING THE MODEL
-
-Add additional sliders controlling the carrying capacity of the world (how many people can be in the world at one time), the average lifespan of the people and their birth-rate.
-
-Build a similar model simulating viral infection of a non-human host with very different reproductive rates, lifespans, and population densities.
-
-Add a slider controlling how long immunity lasts. You could also make immunity imperfect, so that immune turtles still have a small chance of getting infected. This chance could get higher over time.
-
-### RELATED MODELS
-
-* HIV
-* Virus on a Network
-
-### CREDITS AND REFERENCES
-
-This model can show an alternate visualization of the Virus model using circles to represent the people. It uses visualization techniques as recommended in the paper:
-
-Kornhauser, D., Wilensky, U., & Rand, W. (2009). Design guidelines for agent based model visualization. Journal of Artificial Societies and Social Simulation, JASSS, 12(2), 1.
-
-### HOW TO CITE
-
-If you mention this model or the NetLogo software in a publication, we ask that you include the citations below.
-
-For the model itself:
-
-* Wilensky, U. (1998).  NetLogo Virus model.  http://ccl.northwestern.edu/netlogo/models/Virus.  Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-Please cite the NetLogo software as:
-
-* Wilensky, U. (1999). NetLogo. http://ccl.northwestern.edu/netlogo/. Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-### COPYRIGHT AND LICENSE
-
-Copyright 1998 Uri Wilensky.
-
-![CC BY-NC-SA 3.0](http://ccl.northwestern.edu/images/creativecommons/byncsa.png)
-
-This model is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 License.  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/3.0/ or send a letter to Creative Commons, 559 Nathan Abbott Way, Stanford, California 94305, USA.
-
-NetLogo itself is free software for non-commercial use under the terms of the GNU General Public License ([see full license information here](https://ccl.northwestern.edu/netlogo/docs/copyright.html)).
-
-To inquire about commercial licenses for either NetLogo or specific models from the models library, please contact netlogo-commercial-admin@ccl.northwestern.edu.
-
-This model was created as part of the project: CONNECTED MATHEMATICS: MAKING SENSE OF COMPLEX PHENOMENA THROUGH BUILDING OBJECT-BASED PARALLEL MODELS (OBPML).  The project gratefully acknowledges the support of the National Science Foundation (Applications of Advanced Technologies Program) -- grant numbers RED #9552950 and REC #9632612.
-
-This model was converted to NetLogo as part of the projects: PARTICIPATORY SIMULATIONS: NETWORK-BASED DESIGN FOR SYSTEMS LEARNING IN CLASSROOMS and/or INTEGRATED SIMULATION AND MODELING ENVIRONMENT. The project gratefully acknowledges the support of the National Science Foundation (REPP & ROLE programs) -- grant numbers REC #9814682 and REC-0126227. Converted from StarLogoT to NetLogo, 2001.
-
-<!-- 1998 2001 -->
+- **`PctInfected`**: cumulative percentage of the initial human population ever infected (%).
+- **`PctImmune`**: percentage of humans currently in the recovered/immune state (%).
+- **`CurrentCases`**: number of humans currently experiencing active mild or severe symptomatic Lassa fever.
+- **`TotalFatalities`**: cumulative count of human deaths caused by Lassa fever.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `Human_Population` | `Int` | `500` | Human Population |
-| `Multimammate_Rat_Population` | `Int` | `25` | Multimammate Rat Population |
-| `Initial_Number_Of_Cases` | `Int` | `5` | Initial Number Of Cases |
-| `pct_Severe_Cases` | `Int` | `20` | pct Severe Cases |
-| `pct_Infectiousness_H2H` | `Int` | `20` | pct Infectiousness H2H |
-| `pct_Infectiousness_R2H` | `Int` | `40` | pct Infectiousness R2H |
-| `Incubation_Period` | `Int` | `10` | Incubation Period |
-| `Sick_Days` | `Int` | `15` | Sick Days |
-| `CFR_Mild_Case` | `Int` | `1` | CFR Mild Case |
-| `CFR_Severe_Case` | `Int` | `15` | CFR Severe Case |
-| `Human_Behaviour_Factor` | `Float64` | `0.8` | Human Behaviour Factor |
-| `Infectious_Days_After_Recovery` | `Int` | `90` | Infectious Days After Recovery |
-| `world_min` | `Int` | `-16` | world min |
-| `world_max` | `Int` | `16` | world max |
-| `max_ticks` | `Int` | `500` | max ticks |
+| `Human_Population` | `Int` | `500` | Initial number of human agents in the landscape (agents) |
+| `Multimammate_Rat_Population` | `Int` | `25` | Number of multimammate rat (*Mastomys*) reservoir hosts roaming the world (rats) |
+| `Initial_Number_Of_Cases` | `Int` | `5` | Number of humans initially infected at tick 0, split into mild and severe cases (agents) |
+| `pct_Severe_Cases` | `Int` | `20` | Percentage of symptomatic Lassa fever infections that progress to severe disease (%) |
+| `pct_Infectiousness_H2H` | `Int` | `20` | Human-to-human Lassa transmission probability per close contact (%) |
+| `pct_Infectiousness_R2H` | `Int` | `40` | Rodent-to-human spillover transmission probability per close contact (%) |
+| `Incubation_Period` | `Int` | `10` | Duration of the latent infected-not-infectious period before symptom onset (days/ticks) |
+| `Sick_Days` | `Int` | `15` | Duration of active mild or severe symptomatic Lassa illness before outcome resolution (days/ticks) |
+| `CFR_Mild_Case` | `Int` | `1` | Case-fatality rate for mild Lassa fever cases (%) |
+| `CFR_Severe_Case` | `Int` | `15` | Case-fatality rate for severe Lassa fever cases (%) |
+| `Human_Behaviour_Factor` | `Float64` | `0.8` | Behavioral contact/movement scaling factor (higher values reduce movement speed; dimensionless) |
+| `Infectious_Days_After_Recovery` | `Int` | `90` | Duration after clinical recovery during which immune humans remain infectious (days/ticks) |
+| `world_min` | `Int` | `-16` | Minimum x/y coordinate of the square toroidal Lassa landscape (grid units) |
+| `world_max` | `Int` | `16` | Maximum x/y coordinate of the square toroidal Lassa landscape (grid units) |
+| `max_ticks` | `Int` | `500` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -121,22 +60,24 @@ using ArkModelZoo
 _, trajectory = run_lassavirus()
 ```
 
+
 ## Time Series
 
-![LassaVirus time series](plot_timeseries.png){width=100%}
+![Lassa Virus time series of PctInfected, PctImmune, CurrentCases, TotalFatalities](plot_timeseries.png){width=100%}
+
+*Figure 1: Default-parameter trajectory of `PctInfected`, `PctImmune`, `CurrentCases`, `TotalFatalities` for Lassa Virus, generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard deviation.
+![Lassa Virus ensemble mean and SD of PctInfected](plot_ensemble.png){width=100%}
 
-![LassaVirus ensemble](plot_ensemble.png){width=100%}
+*Figure 2: Mean ± 1 SD of `PctInfected` across 10 stochastic replicates (seeds `1:10`), with error ribbons clamped to `[0, 100]` and any early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `Human_Population`.
+![Lassa Virus sensitivity of PctInfected to pct_Infectiousness_H2H](plot_sensitivity.png){width=100%}
 
-![LassaVirus sensitivity](plot_sensitivity.png){width=100%}
-
+*Figure 3: Effect of varying `pct_Infectiousness_H2H` over `10`, `20`, `40` on `PctInfected` (mean across 5 random seeds per setting), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 

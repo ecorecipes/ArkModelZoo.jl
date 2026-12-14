@@ -1,9 +1,11 @@
-# BombScenario
+# Bomb Scenario
 
 
 - [Overview](#overview)
 - [Parameters](#parameters)
 - [Source Code](#source-code)
+- [Time Series](#time-series)
+- [Ensemble Runs](#ensemble-runs)
 - [Appendix: Source Code](#appendix-source-code)
   - [Parameters (`parameters.jl`)](#parameters-parametersjl)
   - [Components (`components.jl`)](#components-componentsjl)
@@ -13,33 +15,82 @@
 
 ## Overview
 
-This vignette demonstrates the **BombScenario** model implemented in
-[ArkModelZoo.jl](https://github.com/sdwfrost/ArkModelZoo.jl) using the
-Ark.jl ECS framework.
+**How effectively can patrolling security officers detect and arrest
+suspicious commuters inside a crowded transit station layout?**
+
+This GIS-driven agent-based security model simulates commuter movement
+and police patrol inside a 93×535 transit station grid loaded from an
+ESRI ASCII (`.asc`) raster via `data_path` (originally built for the
+L’Enfant Plaza station raster `lenfant_new_clipped3.asc`). Positive
+raster cells denote walkable concourse areas with directional
+attractiveness weights, while `NODATA_value` (or values `< -9000`)
+denote impassable walls.
+
+At setup, 5 police officers are placed on random walkable patches. Every
+5 ticks, 45 commuters spawn at the platform entry with a random travel
+direction (`0` or `1`). Each tick, commuters accumulate a
+`suspiciousness` counter and step toward the best walkable Moore
+neighbor aligned with their travel direction. Officers scan a radius of
+5 patches for the most suspicious commuter, move toward that target (or
+patrol randomly if none is nearby), and arrest adjacent commuters whose
+suspiciousness exceeds `1250`.
+
+**Tracked output:**
+
+- **`ArrestedTotal`**: cumulative number of suspicious commuters
+  arrested by patrolling officers.
 
 ## Parameters
 
-| Parameter   | Type     | Default | Description |
-|-------------|----------|---------|-------------|
-| `max_ticks` | `Int`    | `50`    | max ticks   |
-| `data_path` | `String` | `""`    | **Required.** Path to an ESRI ASCII (`.asc`) floor-plan raster (`> 0` walkable, `0` or nodata = wall) |
+| Parameter | Type | Default | Description |
+|----|----|----|----|
+| `max_ticks` | `Int` | `50` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
+| `data_path` | `String` | `""` | Path to the required ESRI ASCII (.asc) raster file defining the spatial environment (filesystem path) |
 
 ## Source Code
 
-`run_bombscenario` requires an ESRI ASCII (`.asc`) raster passed via `BombParams(data_path=...)` (the original NetLogo ClassModels fixture is `lenfant_new_clipped3.asc`). To run a self-contained example with a synthetic walkable floor plan:
+This model requires an ESRI ASCII grid (`.asc`) raster defining the
+station floorplan (`ncols`, `nrows`, `xllcorner`, `yllcorner`,
+`cellsize`, `NODATA_value`; positive values mark walkable concourse
+cells and `NODATA_value` marks walls — originally
+`lenfant_new_clipped3.asc`). The snippet below generates a small
+synthetic `.asc` station raster and runs the model directly:
 
 ``` julia
 using ArkModelZoo
 
+# Write a minimal synthetic ESRI ASCII (.asc) station raster
 asc_path = tempname() * ".asc"
 open(asc_path, "w") do io
-    println(io, "ncols 10\nnrows 20\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999")
-    for r in 1:20
-        println(io, join(fill(1.0, 10), " "))
+    println(io, "ncols 20\nnrows 40\nxllcorner 0\nyllcorner 0\ncellsize 1\nNODATA_value -9999")
+    for r in 1:40
+        row = [(r == 1 || r == 40 || c == 1 || c == 20) ? "-9999" : string(10 + r) for c in 1:20]
+        println(io, join(row, " "))
     end
 end
-_, trajectory = run_bombscenario(params = BombParams(max_ticks = 50, data_path = asc_path))
+
+_, trajectory = run_bombscenario(params = BombParams(data_path = asc_path))
 ```
+
+## Time Series
+
+<img src="plot_timeseries.png" style="width:100.0%"
+alt="Bomb Scenario time series of ArrestedTotal" />
+
+*Figure 1: Default-parameter trajectory of `ArrestedTotal` for Bomb
+Scenario using a synthetic ESRI ASCII (`.asc`) raster fixture, generated
+by `vignettes/prerender.jl`.*
+
+## Ensemble Runs
+
+<img src="plot_ensemble.png" style="width:100.0%"
+alt="Bomb Scenario ensemble mean and SD of ArrestedTotal" />
+
+*Figure 2: Mean ± 1 SD of `ArrestedTotal` across 10 stochastic
+replicates (seeds `1:10`) using a synthetic ESRI ASCII (`.asc`) raster
+fixture, with error ribbons clamped at `>= 0` and any early-terminating
+runs held at their final absorbing value.*
 
 ## Appendix: Source Code
 

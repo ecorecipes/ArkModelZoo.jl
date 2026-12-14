@@ -1,17 +1,7 @@
-# Particles
+# Particles (Collision)
 
 
 - [Overview](#overview)
-  - [WHAT IS IT?](#what-is-it)
-  - [HOW IT WORKS](#how-it-works)
-  - [THINGS TO NOTICE](#things-to-notice)
-  - [THINGS TO TRY](#things-to-try)
-  - [EXTENDING THE MODEL](#extending-the-model)
-  - [NETLOGO FEATURES](#netlogo-features)
-  - [RELATED MODELS](#related-models)
-  - [CREDITS AND REFERENCES](#credits-and-references)
-  - [HOW TO CITE](#how-to-cite)
-  - [COPYRIGHT AND LICENSE](#copyright-and-license)
 - [Parameters](#parameters)
 - [Source Code](#source-code)
 - [Time Series](#time-series)
@@ -26,165 +16,41 @@
 
 ## Overview
 
-### WHAT IS IT?
+**How often do randomly moving particles collide in a 2D toroidal box as
+particle density and collision radius change?**
 
-This model is one in a series of GasLab models. They use the same basic
-rules for simulating the behavior of gases. Each model integrates
-different features in order to highlight different aspects of gas
-behavior. This model is different from the other GasLab models in that
-the collision calculations take the circular shape and size of the
-particles into account, instead of modeling the particles as
-dimensionless points.
+This model implements a simplified random-turn particle collision
+process on a continuous `grid_width` × `grid_height` torus. Each
+particle moves at a constant scalar step size on a 2D plane without
+velocity vectors, inertia, or momentum exchange. At setup,
+`num_particles` particles are initialized at uniform random positions
+with integer headings in `0..359` degrees.
 
-### HOW IT WORKS
+On each tick (processed in shuffled sequential order), every particle
+moves forward by `speed` units with toroidal wrapping. It then checks
+whether any other particle lies within Euclidean distance
+`collision_radius`. Whenever at least one neighbor falls within
+`collision_radius`, a collision event is counted, and every particle in
+that local neighborhood immediately chooses a new uniform random heading
+in `0..359` degrees and steps forward by `collision_speed`.
 
-The model determines the resulting motion of particles that collide,
-with no loss in their total momentum or total kinetic energy (an elastic
-collision).
+**Tracked output:**
 
-To calculate the outcome of collision, it is necessary to calculate the
-exact time at which the edge of one particle (represented as a circle),
-would touch the edge of another particle (or the walls of a container)
-if the particles were allowed to continue with their current headings
-and speeds.
-
-By performing such a calculation, one can determine when the next
-collision anywhere in the system would occur in time. From this
-determination, the model then advances the motion of all the particles
-using their current headings and speeds that far in time until this next
-collision point is reached. Exchange of kinetic energy and momentum
-between the two particles, according to conservation of kinetic energy
-and conservation of momentum along the collision axis (a line drawn
-between the centers of the two particles), is then calculated, and the
-particles are given new headings and speeds based on this outcome.
-
-### THINGS TO NOTICE
-
-Run the model with different masses, by setting the MAX-PARTICLE-SIZE
-larger than the MIN-PARTICLE-SIZE. Mass is scaled linearly to the area
-of the particle, so that a particle that is twice the radius of another
-particle, has four the area and therefore four times the mass.
-
-With many different mass particles colliding over time, different sized
-particles start to move at different speed ranges (in general). The
-smallest mass particles will be usually moving faster (red) than the
-average particle speed and the largest mass particles will be usually
-slower (blue) than the average particle speed. This emergent result is
-what happens in a gas that is a mixture of particles of different
-masses. At any given temperature, the higher mass particles are moving
-slower (such as Nitrogen gas: N<sub>2</sub>) then the lower mass
-particles (such as water vapor: H<sub>2</sub>O).
-
-The particle histograms quickly converge on the classic
-Maxwell-Boltzmann distribution. What’s special about these curves? Why
-is the shape of the energy curve not the same as the speed curve?
-
-Look at the other GasLab models to compare the particle histograms. In
-those models, the particles are modeled as “point” particles, with an
-area of “zero”. The results of those models should match this model,
-even with that simplification.
-
-With particles of different sizes, you may notice some fast moving
-particles have lower energy than medium speed particles. How can the
-difference in the mass of the particles account for this?
-
-### THINGS TO TRY
-
-Setting all the particles to have a very slow speed (e.g. 0.001) and one
-particle to have a very fast speed helps show how kinetic energy is
-eventually transferred to all the particles through a series of
-collisions and would serve as a good model for energy exchange through
-conduction between hot and cold gases.
-
-To see what the approximate mass of each particle is, type this in the
-command center:
-
-    ask particles [ set label precision mass 0 ]
-
-### EXTENDING THE MODEL
-
-Collisions between boxes and circles could also be explored. Variations
-in size between particles could investigated or variations in the mass
-of some of the particle could be made to explore other factors that
-affect the outcome of collisions.
-
-### NETLOGO FEATURES
-
-Instead of advancing one tick at a time as in most models, the tick
-counter takes on fractional values, using the `tick-advance` primitive.
-(In the Interface tab, it is displayed as an integer, but if you make a
-monitor for `ticks` you’ll see the exact value.)
-
-### RELATED MODELS
-
-Look at the other GasLab models to see collisions of “point” particles,
-that is, the particles are assumed to have an area or volume of zero.
-
-### CREDITS AND REFERENCES
-
-This model was developed as part of the GasLab curriculum
-(http://ccl.northwestern.edu/curriculum/gaslab/) and has also been
-incorporated into the Connected Chemistry curriculum
-(http://ccl.northwestern.edu/curriculum/ConnectedChemistry/)
-
-### HOW TO CITE
-
-If you mention this model or the NetLogo software in a publication, we
-ask that you include the citations below.
-
-For the model itself:
-
-- Wilensky, U. (2005). NetLogo GasLab Circular Particles model.
-  http://ccl.northwestern.edu/netlogo/models/GasLabCircularParticles.
-  Center for Connected Learning and Computer-Based Modeling,
-  Northwestern University, Evanston, IL.
-
-Please cite the NetLogo software as:
-
-- Wilensky, U. (1999). NetLogo. http://ccl.northwestern.edu/netlogo/.
-  Center for Connected Learning and Computer-Based Modeling,
-  Northwestern University, Evanston, IL.
-
-### COPYRIGHT AND LICENSE
-
-Copyright 2005 Uri Wilensky.
-
-![CC BY-NC-SA
-3.0](http://ccl.northwestern.edu/images/creativecommons/byncsa.png)
-
-This model is licensed under the Creative Commons
-Attribution-NonCommercial-ShareAlike 3.0 License. To view a copy of this
-license, visit https://creativecommons.org/licenses/by-nc-sa/3.0/ or
-send a letter to Creative Commons, 559 Nathan Abbott Way, Stanford,
-California 94305, USA.
-
-NetLogo itself is free software for non-commercial use under the terms
-of the GNU General Public License ([see full license information
-here](https://ccl.northwestern.edu/netlogo/docs/copyright.html)).
-
-To inquire about commercial licenses for either NetLogo or specific
-models from the models library, please contact
-netlogo-commercial-admin@ccl.northwestern.edu.
-
-This model and associated activities and materials were created as part
-of the project: MODELING ACROSS THE CURRICULUM. The project gratefully
-acknowledges the support of the National Science Foundation, the
-National Institute of Health, and the Department of Education (IERI
-program) – grant number REC \#0115699.
-
-<!-- 2005 MAC -->
+- **`Collisions`**: cumulative count of collision events detected across
+  all particles from tick 0 to the current tick.
 
 ## Parameters
 
-| Parameter          | Type      | Default | Description      |
-|--------------------|-----------|---------|------------------|
-| `num_particles`    | `Int`     | `50`    | num particles    |
-| `speed`            | `Float64` | `0.02`  | speed            |
-| `collision_radius` | `Float64` | `1.0`   | collision radius |
-| `collision_speed`  | `Float64` | `0.1`   | collision speed  |
-| `grid_width`       | `Int`     | `33`    | grid width       |
-| `grid_height`      | `Int`     | `33`    | grid height      |
-| `max_ticks`        | `Int`     | `200`   | max ticks        |
+| Parameter | Type | Default | Description |
+|----|----|----|----|
+| `num_particles` | `Int` | `50` | Number of colliding particles moving in the toroidal box (particles) |
+| `speed` | `Float64` | `0.02` | Constant forward step size moved by each particle per tick (patches/tick) |
+| `collision_radius` | `Float64` | `1.0` | Euclidean distance threshold within which two particles register a collision (patches) |
+| `collision_speed` | `Float64` | `0.1` | Step size moved immediately by colliding particles after choosing new random headings (patches) |
+| `grid_width` | `Int` | `33` | Horizontal width of the 2D simulation grid (patches) |
+| `grid_height` | `Int` | `33` | Vertical height of the 2D simulation grid (patches) |
+| `max_ticks` | `Int` | `200` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -198,22 +64,28 @@ _, trajectory = run_particles()
 ## Time Series
 
 <img src="plot_timeseries.png" style="width:100.0%"
-alt="Particles time series" />
+alt="Particles (Collision) time series of Collisions" />
+
+*Figure 1: Default-parameter trajectory of `Collisions` for Particles
+(Collision), generated by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard
-deviation.
-
 <img src="plot_ensemble.png" style="width:100.0%"
-alt="Particles ensemble" />
+alt="Particles (Collision) ensemble mean and SD of Collisions" />
+
+*Figure 2: Mean ± 1 SD of `Collisions` across 10 stochastic replicates
+(seeds `1:10`), with error ribbons clamped at `>= 0` and any
+early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `num_particles`.
-
 <img src="plot_sensitivity.png" style="width:100.0%"
-alt="Particles sensitivity" />
+alt="Particles (Collision) sensitivity of Collisions to num_particles" />
+
+*Figure 3: Effect of varying `num_particles` over `25`, `50`, `100` on
+`Collisions` (mean across 5 random seeds per setting), generated by
+`vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 

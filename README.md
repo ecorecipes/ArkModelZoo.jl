@@ -4,6 +4,8 @@ A collection of classic agent-based models ported from [NetLogo](https://ccl.nor
 
 ## Models
 
+`ArkModelZoo.jl` ships **158** classic agent-based models ported from the NetLogo Models Library (see `src/` and `vignettes/` for the complete per-model catalogue). Representative examples:
+
 | Model | Origin | Pattern | Description |
 |-------|--------|---------|-------------|
 | **Segregation** | Schelling (1971) | Spatial preference | Agents move until local neighborhood meets similarity threshold |

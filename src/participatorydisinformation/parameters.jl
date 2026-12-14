@@ -7,6 +7,7 @@ Base.@kwdef mutable struct PDisinfoParams
     trade_up_influence::Float64 = 0.25
     rumor_generation::Float64 = 0.05
     dissipation_rate::Float64 = 0.1
+    only_one_forgets::Bool = true
     max_ticks::Int = 200
     seed::Int = 42
 end

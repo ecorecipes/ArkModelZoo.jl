@@ -1,4 +1,4 @@
-# Quality Improvement Network
+# Clinical Quality Improvement Network (CQIN)
 
 
 - [Overview](#overview)
@@ -16,32 +16,59 @@
 
 ## Overview
 
-This vignette demonstrates the **Quality Improvement Network** model
-implemented in
-[ArkModelZoo.jl](https://github.com/sdwfrost/ArkModelZoo.jl) using the
-Ark.jl ECS framework.
+**How do organizational complexity, resistance, and repeated learning
+cycles affect whether a Clinical Quality Improvement Network (CQIN)
+reaches its quality target?**
+
+This network organizational-change model builds a Barabási–Albert graph
+of `number_of_nodes` healthcare staff (attachment parameter
+`node_degree`) who iterate through up to `planned_iterations` five-phase
+Plan–Do–Study–Act quality cycles: (1) signal detection and spread
+starting from `initial_detection_size` nodes
+(`schema_share_effectiveness`), (2) problem solving
+(`problem_solving_effectiveness`, `problem_space_complexity`), (3)
+implementation, (4) review, and (5) adjustment
+(`coevolution_constraints`).
+
+At every `schema_check_frequency` ticks, active nodes undergo schema
+checks governed by `rejection_threshold` and `rejection_chance` that can
+either advance them to the next phase or convert them into resistant
+non-cooperators. If resistance stays below `max_non_cooperating`, the
+cycle succeeds, advancing the cumulative quality signal from
+`signal_base` by `signal_increment` toward `signal_target` while
+compounding effectiveness by `learning_gain`.
+
+**Tracked outputs:**
+
+- **`NumUpdated`**: number of nodes currently in the initial
+  updated/signal-aware state.
+- **`NumResistant`**: number of nodes that rejected the change and
+  became resistant during the current cycle.
+- **`NumAdjusted`**: number of nodes that successfully completed all
+  five phases of the cycle.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
-| `number_of_nodes` | `Int` | `94` | number of nodes |
-| `node_degree` | `Int` | `3` | node degree |
-| `schema_share_effectiveness` | `Float64` | `85.0` | schema share effectiveness |
-| `schema_check_frequency` | `Int` | `1` | schema check frequency |
-| `rejection_chance` | `Float64` | `10.0` | rejection chance |
-| `rejection_threshold` | `Float64` | `25.0` | rejection threshold |
-| `problem_space_complexity` | `Float64` | `90.0` | problem space complexity |
-| `problem_solving_effectiveness` | `Float64` | `60.0` | problem solving effectiveness |
-| `coevolution_constraints` | `Float64` | `50.0` | coevolution constraints |
-| `initial_detection_size` | `Int` | `14` | initial detection size |
-| `learning_gain` | `Float64` | `1.1` | learning gain |
-| `planned_iterations` | `Int` | `20` | planned iterations |
-| `signal_base` | `Float64` | `0.0` | signal base |
-| `signal_increment` | `Float64` | `10.0` | signal increment |
-| `signal_target` | `Float64` | `100.0` | signal target |
-| `max_non_cooperating` | `Float64` | `0.5` | max non cooperating |
-| `max_ticks` | `Int` | `100` | max ticks |
+| `number_of_nodes` | `Int` | `94` | Total number of vertices in the social or contact network (nodes) |
+| `node_degree` | `Int` | `3` | Number of links added per node when building the Barabási–Albert quality network (edges/node) |
+| `schema_share_effectiveness` | `Float64` | `85.0` | Base percentage effectiveness of spreading schema updates to neighbors (%) |
+| `schema_check_frequency` | `Int` | `1` | Number of ticks between schema checks for each active node (ticks) |
+| `rejection_chance` | `Float64` | `10.0` | Percentage probability that a schema-checked node becomes resistant once threshold triggers (%) |
+| `rejection_threshold` | `Float64` | `25.0` | Base percentage probability of undergoing a resistance check during a cycle (%) |
+| `problem_space_complexity` | `Float64` | `90.0` | Percentage task complexity reducing effective problem-solving probability (%) |
+| `problem_solving_effectiveness` | `Float64` | `60.0` | Base percentage probability of resolving problems in phase 2 (%) |
+| `coevolution_constraints` | `Float64` | `50.0` | Percentage constraint difficulty dampening implementation and adjustment rates (%) |
+| `initial_detection_size` | `Int` | `14` | Number of network nodes initially detecting the quality signal at the start of each cycle (nodes) |
+| `learning_gain` | `Float64` | `1.1` | Per-iteration learning multiplier compounding problem-solving effectiveness across cycles (multiplier) |
+| `planned_iterations` | `Int` | `20` | Target number of quality-improvement cycles before termination (cycles) |
+| `signal_base` | `Float64` | `0.0` | Starting quality-signal score at cycle 0 (signal units) |
+| `signal_increment` | `Float64` | `10.0` | Quality-signal increment added after each successful improvement cycle (signal units/cycle) |
+| `signal_target` | `Float64` | `100.0` | Target quality-signal level that terminates the improvement program (signal units) |
+| `max_non_cooperating` | `Float64` | `0.5` | Maximum fraction of resistant nodes tolerated before a quality-improvement cycle fails (0–1) |
+| `max_ticks` | `Int` | `100` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -55,22 +82,29 @@ _, trajectory = run_cqin()
 ## Time Series
 
 <img src="plot_timeseries.png" style="width:100.0%"
-alt="Quality Improvement Network time series" />
+alt="Clinical Quality Improvement Network (CQIN) time series of NumUpdated, NumResistant, NumAdjusted" />
+
+*Figure 1: Default-parameter trajectory of `NumUpdated`, `NumResistant`,
+`NumAdjusted` for Clinical Quality Improvement Network (CQIN), generated
+by `vignettes/prerender.jl`.*
 
 ## Ensemble Runs
 
-Ten replicates with different random seeds, showing mean ± standard
-deviation.
-
 <img src="plot_ensemble.png" style="width:100.0%"
-alt="Quality Improvement Network ensemble" />
+alt="Clinical Quality Improvement Network (CQIN) ensemble mean and SD of NumAdjusted" />
+
+*Figure 2: Mean ± 1 SD of `NumAdjusted` across 10 stochastic replicates
+(seeds `1:10`), with error ribbons clamped at `>= 0` and any
+early-terminating runs held at their final absorbing value.*
 
 ## Parameter Sensitivity
 
-Varying `number_of_nodes`.
-
 <img src="plot_sensitivity.png" style="width:100.0%"
-alt="Quality Improvement Network sensitivity" />
+alt="Clinical Quality Improvement Network (CQIN) sensitivity of NumAdjusted to rejection_chance" />
+
+*Figure 3: Effect of varying `rejection_chance` over `5.0`, `10.0`,
+`25.0` on `NumAdjusted` (mean across 5 random seeds per setting),
+generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 

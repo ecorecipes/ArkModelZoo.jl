@@ -1,5 +1,5 @@
 ---
-title: "Heat Diffusion"
+title: "Diffusion (Heat Diffusion)"
 format:
   html:
     code-fold: true
@@ -17,98 +17,25 @@ format:
 
 ## Overview
 
-### WHAT IS IT?
+**How quickly does heat diffuse across a toroidal 2D grid from a continuously heated central point when heat also decays everywhere each tick?**
 
-This model simulates transient and steady-state temperature distribution of a thin plate. The View shows a square thin plate as viewed from above. The plate is thermally isolated on the two faces parallel to the view such that heat can flow only in and out from the perimeter of the plate and not into or out of the world. Heat is kept constant at the edges.
+This model simulates discrete 2D heat diffusion with uniform linear cooling and a fixed central heat source on a `grid_width` × `grid_height` toroidal lattice. At initialization, the center patch is set to temperature `100.0`, its eight Moore neighbors are set to `50.0`, and all remaining patches start at `0.0`.
 
-As the simulation runs, heat is transmitted from warmer parts of the plate to cooler parts of the plate as shown by the varying color of the plate. Therefore, the temperature of the plate begins to change immediately and possibly differently at different locations, gradually converging to a stable state. Overall, the temperature distribution over the plate is a function of time and location. In addition to this simple use of the model, you are encouraged to control various paramaters, such as the temperature of each edge edge of the plate and of the center of the plate before--and even while--the model is running.
+On each tick up to `max_ticks`, every patch diffuses half of its temperature equally to its eight Moore neighbors (`diffuse!(grid.temp, 0.5)`), all patches then cool multiplicatively by a factor of `0.99`, and the center patch is re-clamped to `100.0`. Because both the initial condition and the update rules are deterministic, the simulation is completely controlled by the lattice dimensions (`grid_width`, `grid_height`) and run length (`max_ticks`); `seed` is retained for interface consistency across models.
 
-### HOW IT WORKS
+**Tracked outputs:**
 
-Heat diffuses ("spreads") at different rates through different media. These rates can be determined and are called the [Thermal Diffusivity](https://en.wikipedia.org/wiki/Thermal_diffusivity) of the material. The Greek letter alpha is often associated with this value. The diffusivity of a material does not change based on how much of the material there is; it is always the same.
-
-Below is a table containing several different materials with different diffusivity rates. See that wood (bottom row) has a lower heat diffusivity than, say, iron. This means that it takes a longer for heat to spread through a wooden object than an iron one. That is one reason why the handles of iron saucepans are often wooden and not the other way round.
-
-Think of a marble table with iron legs that has just been put out in the sun in a street-side cafe. Which material part of the table do you expect will warm up faster?  The model allows you to change thermal diffusivity of the plate in two ways.  You can directly change the value of ALPHA to any value you like, or you can indirectly change ALPHA by selecting a material.
-
-### THINGS TO NOTICE
-
-How does the equilibrium temperature distribution vary for different edge temperature settings?
-
-Notice how an equilibrium (the steady-state condition) is reached.
-
-Keep track of the units:
-
-<table border>
-<tr><th>Variables<th>Units
-<tr><td>time<td>0.1 second
-<tr><td>temperature<td>degrees Celsius
-<tr><td>length<td>centimeters
-<tr><td>diffusivity<td>square centimeters per second
-</table>
-
-### THINGS TO TRY
-
-Set the parameters on the temperature sliders. Pick a value for ALPHA (or pick MATERIAL-TYPE and press UPDATE ALPHA). After you have changed all the sliders to values you like, press Setup followed by GO or GO ONCE.
-
-Try different materials to observe the heat transfer speed. How does this compare to physical experiments?
-
-Try the following sample settings:
-
-- Top:100, Bottom:0,   Left:0,   Right:0
-- Top:0,   Bottom:100, Left:100, Right:100
-- Top:0,   Bottom:66,  Left:99,  Right:33
-- Top:25,  Bottom:25,  Left:100, Right:0
-
-### EXTENDING THE MODEL
-
-This model simulates a classic partial differential equation problem (that of heat diffusion). The thin square plate is a typical example, and the simplest model of the behavior.  Try changing the shape or thickness of the plate (e.g. a circular or elliptical plate), or adding a hole in the center (the plate would then be a slice of a torus, a doughnut-shaped geometric object).
-
-Add a slider to alter this thickness.
-
-Try modeling derivative or combined boundary conditions.
-
-### RELATED MODELS
-
-Checkout the other Materials Science models in the library
-
-### HOW TO CITE
-
-If you mention this model or the NetLogo software in a publication, we ask that you include the citations below.
-
-For the model itself:
-
-* Wilensky, U. (1998).  NetLogo Heat Diffusion model.  http://ccl.northwestern.edu/netlogo/models/HeatDiffusion.  Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-Please cite the NetLogo software as:
-
-* Wilensky, U. (1999). NetLogo. http://ccl.northwestern.edu/netlogo/. Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL.
-
-### COPYRIGHT AND LICENSE
-
-Copyright 1998 Uri Wilensky.
-
-![CC BY-NC-SA 3.0](http://ccl.northwestern.edu/images/creativecommons/byncsa.png)
-
-This model is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 License.  To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/3.0/ or send a letter to Creative Commons, 559 Nathan Abbott Way, Stanford, California 94305, USA.
-
-NetLogo itself is free software for non-commercial use under the terms of the GNU General Public License ([see full license information here](https://ccl.northwestern.edu/netlogo/docs/copyright.html)).
-
-To inquire about commercial licenses for either NetLogo or specific models from the models library, please contact netlogo-commercial-admin@ccl.northwestern.edu.
-
-This model was created as part of the project: CONNECTED MATHEMATICS: MAKING SENSE OF COMPLEX PHENOMENA THROUGH BUILDING OBJECT-BASED PARALLEL MODELS (OBPML).  The project gratefully acknowledges the support of the National Science Foundation (Applications of Advanced Technologies Program) -- grant numbers RED #9552950 and REC #9632612.
-
-This model was converted to NetLogo as part of the projects: PARTICIPATORY SIMULATIONS: NETWORK-BASED DESIGN FOR SYSTEMS LEARNING IN CLASSROOMS and/or INTEGRATED SIMULATION AND MODELING ENVIRONMENT. The project gratefully acknowledges the support of the National Science Foundation (REPP & ROLE programs) -- grant numbers REC #9814682 and REC-0126227. Converted from StarLogoT to NetLogo, 2001.
-
-<!-- 1998 2001 -->
+- **`MaxTemp`**: the highest patch temperature on the grid at each tick (anchored at `100.0` by the re-heated central source).
+- **`MeanTemp`**: the spatial average temperature across all `grid_width * grid_height` patches, which rises toward a steady-state balance between central heating and global decay.
 
 ## Parameters
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `grid_width` | `Int` | `33` | grid width |
-| `grid_height` | `Int` | `33` | grid height |
-| `max_ticks` | `Int` | `100` | max ticks |
+| `grid_width` | `Int` | `33` | Horizontal width of the 2D simulation grid (patches) |
+| `grid_height` | `Int` | `33` | Vertical height of the 2D simulation grid (patches) |
+| `max_ticks` | `Int` | `100` | Maximum number of simulation ticks before termination (ticks) |
+| `seed` | `Int` | `42` | Random number generator seed for reproducible simulation runs (integer) |
 
 ## Source Code
 
@@ -119,16 +46,12 @@ using ArkModelZoo
 _, trajectory = run_diffusion()
 ```
 
+
 ## Time Series
 
-![Heat Diffusion time series](plot_timeseries.png){width=100%}
+![Diffusion (Heat Diffusion) time series of MaxTemp, MeanTemp](plot_timeseries.png){width=100%}
 
-## Ensemble Runs
-
-Ten replicates with different random seeds, showing mean ± standard deviation.
-
-![Heat Diffusion ensemble](plot_ensemble.png){width=100%}
-
+*Figure 1: Default-parameter trajectory of `MaxTemp`, `MeanTemp` for Diffusion (Heat Diffusion), generated by `vignettes/prerender.jl`.*
 
 ## Appendix: Source Code
 
@@ -142,7 +65,7 @@ This model is implemented in the [Ark.jl](https://github.com/sdwfrost/Ark.jl) En
 
 ### Parameters (`parameters.jl`)
 
-The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults match the original NetLogo model's slider settings.
+The parameter struct uses `@kwdef` so that every field has a default value and can be overridden by keyword. These defaults correspond to the ArkModelZoo.jl implementation described in the Overview above.
 
 ```julia
 Base.@kwdef mutable struct DiffusionParams
