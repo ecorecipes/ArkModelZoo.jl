@@ -83,7 +83,7 @@ jobs:
           version: "1.13"
 
       - name: Cache Julia artifacts
-        uses: julia-actions/cache@v2
+        uses: julia-actions/cache@v3
 
       - name: Verify fixture path
         shell: bash
@@ -118,7 +118,7 @@ jobs:
           version: "1.13"
 
       - name: Cache Julia artifacts
-        uses: julia-actions/cache@v2
+        uses: julia-actions/cache@v3
 
       - name: Verify NetLogo.jl path
         shell: bash
