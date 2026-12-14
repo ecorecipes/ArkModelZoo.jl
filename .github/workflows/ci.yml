@@ -1,83 +1,23 @@
 name: CI
 
 on:
-  pull_request:
   push:
-    branches:
-      - main
-      - master
+    branches: [main]
+    tags: ['*']
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+permissions:
+  contents: write
+  statuses: write
 
 jobs:
-  test:
-    name: Portable test suite
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1.13"
-
-      - name: Cache Julia artifacts
-        uses: julia-actions/cache@v2
-
-      - name: Build package
-        uses: julia-actions/julia-buildpkg@v1
-
-      - name: Run portable tests
-        uses: julia-actions/julia-runtest@v1
-
-  docs:
-    name: Documentation
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      statuses: write
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1"
-
-      - name: Cache Julia artifacts
-        uses: julia-actions/cache@v2
-
-      - name: Install dependencies
-        run: julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-
-      - name: Build and deploy docs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: julia --project=docs docs/make.jl
-
-  format:
-    name: Formatter check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1"
-
-      - name: Check formatting with Runic.jl
-        run: |
-          julia -e '
-            using Pkg
-            Pkg.activate(; temp=true)
-            Pkg.add(name="Runic", version="1")
-            using Runic
-            exit(Runic.main(["--check", "--diff", "."]))'
+  ci:
+    uses: ecorecipes/.github/.github/workflows/ci-julia.yml@main
+    with:
+      run-docs: true
+      run-readme-doctest: false
